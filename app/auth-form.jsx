@@ -1,0 +1,126 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import Icon from './components/icons';
+import { BrandMark } from './components/shell';
+import Robot from './components/robot';
+
+// Shared sign-in / sign-up page. fields: [{ name, label, type?, autoComplete?, placeholder? }]
+// hidden: extra values to send. message: show the server's message instead of redirecting (e.g. "check your email").
+// aside: shown under the fields (e.g. a "Forgot password?" link).
+export default function AuthForm({ title, subtitle, endpoint, fields, submit, footer, hidden, message = false, aside, after = '/' }) {
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [ticket, setTicket] = useState(null); // two-step sign-in: the password was right, now the authenticator code
+
+  async function onSubmit(event) {
+    event.preventDefault();
+    setBusy(true); setError('');
+    const values = Object.fromEntries(new FormData(event.target));
+    try {
+      const response = await fetch(ticket ? '/api/auth/login/code' : endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(ticket ? { ticket, code: values.code } : { ...values, ...hidden }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (ticket && response.status === 401) { setTicket(null); throw new Error(data.error || 'Please sign in again.'); }
+      if (!response.ok) throw new Error(data.error || 'Something went wrong.');
+      if (data.twoFactor) { setTicket(data.ticket); setBusy(false); return; }
+      if (data.signIn) { window.location.assign('/login?reset=1'); return; }
+      if (message) { setDone(data.message || 'Done.'); setBusy(false); return; }
+      window.location.assign(after);
+    } catch (err) {
+      setError(err.message); setBusy(false);
+    }
+  }
+
+  return (
+    <div className="auth-page">
+      <section className="auth-art" aria-label="About TAG CRM">
+        <Link href="/pricing" className="brand"><BrandMark /><span><strong>CRM</strong><small>Calling workspace for sales teams</small></span></Link>
+        {/* Ask TAG, the 3D robot: floats beside the headline and talks in a hologram bubble. */}
+        <div className="aa-robot" aria-hidden="true">
+          <div className="aa-robot-glow" />
+          <Robot className="aa-robot-3d" label="" />
+          <div className="aa-bubble"><span className="ai-dot" /><span>Ask TAG<b>“Call Priya first!”</b></span></div>
+        </div>
+        <div className="aa-main">
+          <span className="aa-eyebrow"><span className="aa-dot" />The calling CRM for Indian sales teams</span>
+          <h1>Every lead called.<br /><em>Every deal followed up.</em></h1>
+          <p className="lead">Import your leads, call them in the right order and let Ask TAG write the follow-up. Built for teams that sell on the phone.</p>
+
+          <div className="aa-preview" aria-hidden="true">
+            <div className="aa-preview-head">
+              <span className="aa-win"><i /><i /><i /></span>
+              <strong>Today’s call queue</strong>
+              <span className="aa-live">Live</span>
+            </div>
+            <div className="aa-stats">
+              <div><b>48</b><small>Calls today</small></div>
+              <div><b>61%</b><small>Connected</small></div>
+              <div><b>6</b><small>Meetings booked</small></div>
+            </div>
+            <ul className="aa-rows">
+              {[
+                ['PS', 'Priya Sharma', 'Website enquiry · Pune', 92, 'Call first', 'hot'],
+                ['RM', 'Rahul Mehta', 'Facebook ad · Mumbai', 78, 'Callback 4 PM', 'warm'],
+                ['AK', 'Anita Kapoor', 'IndiaMART · Delhi', 64, 'New', 'new'],
+              ].map(([i, n, src, score, tag, tone]) => (
+                <li key={n}>
+                  <span className={'aa-av ' + tone}>{i}</span>
+                  <span className="grow"><strong>{n}</strong><small>{src}</small></span>
+                  <span className={'aa-tag ' + tone}>{tag}</span>
+                  <span className="aa-score">{score}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="aa-features">
+            {[['upload', 'Import anything', 'Excel, PDF, photos or contacts'], ['spark', 'AI call briefs', 'Know what to say before you dial'], ['bell', 'No missed callbacks', 'Reminders on laptop and phone']].map(([icon, t, d]) => (
+              <div key={t}><span className="aa-ico"><Icon name={icon} size={16} /></span><strong>{t}</strong><small>{d}</small></div>
+            ))}
+          </div>
+        </div>
+        <div className="aa-foot">
+          <span><Icon name="lock" size={13} />Two-step sign-in</span>
+          <span><Icon name="shield" size={13} />DPDP-ready privacy tools</span>
+          <span>© Taskaura Global</span>
+        </div>
+      </section>
+      <section className="auth-side">
+        <form method="post" className="auth-form" onSubmit={onSubmit}>
+          <img className="auth-logo" src="/brand/logo-full.png" alt="TAG · Taskaura Global" width={720} height={427} />
+          <h2>{ticket ? 'Enter your code' : title}</h2>
+          <p>{ticket ? 'Open your authenticator app and type the 6-digit code for TAG CRM.' : subtitle}</p>
+          {ticket ? (
+            <div className="field" key="code">
+              <label className="label" htmlFor="f-code">6-digit code</label>
+              <input id="f-code" className="input code-input" name="code" inputMode="numeric" autoComplete="one-time-code" placeholder="123 456" required autoFocus maxLength={14} />
+              <p className="hint" style={{ margin: '6px 0 0' }}>Lost your phone? Type one of your recovery codes instead (like abcde-fghij).</p>
+            </div>
+          ) : done ? <div className="notice success" role="status" style={{ marginBottom: 14 }}><Icon name="check" />{done}</div> : fields.map(f => (
+            <div className="field" key={f.name}>
+              <label className="label" htmlFor={'f-' + f.name}>{f.label}</label>
+              {f.options ? (
+                <select id={'f-' + f.name} className="select" name={f.name} defaultValue={f.options[0].value} required>
+                  {f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              ) : (
+                <input id={'f-' + f.name} className="input" name={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} placeholder={f.placeholder} required
+                  minLength={f.autoComplete === 'new-password' ? 8 : undefined} />
+              )}
+            </div>
+          ))}
+          {!done && !ticket && aside}
+          <p role="alert" className="error-text" style={{ marginBottom: 10 }}>{error}</p>
+          {!done && <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? <span className="spinner" /> : null}{busy ? 'Please wait…' : ticket ? 'Verify and sign in' : submit}</button>}
+          {ticket && <p className="forgot-link"><button type="button" className="link-btn" onClick={() => { setTicket(null); setError(''); }}>Back</button></p>}
+          <p className="foot">{footer}</p>
+        </form>
+      </section>
+    </div>
+  );
+}

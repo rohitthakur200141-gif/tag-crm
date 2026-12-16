@@ -1,0 +1,29 @@
+import Link from 'next/link';
+import PlanCards from '../components/plan-cards';
+import { BrandMark } from '../components/shell';
+import Robot from '../components/robot';
+
+export const metadata = { title: 'Pricing · TAG CRM' };
+
+export default function Pricing() {
+  return (
+    <>
+      <header className="site-nav">
+        <Link href="/pricing" className="brand"><BrandMark /><span><strong>CRM</strong><small>by Taskaura Global</small></span></Link>
+        <nav>
+          <Link href="/login" className="btn btn-ghost">Sign in</Link>
+          <Link href="/signup" className="btn btn-primary">Start free trial</Link>
+        </nav>
+      </header>
+      <section className="hero hero-ai">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="ai-dot" />AI calling CRM · Simple pricing</div>
+          <h1>Turn any lead list into <em>calls</em> in seconds</h1>
+          <p>Upload Excel, PDF or a photo, or paste a list. Ask TAG, your AI robot, ranks who to call first, briefs you before each call and writes the follow-up. Every plan starts with 14 days free.</p>
+        </div>
+        <Robot className="hero-robot" />
+      </section>
+      <div className="pricing-wrap"><PlanCards /></div>
+    </>
+  );
+}

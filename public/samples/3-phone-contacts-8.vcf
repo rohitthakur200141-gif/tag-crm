@@ -1,0 +1,64 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Joshi;Kabir;;;
+FN:Kabir Joshi
+TEL;TYPE=CELL:+1 (212) 555 0155
+EMAIL:kabir.joshi@example.com
+ORG:Site visit - Skyline Heights
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Bose;Ishaan;;;
+FN:Ishaan Bose
+TEL;TYPE=CELL:+1 (212) 555 0156
+EMAIL:ishaan.bose@example.com
+ORG:Site visit - Green Valley Residency
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Sethi;Rohan;;;
+FN:Rohan Sethi
+TEL;TYPE=CELL:+1 (212) 555 0157
+EMAIL:rohan.sethi@example.com
+ORG:Site visit - Riverfront Towers
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Reddy;Siddharth;;;
+FN:Siddharth Reddy
+TEL;TYPE=CELL:+1 (212) 555 0158
+EMAIL:siddharth.reddy@example.com
+ORG:Site visit - Palm Meadows
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Rao;Karan;;;
+FN:Karan Rao
+TEL;TYPE=CELL:+1 (212) 555 0159
+EMAIL:karan.rao@example.com
+ORG:Site visit - Orchid Enclave
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Agarwal;Ananya;;;
+FN:Ananya Agarwal
+TEL;TYPE=CELL:+1 (212) 555 0160
+EMAIL:ananya.agarwal@example.com
+ORG:Site visit - Skyline Heights
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Patel;Diya;;;
+FN:Diya Patel
+TEL;TYPE=CELL:+1 (212) 555 0161
+EMAIL:diya.patel@example.com
+ORG:Site visit - Green Valley Residency
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Gupta;Saanvi;;;
+FN:Saanvi Gupta
+TEL;TYPE=CELL:+1 (212) 555 0162
+EMAIL:saanvi.gupta@example.com
+ORG:Site visit - Riverfront Towers
+END:VCARD

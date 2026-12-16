@@ -1,0 +1,286 @@
+'use client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Icon from '../../components/icons';
+import { api, isAdmin, useSession, useToast } from '../../components/ui';
+import { saveVoiceSettings, speak, voiceSettings } from '../../components/voice';
+import { prettyPhone } from '../share';
+import Pipeline from './pipeline';
+import Channels from './channels';
+import EmailSummary from './summary';
+import Sessions from './sessions';
+import BillingDetails from './billing-details';
+import PhoneApp from './phone-app';
+import SiteVisitSettings from './site-visits';
+import { SignInRules, TwoFactor } from './security';
+import PrivacySettings from './privacy';
+import GreetingClips from './greetings';
+import { setupOf } from '@/lib/industries';
+
+const MORNING_KEY = 'tag.crm.morning';
+
+export default function Settings() {
+  const user = useSession();
+  const admin = isAdmin(user);
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">Settings</div>
+          <h1>Your account</h1>
+          <p>Your profile, password, company details, {admin ? 'your industry, stages and lead fields, ' : ''}and how Ask TAG alerts you.</p>
+        </div>
+      </div>
+      <div className="settings-grid">
+        <Profile user={user} />
+        <Password />
+        <TwoFactor />
+        {admin && <Company user={user} />}
+        {admin && <SignInRules />}
+        {admin && <Pipeline user={user} />}
+        {admin && <BillingDetails />}
+        {admin && <EmailSummary />}
+        {admin && <SiteVisitSettings />}
+        {admin && <GreetingClips />}
+        {admin && <Channels />}
+        {admin && <PrivacySettings />}
+        <PhoneApp />
+        <Alerts />
+        <YourData admin={admin} canExport={user.perms?.export} />
+        <Sessions />
+        <SignOut user={user} />
+      </div>
+    </>
+  );
+}
+
+// Signing out, for every screen size (on phones the left menu is a top bar with no room for it).
+function SignOut({ user }) {
+  const [busy, setBusy] = useState(false);
+  async function signOut() {
+    setBusy(true);
+    await api('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
+    window.location.assign('/login');
+  }
+  return (
+    <Section icon="logout" title="Sign out" hint={`You're signed in as ${user.email}.`}>
+      <div><button className="btn btn-danger" disabled={busy} onClick={signOut}>{busy ? <span className="spinner" /> : <Icon name="logout" />}Sign out of TAG CRM</button></div>
+    </Section>
+  );
+}
+
+function Section({ icon, title, hint, children }) {
+  return (
+    <section className="card settings-card">
+      <div className="card-head"><div className="head-ico"><Icon name={icon} /></div><div><h2>{title}</h2>{hint && <span className="hint">{hint}</span>}</div></div>
+      <div className="card-pad stack">{children}</div>
+    </section>
+  );
+}
+
+function Profile({ user }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [name, setName] = useState(user.name);
+  const [phone, setPhone] = useState(prettyPhone(user.phone));
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const changed = name.trim() !== user.name || phone.replace(/\D/g, '') !== (user.phone ?? '').replace(/\D/g, '');
+
+  async function save(e) {
+    e.preventDefault(); setBusy(true);
+    try {
+      const r = await api('/api/profile', { method: 'PATCH', body: { name, phone } });
+      setPhone(prettyPhone(r.phone)); toast('Profile saved'); router.refresh();
+    } catch (err) { toast(err.message, true); }
+    setBusy(false);
+  }
+  async function resend() {
+    try { await api('/api/auth/verify/resend', { method: 'POST', body: {} }); setSent(true); toast('Verification link sent'); }
+    catch (err) { toast(err.message, true); }
+  }
+
+  return (
+    <Section icon="users" title="Your profile" hint="Shown to your team, and to customers on what you share with them.">
+      <form method="post" className="stack" onSubmit={save}>
+        <div className="field"><label className="label" htmlFor="s-name">Your name</label>
+          <input id="s-name" className="input" value={name} onChange={e => setName(e.target.value)} maxLength={120} required autoComplete="name" /></div>
+        <div className="field"><label className="label" htmlFor="s-email">Email</label>
+          <div className="input-row">
+            <input id="s-email" className="input" value={user.email} readOnly />
+            {user.emailVerifiedAt
+              ? <span className="pill ok"><Icon name="check" size={13} />Verified</span>
+              : <button type="button" className="btn btn-sm" onClick={resend} disabled={sent}>{sent ? 'Link sent' : 'Verify email'}</button>}
+          </div>
+          <span className="hint">To change your login email, ask your account owner.</span></div>
+        <div className="field"><label className="label" htmlFor="s-phone">Mobile number</label>
+          <input id="s-phone" className="input" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" inputMode="tel" autoComplete="tel" />
+          <span className="hint">{setupOf(user).terms.Person}s can call or WhatsApp you on this from {setupOf(user).terms.catalog.toLowerCase()} you share.</span></div>
+        <div><button className="btn btn-primary" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save profile'}</button></div>
+      </form>
+    </Section>
+  );
+}
+
+function Password() {
+  const user = useSession();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setError('');
+    const form = e.target;
+    const { current, password, again } = Object.fromEntries(new FormData(form));
+    if (password !== again) { setError('The two new passwords don’t match.'); setBusy(false); return; }
+    try {
+      const r = await api('/api/profile/password', { method: 'POST', body: { current, password } });
+      form.reset();
+      toast(r.signedOut ? `Password changed. Signed out ${r.signedOut} other device${r.signedOut === 1 ? '' : 's'}.` : 'Password changed');
+    } catch (err) { setError(err.message); }
+    setBusy(false);
+  }
+  return (
+    <Section icon="key" title="Password" hint="Changing it signs you out on your other devices.">
+      <form method="post" className="stack" onSubmit={save}>
+        <div className="field"><label className="label" htmlFor="pw-now">Current password</label>
+          <input id="pw-now" name="current" type="password" className="input" required autoComplete="current-password" /></div>
+        <div className="field"><label className="label" htmlFor="pw-new">New password</label>
+          <input id="pw-new" name="password" type="password" className="input" required minLength={8} autoComplete="new-password" /></div>
+        <div className="field"><label className="label" htmlFor="pw-again">New password again</label>
+          <input id="pw-again" name="again" type="password" className="input" required minLength={8} autoComplete="new-password" /></div>
+        {error && <p className="error-text" role="alert">{error}</p>}
+        <div><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
+          <button type="button" className="btn btn-ghost" onClick={async () => {
+            try { await api('/api/auth/forgot', { method: 'POST', body: { email: user.email } }); toast(`Reset link sent to ${user.email}`); }
+            catch (err) { toast(err.message, true); }
+          }}>Forgot it? Email me a link</button></div>
+      </form>
+    </Section>
+  );
+}
+
+// Shrinks a logo to at most 512px, keeping transparency.
+async function shrinkLogo(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  return new File([blob], 'logo.png', { type: 'image/png' });
+}
+
+function Company({ user }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [name, setName] = useState(user.companyName);
+  const [zone, setZone] = useState(user.timeZone || 'Asia/Kolkata');
+  const [busy, setBusy] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const input = useRef();
+  const zones = useMemo(() => {
+    let all = [];
+    try { all = Intl.supportedValuesOf('timeZone'); } catch { all = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York', 'UTC']; }
+    const top = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York'];
+    return [...top, ...all.filter(z => !top.includes(z))];
+  }, []);
+  const changed = name.trim() !== user.companyName || zone !== user.timeZone;
+
+  async function save(e) {
+    e.preventDefault(); setBusy(true);
+    try { await api('/api/company', { method: 'PATCH', body: { name, timeZone: zone } }); toast('Company details saved'); router.refresh(); }
+    catch (err) { toast(err.message, true); }
+    setBusy(false);
+  }
+  async function upload(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast('Choose a PNG, JPG or WebP image.', true); return; }
+    setLogoBusy(true);
+    try {
+      const small = await shrinkLogo(file);
+      const form = new FormData(); form.append('file', small);
+      const r = await fetch('/api/company/logo', { method: 'POST', body: form });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Upload failed.');
+      toast('Logo updated'); router.refresh();
+    } catch (err) { toast(err.message, true); }
+    setLogoBusy(false);
+    input.current.value = '';
+  }
+  async function removeLogo() {
+    try { await api('/api/company/logo', { method: 'DELETE' }); toast('Logo removed'); router.refresh(); }
+    catch (err) { toast(err.message, true); }
+  }
+  const logoUrl = user.hasLogo ? `/api/company/logo?v=${new Date(user.logoUpdatedAt).getTime()}` : null;
+
+  return (
+    <Section icon="building" title="Company" hint="Only owners and admins can change these.">
+      <div className="logo-row">
+        <div className="logo-box">{logoUrl ? <img src={logoUrl} alt="Company logo" /> : <span>{user.companyName.slice(0, 2).toUpperCase()}</span>}</div>
+        <div className="stack" style={{ gap: 8 }}>
+          <strong>Company logo</strong>
+          <span className="hint">Shows in the menu and on pages customers open. PNG with a clear background looks best.</span>
+          <div className="row-gap">
+            <button type="button" className="btn btn-sm" onClick={() => input.current.click()} disabled={logoBusy}><Icon name="upload" />{logoBusy ? 'Uploading…' : logoUrl ? 'Change logo' : 'Upload logo'}</button>
+            {logoUrl && <button type="button" className="btn btn-ghost btn-sm" onClick={removeLogo}>Remove</button>}
+          </div>
+          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => upload(e.target.files[0])} />
+        </div>
+      </div>
+      <form method="post" className="stack" onSubmit={save}>
+        <div className="field"><label className="label" htmlFor="c-name">Company name</label>
+          <input id="c-name" className="input" value={name} onChange={e => setName(e.target.value)} maxLength={120} required /></div>
+        <div className="field"><label className="label" htmlFor="c-zone">Time zone</label>
+          <select id="c-zone" className="select" value={zone} onChange={e => setZone(e.target.value)}>
+            {zones.map(z => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}
+          </select>
+          <span className="hint">Used for dates in exports and for Ask TAG’s “today”.</span></div>
+        <div><button className="btn btn-primary" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save company'}</button></div>
+      </form>
+    </Section>
+  );
+}
+
+function Alerts() {
+  const [s, setS] = useState(null);
+  const [morning, setMorning] = useState(true);
+  const [perm, setPerm] = useState('unsupported');
+  useEffect(() => {
+    setS(voiceSettings());
+    setMorning(localStorage.getItem(MORNING_KEY) !== 'off');
+    if (typeof Notification !== 'undefined') setPerm(Notification.permission);
+  }, []);
+  if (!s) return null;
+  const update = next => { const all = { ...s, ...next }; setS(all); saveVoiceSettings(all); };
+  return (
+    <Section icon="bell" title="Alerts on this device" hint="Saved in this browser, so each laptop or phone can be different.">
+      <label className="toggle"><input type="checkbox" checked={s.on} onChange={e => update({ on: e.target.checked })} /> Ask TAG speaks reminders and callback alerts</label>
+      <label className="toggle"><input type="checkbox" checked={morning} onChange={e => { setMorning(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Morning briefing when I open the CRM</label>
+      <label className="toggle"><input type="checkbox" checked={Boolean(s.replies)} onChange={e => update({ replies: e.target.checked })} /> Read every Ask TAG answer aloud</label>
+      <div className="row-gap">
+        {perm === 'default' && <button className="btn btn-sm" onClick={() => Notification.requestPermission().then(setPerm)}><Icon name="bell" />Allow pop-up alerts</button>}
+        {perm === 'granted' && <span className="pill ok"><Icon name="check" size={13} />Pop-up alerts allowed</span>}
+        {perm === 'denied' && <span className="hint">Pop-up alerts are blocked in this browser’s site settings.</span>}
+        <button className="btn btn-sm btn-ghost" onClick={() => speak('Hello! I am Ask TAG. Your first call today is at eleven.', { force: true })}><Icon name="speaker" />Test voice</button>
+      </div>
+      <span className="hint">Pick the voice and speed from the settings button in Ask TAG.</span>
+    </Section>
+  );
+}
+
+function YourData({ admin, canExport }) {
+  if (!canExport) return (
+    <Section icon="download" title="Your data" hint="Downloads are switched off for you.">
+      <p className="hint" style={{ margin: 0 }}>Your admin has turned off downloading leads to Excel for your account. Ask them if you need a copy.</p>
+    </Section>
+  );
+  return (
+    <Section icon="download" title="Your data" hint="It’s yours. Take it out any time.">
+      <p className="hint" style={{ margin: 0 }}>{admin ? 'Download every lead in your company' : 'Download the leads assigned to you'}, with status, tags, source, callbacks and the last call note, as Excel or CSV.</p>
+      <div className="row-gap">
+        <a className="btn btn-sm" href="/api/leads/export?format=xlsx"><Icon name="table" />Excel (.xlsx)</a>
+        <a className="btn btn-sm" href="/api/leads/export?format=csv"><Icon name="file" />CSV</a>
+      </div>
+    </Section>
+  );
+}

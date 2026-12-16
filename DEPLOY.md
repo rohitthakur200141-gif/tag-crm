@@ -1,0 +1,76 @@
+# Putting TAG CRM online
+
+TAG CRM runs on your computer today. To let customers use it, you need five things. Each needs an
+account in **your** name (they hold your customers' data and your bills).
+
+| What | Suggested | About the cost |
+|---|---|---|
+| 1. Hosting (runs the app) | [Railway](https://railway.app) or [Render](https://render.com) | ₹500–2,000 a month to start |
+| 2. Database (Postgres) | Railway Postgres (same place) or [Neon](https://neon.tech) | Free to start, then ~₹1,500/month |
+| 3. Web address | Any registrar (GoDaddy, Hostinger, Namecheap…), e.g. `crm.taskauraglobal.com` | ~₹800–1,200 a year |
+| 4. Email sending | [Resend](https://resend.com) | Free up to 3,000 emails a month |
+| 5. Backups + uptime alerts | Host's daily backups + `scripts/backup.sh`, [UptimeRobot](https://uptimerobot.com) | Free to a few hundred ₹ |
+
+> **Not Vercel (for now).** Vercel limits uploads to about 4.5 MB per request, and brochures can be up to 25 MB.
+> Railway and Render run the included `Dockerfile` with no such limit.
+
+## Step by step (Railway)
+
+1. Sign up at railway.app and create a **New Project → Deploy from GitHub repo** (push this folder to a
+   private GitHub repo first), or **Deploy from local** with the Railway CLI. Railway finds the `Dockerfile`.
+2. In the same project click **New → Database → PostgreSQL**. Railway gives you `DATABASE_URL`.
+3. In the app's **Variables**, set:
+   ```
+   DATABASE_URL      = (from step 2, use the reference ${{Postgres.DATABASE_URL}})
+   APP_URL           = https://crm.yourdomain.com
+   RESEND_API_KEY    = re_...
+   EMAIL_FROM        = TAG CRM <no-reply@yourdomain.com>
+   ANTHROPIC_API_KEY = (optional, makes Ask TAG smarter)
+   RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET = (live keys when you start charging)
+   ```
+   Tables are created automatically on first start.
+4. **Settings → Networking → Custom domain**: add `crm.yourdomain.com`. Railway shows a CNAME record; add it
+   at your domain registrar. HTTPS is set up for you.
+5. **Resend**: add your domain, add the DNS records it shows (SPF/DKIM), wait for "Verified".
+   Without this, password reset emails can't be sent.
+6. Open `https://crm.yourdomain.com/api/health`. You should see `"ok": true, "email": true, "appUrl": true`.
+7. **UptimeRobot**: add a monitor for that `/api/health` address so you get an alert if the site goes down.
+
+## Backups
+
+- Turn on the database's own daily backups (Railway: Postgres → Backups; Neon keeps history automatically).
+- Also keep a copy somewhere else: run `scripts/backup.sh` every night (Railway cron service, or any
+  computer with `pg_dump`) and copy the files to Google Drive or S3. It keeps 14 days.
+- Restore: `gunzip -c tag-crm-DATE.sql.gz | psql "$DATABASE_URL"`. Test a restore once before launch.
+- **Restore check, once a month:** load last night's backup into a spare, empty database and check the row counts:
+  `RESTORE_URL=postgres://…spare… scripts/restore-check.sh backups/tag-crm-DATE.sql.gz`. A backup you have never
+  restored is only a hope. Write the date of each check in a note; auditors and enterprise customers ask for it.
+- On AWS RDS: automated backups are on by default (7 days; raise to 14–35). Also take a manual snapshot before
+  every big update. Restore check there: "Restore to point in time" into a new instance, look, then delete it.
+
+## Safety and data law (Group 11)
+
+- **Rate limits** (sign-in, sign-up, password reset, public forms, webhooks) are kept in each server's memory. That
+  is fine for one server. With two or more servers behind a load balancer, move them to Redis (ElastiCache) or
+  add AWS WAF rate rules, or each server counts separately.
+- **Two-step sign-in** codes depend on the server's clock. Keep NTP on (default on AWS).
+- **Privacy:** the nightly tick also removes old lost leads when a company turns that on (Settings → Privacy and DND).
+  It needs the cron (`/api/cron/tick`) running, like drips and reminders.
+- Put a privacy policy page on your website and link it from the enquiry form's notice. The DPDP Act also expects
+  a named contact for privacy requests: add one to the policy.
+
+## Files (brochures, photos, logos)
+
+These are stored inside the database today, so database backups include them. That's simple and fine
+for the first few hundred companies. When the database passes roughly 20–30 GB, move files to cloud
+storage (Cloudflare R2 or AWS S3) to keep the database small and fast.
+
+## Before the first real customer
+
+- [ ] `APP_URL` set, `/api/health` shows email and appUrl true
+- [ ] Sign up, verify email, forgot password: all three emails arrive
+- [ ] Razorpay live keys set, one real ₹ payment tested and refunded
+- [ ] Remove `public/samples` (demo files)
+- [ ] Backups on, one restore tested
+- [ ] Owner account uses two-step sign-in (Settings → Two-step sign-in)
+- [ ] Privacy policy page live, with a contact for data requests
