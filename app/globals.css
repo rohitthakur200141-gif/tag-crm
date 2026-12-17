@@ -2355,3 +2355,11 @@ body { background:
 /* Phone and computer list (Settings, Team): the Remove button sits at the right edge. */
 .session-list .grow { flex: 1; }
 .session-list li > .btn { flex: none; }
+
+/* GPS check-in line under a visit (visit-ui.jsx). */
+.checkin-line { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: #1f8a4c; }
+.checkin-line svg { vertical-align: -2px; margin-right: 4px; }
+.checkin-line.far, .checkin-line.none { color: #b45309; }
+.checkin-line a { color: inherit; text-decoration: underline; }
+/* With the check-in button a visit can have four buttons: let them wrap on narrow phones. */
+.visit-actions { flex-wrap: wrap; max-width: 100%; }

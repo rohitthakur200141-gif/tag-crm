@@ -9,6 +9,8 @@ import { LeadPicker } from '../deal-editor';
 import { money } from '@/lib/deals';
 import { setupOf } from '@/lib/industries';
 import { FACINGS, HOLD_HOURS, UNIT_KINDS, UNIT_STATUS, unitName } from '@/lib/realty-kinds';
+import { pinText } from '@/lib/field-kinds';
+import { getPosition } from '../visits/visit-ui';
 
 const STATUS_ORDER = ['available', 'hold', 'booked', 'sold', 'blocked'];
 
@@ -164,8 +166,16 @@ function TowerGrid({ tower, units, shown, picked, selecting, onTap, admin, onCha
 
 function ProjectForm({ project, onClose, onSaved }) {
   const toast = useToast();
-  const [form, setForm] = useState({ name: project?.name ?? '', location: project?.location ?? '', rera: project?.rera ?? '', notes: project?.notes ?? '' });
+  const [form, setForm] = useState({ name: project?.name ?? '', location: project?.location ?? '', rera: project?.rera ?? '', notes: project?.notes ?? '', place: pinText(project?.lat, project?.lng) });
   const [busy, setBusy] = useState(false);
+  const [finding, setFinding] = useState(false);
+  // Standing at the site: take this phone's position as the project's map pin.
+  async function here() {
+    setFinding(true);
+    try { const p = await getPosition(); set('place', `${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`); toast(`Location set (accurate to about ${Math.round(p.accuracy)} m)`); }
+    catch (err) { toast(err.message, true); }
+    setFinding(false);
+  }
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   async function save(e) {
     e.preventDefault(); setBusy(true);
@@ -184,6 +194,10 @@ function ProjectForm({ project, onClose, onSaved }) {
         <div className="form-grid">
           <div className="full field"><label className="label" htmlFor="pj-name">Project name</label><input id="pj-name" className="input" value={form.name} maxLength={120} onChange={e => set('name', e.target.value)} placeholder="e.g. Green Valley Residency" autoFocus required /></div>
           <div className="full field"><label className="label" htmlFor="pj-loc">Location</label><input id="pj-loc" className="input" value={form.location} maxLength={200} onChange={e => set('location', e.target.value)} placeholder="e.g. Sector 150, Noida" /></div>
+          <div className="full field"><label className="label" htmlFor="pj-place">Map location</label>
+            <input id="pj-place" className="input" value={form.place} maxLength={500} onChange={e => set('place', e.target.value)} placeholder="Paste a Google Maps link, or 28.6139, 77.2090" />
+            <div><button type="button" className="btn btn-sm" style={{ marginTop: 8 }} disabled={finding} onClick={here}><Icon name="pin" />{finding ? 'Finding…' : 'I’m at the site: use my location'}</button></div>
+            <small className="hint">Site visits to this project use it to check the salesperson’s GPS check-in.</small></div>
           <div className="full field"><label className="label" htmlFor="pj-rera">RERA number</label><input id="pj-rera" className="input" value={form.rera} maxLength={60} onChange={e => set('rera', e.target.value)} placeholder="Printed on the booking form" /></div>
           <div className="full field"><label className="label" htmlFor="pj-notes">Notes</label><textarea id="pj-notes" className="textarea" rows={2} value={form.notes} maxLength={2000} onChange={e => set('notes', e.target.value)} /></div>
         </div>

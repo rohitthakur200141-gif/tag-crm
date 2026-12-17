@@ -47,7 +47,7 @@ export default function LeadRealty({ lead, canWork, team }) {
 
       <ul className="visit-list compact">
         {upcoming.map(v => <VisitRow key={v.id} visit={v} showLead={false} onChanged={load} onOutcome={x => setDialog({ type: 'outcome', visit: x })} onEdit={x => setDialog({ type: 'edit', visit: x })} />)}
-        {past.map(v => <VisitRow key={v.id} visit={v} showLead={false} onOutcome={x => setDialog({ type: 'outcome', visit: x })} />)}
+        {past.map(v => <VisitRow key={v.id} visit={v} showLead={false} onChanged={load} onOutcome={x => setDialog({ type: 'outcome', visit: x })} />)}
       </ul>
 
       {info.holds?.length > 0 && <ul className="realty-list">{info.holds.map(h => (

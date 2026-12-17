@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/icons';
 import { Empty, api, leadsOthers, useSession, useToast } from '../../components/ui';
 import { OutcomeForm, VisitForm, VisitRow, loadProjects } from './visit-ui';
+import FieldToday from './field-today';
 import { setupOf } from '@/lib/industries';
 
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -25,6 +26,7 @@ export default function Visits() {
   const [pending, setPending] = useState([]);
   const [team, setTeam] = useState([]);
   const [dialog, setDialog] = useState(null);
+  const [tick, setTick] = useState(0); // refreshes "In the field today" after changes
   // The calendar uses the browser's dates and language, so it's drawn only in the browser.
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
@@ -46,7 +48,7 @@ export default function Visits() {
   const today = dayKey(new Date());
   const list = byDay[day] ?? [];
   const shift = n => { const m = new Date(month.getFullYear(), month.getMonth() + n, 1); setMonth(m); setDay(dayKey(m.getMonth() === new Date().getMonth() && m.getFullYear() === new Date().getFullYear() ? new Date() : m)); };
-  const done = () => { setDialog(null); load(); };
+  const done = () => { setDialog(null); load(); setTick(t => t + 1); };
 
   if (!mounted) return <div className="card card-pad"><span className="spinner" style={{ color: 'var(--brand)' }} /></div>;
   return (
@@ -70,10 +72,12 @@ export default function Visits() {
         </div>
       </div>
 
+      {lead && user.field.on && <FieldToday refresh={tick} />}
+
       {pending.length > 0 && (
         <div className="card">
           <div className="card-head"><div className="head-ico"><Icon name="alert" /></div><div className="grow"><h2>Outcome needed ({pending.length})</h2><span className="hint">{homes ? 'These visits have passed.' : `These ${terms.meetings} have passed.`} Did they come, and how did it go?</span></div></div>
-          <ul className="visit-list">{pending.map(v => <VisitRow key={v.id} visit={v} onOutcome={x => setDialog({ type: 'outcome', visit: x })} />)}</ul>
+          <ul className="visit-list">{pending.map(v => <VisitRow key={v.id} visit={v} onChanged={load} onOutcome={x => setDialog({ type: 'outcome', visit: x })} />)}</ul>
         </div>
       )}
 

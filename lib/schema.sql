@@ -924,3 +924,25 @@ ALTER TABLE sessions ADD COLUMN IF NOT EXISTS device_id uuid REFERENCES user_dev
 CREATE INDEX IF NOT EXISTS sessions_device_idx ON sessions (device_id);
 -- Logins from before devices existed: they sign in once more, which records their phone or computer.
 DELETE FROM sessions WHERE device_id IS NULL;
+
+-- ===== v21: GPS check-in for visits and meetings =====
+-- companies.field: { on, required, radius } (lib/field-kinds.js). Location is taken only when the person taps
+-- "I've arrived" or "Leaving" on a visit they host: never in the background.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS field jsonb NOT NULL DEFAULT '{}'::jsonb;
+-- Where a project is on the map, and (optionally) where one visit or meeting is.
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS lat double precision;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS lng double precision;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS place_lat double precision;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS place_lng double precision;
+-- The check-in and check-out: time, position, how accurate the phone said it was (metres), and how far from the pin.
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS arrived_at timestamptz;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS arrived_by uuid REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS arrive_lat double precision;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS arrive_lng double precision;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS arrive_accuracy real;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS arrive_distance integer;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS left_at timestamptz;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_lat double precision;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_lng double precision;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_accuracy real;
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_distance integer;

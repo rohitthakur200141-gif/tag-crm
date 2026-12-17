@@ -12,6 +12,7 @@ import Sessions from './sessions';
 import BillingDetails from './billing-details';
 import PhoneApp from './phone-app';
 import SiteVisitSettings from './site-visits';
+import FieldSettings from './field';
 import { SignInRules, TwoFactor } from './security';
 import PrivacySettings from './privacy';
 import GreetingClips from './greetings';
@@ -41,6 +42,7 @@ export default function Settings() {
         {admin && <BillingDetails />}
         {admin && <EmailSummary />}
         {admin && <SiteVisitSettings />}
+        {admin && <FieldSettings />}
         {admin && <GreetingClips />}
         {admin && <Channels />}
         {admin && <PrivacySettings />}

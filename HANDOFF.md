@@ -250,6 +250,16 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 - Support reset (lost devices, limit reached): see DEPLOY.md "Device limit".
 - Tested: 44 API checks on a throwaway database (first devices, code/wrong code/resend/reuse/other browser, old device signed out, limit, admin and self removal, other company 404, owner email, reset), screens on laptop and at 375 px.
 
+**GPS check-in for visits and meetings, done:** `lib/field.js` (server), `lib/field-kinds.js` (shared: `fieldOf`, `parsePin`, `distanceM`, `RADII`), schema **v21** (`companies.field` {on, required, radius}; `projects.lat/lng`; `site_visits.place_lat/lng`, `arrived_at/by`, `arrive_lat/lng/accuracy/distance`, `left_at`, `leave_*`).
+- Settings → GPS check-in (admins, `settings/field.jsx`, `/api/company/field`): on/off, required before "done", warning distance 200 m–2 km. `user.field` is on the session.
+- The person taking a visit gets "I've arrived" (from 3 h before to 12 h after the booked time) then "Leaving" (opens the outcome form) on every visit row (`CheckInButtons` in `visits/visit-ui.jsx`); `POST /api/visits/[id]/checkin` { step, lat, lng, accuracy }. The browser asks for the position only on that tap; readings worse than ±1.5 km are refused. Only the host may check in; a visit with no host gets the person who checks in.
+- Map pin: the visit's own (`place`: pasted Google Maps link with coordinates, or "lat, lng"; short goo.gl links can't be read) or else its project's (Inventory → Edit project → Map location, or "I'm at the site"). Distance from the pin is stored; farther than the company's distance = "far".
+- Required: an agent can't mark a visit done without a check-in (409); owners, admins and managers can.
+- Managers: "In the field today" card on `/visits` (`visits/field-today.jsx`, `GET /api/visits/field?days=7|30|90`): today's visits with arrive/leave/distance/map link, and each person's check-in rate, far count and average stay.
+- Visit rows show "Arrived 11:05 · 60 m from the pin · stayed 40 min · map", or "No GPS check-in" an hour after the time.
+- Limits: needs https in production (browsers only give location to secure sites; localhost works); fake-GPS apps can fool it; no background tracking by design (DPDP).
+- Tested: 33 API checks on a throwaway database (off/on, admin-only settings, host only, accuracy, early/late, double check-in/out, far flag, required rule, manager view, other company 404, pins and bad links), screens on laptop and at 375 px with a simulated position.
+
 **Small open items (do them when they fit):**
 - Live tests of Facebook, Google, IndiaMART and portals can only happen after hosting, because they need a public URL.
 

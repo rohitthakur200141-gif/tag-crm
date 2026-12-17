@@ -2,6 +2,8 @@ import { query } from '@/lib/db';
 import { route, json, fail, readBody } from '@/lib/api';
 import { findVisit, readVisit } from '@/lib/realty';
 import { assignable, maskLeads } from '@/lib/leads';
+import { leadsOthers } from '@/lib/auth';
+import { fieldSettings } from '@/lib/field';
 
 // PATCH: reschedule (scheduledAt), change project / host / pickup / notes, or record what happened (status, outcome).
 export const PATCH = route(async ({ request, user, params }) => {
@@ -16,9 +18,14 @@ export const PATCH = route(async ({ request, user, params }) => {
     v.user_id = body.userId;
   }
   // A new time means new reminders; a visit marked done gets its time stamped.
+  // The company asks for a GPS check-in before a visit counts as done (leaders can still close it).
+  if (v.status === 'done' && visit.status !== 'done' && !visit.arrivedAt && !leadsOthers(user)) {
+    const field = await fieldSettings(user.companyId);
+    if (field.on && field.required) return fail('Tap “I’ve arrived” at the visit first: your company asks for a GPS check-in.', 409);
+  }
   const moved = v.scheduled_at && new Date(v.scheduled_at).getTime() !== new Date(visit.scheduledAt).getTime();
   const sets = [], args = [visit.id, user.companyId];
-  for (const k of ['scheduled_at', 'project_id', 'user_id', 'pickup', 'pickup_address', 'notes', 'status', 'outcome']) {
+  for (const k of ['scheduled_at', 'project_id', 'user_id', 'pickup', 'pickup_address', 'notes', 'status', 'outcome', 'place_lat', 'place_lng']) {
     if (v[k] !== undefined) { args.push(v[k]); sets.push(`${k} = $${args.length}`); }
   }
   if (moved) { sets.push('reminder_sent_at = NULL'); if (!v.status) sets.push(`status = CASE WHEN status = 'done' THEN status ELSE 'scheduled' END`); }

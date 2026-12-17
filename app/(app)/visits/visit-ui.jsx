@@ -6,6 +6,19 @@ import { Modal, api, leadsOthers, useSession, useToast } from '../../components/
 import { LeadPicker } from '../deal-editor';
 import { VISIT_STATUS, outcomesFor } from '@/lib/realty-kinds';
 import { setupOf } from '@/lib/industries';
+import { EARLY_HOURS, LATE_HOURS, distanceText, mapLink, parsePin, pinText } from '@/lib/field-kinds';
+
+// The phone's position, asked for only when someone taps a check-in button.
+export function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('This browser can’t share your location.'));
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
+      e => reject(new Error(e.code === 1 ? 'Location is blocked for TAG CRM. Allow it in your browser or phone settings (Site settings → Location), then try again.'
+        : e.code === 3 ? 'Finding your location took too long. Turn on Location (GPS) and try again.' : 'We couldn’t find your location. Turn on Location (GPS) and try again.')),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
 
 const toInput = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 const at = (days, hour) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(hour, 0, 0, 0); return d; };
@@ -29,7 +42,7 @@ export function VisitForm({ visit, team = [], onClose, onSaved }) {
   const [lead, setLead] = useState(visit?.lead ?? null);
   const [form, setForm] = useState({
     when: toInput(visit?.scheduledAt ? new Date(visit.scheduledAt) : at(1, 11)), projectId: visit?.projectId ?? '', userId: visit?.userId ?? user.id,
-    pickup: visit?.pickup ?? false, pickupAddress: visit?.pickupAddress ?? '', notes: visit?.notes ?? '',
+    pickup: visit?.pickup ?? false, pickupAddress: visit?.pickupAddress ?? '', notes: visit?.notes ?? '', place: pinText(visit?.placeLat, visit?.placeLng),
   });
   const [confirm, setConfirm] = useState(!editing);
   const [busy, setBusy] = useState(false);
@@ -40,7 +53,10 @@ export function VisitForm({ visit, team = [], onClose, onSaved }) {
     e.preventDefault();
     if (!editing && !lead) return toast('Choose the lead.', true);
     setBusy(true);
+    const pin = parsePin(form.place);
+    if (pin?.error) { setBusy(false); return toast(pin.error, true); }
     const body = { scheduledAt: new Date(form.when).toISOString(), projectId: form.projectId || null, pickup: form.pickup, pickupAddress: form.pickupAddress, notes: form.notes,
+      ...(user.field.on ? { place: form.place } : {}),
       ...(leadsOthers(user) ? { userId: form.userId } : {}), ...(editing ? {} : { leadId: lead.id }) };
     // Open the WhatsApp window now, inside the click, so the browser doesn't block it.
     const win = confirm ? window.open('', '_blank') : null;
@@ -71,6 +87,9 @@ export function VisitForm({ visit, team = [], onClose, onSaved }) {
             <select id="sv-who" className="select" value={form.userId} onChange={e => set('userId', e.target.value)}>{team.map(m => <option key={m.id} value={m.id}>{m.name}{m.id === user.id ? ' (you)' : ''}</option>)}</select></div>}
           {homes && <div className="full field"><label className="check-row"><input type="checkbox" checked={form.pickup} onChange={e => set('pickup', e.target.checked)} /> We’ll pick them up</label>
             {form.pickup && <input className="input" value={form.pickupAddress} maxLength={300} onChange={e => set('pickupAddress', e.target.value)} placeholder="Pickup address" aria-label="Pickup address" style={{ marginTop: 8 }} required />}</div>}
+          {user.field.on && <div className="full field"><label className="label" htmlFor="sv-place">Map location <span className="hint">(optional)</span></label>
+            <input id="sv-place" className="input" value={form.place} maxLength={500} onChange={e => set('place', e.target.value)} placeholder="Paste a Google Maps link, or 28.6139, 77.2090" />
+            <small className="hint">{homes ? 'Leave empty to use the project’s map location. ' : ''}Used to check that the GPS check-in happened here.</small></div>}
           <div className="full field"><label className="label" htmlFor="sv-notes">Notes</label><input id="sv-notes" className="input" value={form.notes} maxLength={1000} onChange={e => set('notes', e.target.value)} placeholder={homes ? 'e.g. Coming with parents, wants to see 3 BHK sample flat' : 'Anything to prepare or remember'} /></div>
           {!editing && <div className="full field"><label className="check-row"><input type="checkbox" checked={confirm} onChange={e => setConfirm(e.target.checked)} /> Send the {terms.person} a confirmation on WhatsApp</label></div>}
         </div>
@@ -114,6 +133,50 @@ export function VisitStatus({ visit }) {
 }
 
 // One visit in a list, with the buttons that matter now.
+// The GPS check-in line under a visit: when they arrived, how far from the map pin, how long they stayed.
+export function CheckInInfo({ visit }) {
+  const { field } = useSession();
+  if (!field.on || visit.status === 'cancelled') return null;
+  if (!visit.arrivedAt) {
+    const overdue = new Date(visit.scheduledAt).getTime() + 36e5 < Date.now();
+    return overdue ? <span className="checkin-line none"><Icon name="pin" size={12} />No GPS check-in</span> : null;
+  }
+  const far = visit.arriveDistance != null && visit.arriveDistance > field.radius;
+  const minutes = visit.leftAt ? Math.round((new Date(visit.leftAt) - new Date(visit.arrivedAt)) / 6e4) : null;
+  return (
+    <span className={'checkin-line' + (far ? ' far' : ' ok')}>
+      <Icon name="pin" size={12} />
+      Arrived {visitHour(visit.arrivedAt)}{visit.arriveDistance != null ? ` · ${far ? 'far: ' : ''}${distanceText(visit.arriveDistance)} from the pin` : ' · no map pin to compare'}
+      {minutes != null ? ` · stayed ${minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`}` : visit.arrivedAt ? ' · still there' : ''}
+      {' · '}<a href={mapLink(visit.arriveLat, visit.arriveLng)} target="_blank" rel="noopener noreferrer">map</a>
+    </span>
+  );
+}
+
+// "I've arrived" / "Leaving" for the person taking the visit, around its booked time.
+function CheckInButtons({ visit, onChanged, onOutcome }) {
+  const user = useSession();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const at = new Date(visit.scheduledAt).getTime(), now = Date.now();
+  const mine = !visit.userId || visit.userId === user.id;
+  if (!user.field.on || !mine || visit.status === 'cancelled' || (visit.arrivedAt && visit.leftAt)) return null;
+  if (!visit.arrivedAt && (now < at - EARLY_HOURS * 36e5 || now > at + LATE_HOURS * 36e5)) return null;
+  const step = visit.arrivedAt ? 'leave' : 'arrive';
+  async function go() {
+    setBusy(true);
+    try {
+      const pos = await getPosition();
+      const r = await api(`/api/visits/${visit.id}/checkin`, { method: 'POST', body: { step, ...pos } });
+      toast(step === 'arrive' ? (r.far ? `Checked in, but ${distanceText(r.distance)} from the map pin` : 'Checked in') : 'Checked out');
+      onChanged?.();
+      if (step === 'leave' && r.visit.status === 'scheduled') onOutcome?.(r.visit);
+    } catch (e) { toast(e.message, true); }
+    setBusy(false);
+  }
+  return <button className={'btn btn-sm' + (step === 'arrive' ? ' btn-primary' : '')} disabled={busy} onClick={go}><Icon name="pin" />{busy ? 'Finding you…' : step === 'arrive' ? 'I’ve arrived' : 'Leaving'}</button>;
+}
+
 export function VisitRow({ visit, showLead = true, onOutcome, onEdit, onChanged }) {
   const toast = useToast();
   const { terms } = setupOf(useSession());
@@ -129,9 +192,11 @@ export function VisitRow({ visit, showLead = true, onOutcome, onEdit, onChanged 
       <span className="grow">
         <strong>{showLead ? <Link href={`/?lead=${visit.leadId}`}>{visit.leadName}</Link> : visit.projectName ?? terms.Meeting}</strong>
         <small>{[showLead && visit.projectName, visit.userName && `with ${visit.userName}`, visit.pickup && `pickup: ${visit.pickupAddress}`, visit.confirmSentAt && 'confirmed', visit.notes].filter(Boolean).join(' · ')}</small>
+        <CheckInInfo visit={visit} />
       </span>
       <VisitStatus visit={visit} />
       <span className="visit-actions">
+        <CheckInButtons visit={visit} onChanged={onChanged} onOutcome={onOutcome} />
         {upcoming && new Date(visit.scheduledAt) > new Date() && <button className="btn btn-sm btn-wa" onClick={() => remind('whatsapp')} title={visit.confirmSentAt ? 'Send a reminder' : 'Send the confirmation'}><Icon name="chat" />{visit.confirmSentAt ? 'Remind' : 'Confirm'}</button>}
         {onOutcome && <button className="btn btn-sm" onClick={() => onOutcome(visit)}>{upcoming ? 'Outcome' : 'Change'}</button>}
         {onEdit && upcoming && <button className="icon-btn small" onClick={() => onEdit(visit)} aria-label="Reschedule"><Icon name="edit" size={14} /></button>}

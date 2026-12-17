@@ -18,8 +18,9 @@ export const PATCH = route(async ({ request, user, params }) => {
   if (r.error) return fail(r.error);
   const v = r.values;
   try {
-    await query(`UPDATE projects SET name = COALESCE($3, name), location = COALESCE($4, location), rera = COALESCE($5, rera), notes = COALESCE($6, notes), updated_at = now()
-      WHERE id = $1 AND company_id = $2`, [p.id, user.companyId, v.name ?? null, v.location ?? null, v.rera ?? null, v.notes ?? null]);
+    await query(`UPDATE projects SET name = COALESCE($3, name), location = COALESCE($4, location), rera = COALESCE($5, rera), notes = COALESCE($6, notes),
+      lat = CASE WHEN $7 THEN $8::float8 ELSE lat END, lng = CASE WHEN $7 THEN $9::float8 ELSE lng END, updated_at = now()
+      WHERE id = $1 AND company_id = $2`, [p.id, user.companyId, v.name ?? null, v.location ?? null, v.rera ?? null, v.notes ?? null, 'lat' in v, v.lat ?? null, v.lng ?? null]);
   } catch { return fail(`There’s already a project called “${v.name}”.`); }
   return json({ ok: true });
 }, { requires: 'active' });

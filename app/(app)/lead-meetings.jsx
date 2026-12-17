@@ -25,7 +25,7 @@ export default function LeadMeetings({ lead, canWork, team }) {
       {upcoming.length + past.length > 0 ? (
         <ul className="visit-list compact">
           {upcoming.map(v => <VisitRow key={v.id} visit={v} showLead={false} onChanged={load} onOutcome={x => setDialog({ type: 'outcome', visit: x })} onEdit={x => setDialog({ type: 'edit', visit: x })} />)}
-          {past.map(v => <VisitRow key={v.id} visit={v} showLead={false} onOutcome={x => setDialog({ type: 'outcome', visit: x })} />)}
+          {past.map(v => <VisitRow key={v.id} visit={v} showLead={false} onChanged={load} onOutcome={x => setDialog({ type: 'outcome', visit: x })} />)}
         </ul>
       ) : <p className="hint" style={{ margin: '0 0 8px' }}>No {terms.meetings} yet.</p>}
       {canWork && <div className="row-gap"><button className="btn btn-sm" onClick={() => setDialog({ type: 'new' })}><Icon name="calendar" />Book {terms.meeting}</button></div>}

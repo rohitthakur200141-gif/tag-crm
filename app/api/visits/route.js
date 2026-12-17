@@ -35,9 +35,9 @@ export const POST = route(async ({ request, user }) => {
   }
   const v = r.values;
   const { rows: [{ id }] } = await query(
-    `INSERT INTO site_visits (company_id, lead_id, project_id, user_id, scheduled_at, pickup, pickup_address, notes, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-    [user.companyId, lead.id, v.project_id ?? null, host, v.scheduled_at, v.pickup ?? false, v.pickup ? v.pickup_address ?? '' : '', v.notes ?? '', user.id]);
+    `INSERT INTO site_visits (company_id, lead_id, project_id, user_id, scheduled_at, pickup, pickup_address, notes, created_by, place_lat, place_lng)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+    [user.companyId, lead.id, v.project_id ?? null, host, v.scheduled_at, v.pickup ?? false, v.pickup ? v.pickup_address ?? '' : '', v.notes ?? '', user.id, v.place_lat ?? null, v.place_lng ?? null]);
   if (v.project_id) await query('UPDATE leads SET project_id = COALESCE(project_id, $2) WHERE id = $1', [lead.id, v.project_id]);
   const leadMoved = await moveToMeeting(user, lead.id);
   const visit = await findVisit(user, id);
