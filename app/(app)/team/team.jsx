@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from '../../components/icons';
 import { Avatar, Empty, Modal, api, isAdmin, leadsOthers, relativeTime, startOfToday, useSession, useToast } from '../../components/ui';
 import { PERMISSIONS, ROLES, roleLabel } from '@/lib/permissions';
+import { DeviceList } from '../settings/sessions';
 
 export default function Team() {
   const user = useSession();
@@ -174,6 +175,16 @@ function MemberEditor({ m, team, teams, onClose, onSaved }) {
   const [to, setTo] = useState('');
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const others = team.filter(x => x.active && x.id !== m.id);
+  // Their phone and computer (one of each per login), for admins.
+  const [devices, setDevices] = useState(null);
+  const loadDevices = useCallback(() => { if (admin && m.active) api(`/api/team/${m.id}/devices`).then(setDevices).catch(() => {}); }, [admin, m.active, m.id]);
+  useEffect(() => { loadDevices(); }, [loadDevices]);
+  async function removeDevice(d) {
+    if (!window.confirm(`Remove ${m.name}’s ${d.kind} (${d.label})? It’s signed out now. To use it again they need a code from their email.`)) return;
+    setBusy(true);
+    try { await api(`/api/team/${m.id}/devices?device=${d.id}`, { method: 'DELETE' }); toast(`Removed ${d.label}`); loadDevices(); } catch (e) { toast(e.message, true); }
+    setBusy(false);
+  }
 
   async function save() {
     setBusy(true);
@@ -248,6 +259,13 @@ function MemberEditor({ m, team, teams, onClose, onSaved }) {
               })}
             </div>
           ))}
+          {devices && (
+            <div className="perm-list">
+              <span className="label">Phone and computer</span>
+              <small className="hint">Each login works on one phone and one computer. A new one needs a code from their email, and they can change each {devices.limit} times in {devices.windowDays} days. You’re emailed when they change.</small>
+              <DeviceList data={devices} busy={busy} onRemove={removeDevice} canRemove={d => !d.current && (m.role !== 'owner' || user.role === 'owner')} />
+            </div>
+          )}
           <div className="member-actions">
             {others.length > 0 && <button className="btn btn-sm" onClick={() => setMode('move')}><Icon name="arrow" />Move their work</button>}
             {admin && !me && m.twoFactor && (m.role !== 'owner' || user.role === 'owner') && <button className="btn btn-sm" disabled={busy} title="For when they lost their phone. They sign in with just their password, then set it up again if your company requires it."

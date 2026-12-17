@@ -1,5 +1,6 @@
 import { query } from '@/lib/db';
-import { startSession, verifyPassword } from '@/lib/auth';
+import { verifyPassword } from '@/lib/auth';
+import { finishSignIn } from '@/lib/devices';
 import { route, json, fail, readBody, text } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import { createToken, limited } from '@/lib/tokens';
@@ -34,7 +35,9 @@ export const POST = route(async ({ request }) => {
   }
   // Two-step sign-in: the password was right; now the authenticator code (see /api/auth/login/code).
   if (user.twoFactorAt) return json({ twoFactor: true, ticket: await createToken(user.id, 'login2fa') });
-  await startSession(user.id);
-  audit(user, 'auth.login', email);
-  return json({ ok: true });
+  // One phone and one computer per login: a new device needs a code emailed to them (lib/devices.js).
+  const result = await finishSignIn({ ...user, email }, request);
+  if (result.error) return fail(result.error, result.status);
+  if (result.ok) audit(user, 'auth.login', email);
+  return json(result);
 }, { auth: 'none' });

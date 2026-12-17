@@ -74,3 +74,17 @@ storage (Cloudflare R2 or AWS S3) to keep the database small and fast.
 - [ ] Backups on, one restore tested
 - [ ] Owner account uses two-step sign-in (Settings → Two-step sign-in)
 - [ ] Privacy policy page live, with a contact for data requests
+
+## Device limit (one phone and one computer per login)
+
+Each login works on one phone and one computer. A new device needs a code emailed to the person, and each
+login can change phone (and computer) 3 times in 30 days. When a customer has really lost their devices and
+hit the limit, clear their count from a database console (replace the email):
+
+```sql
+DELETE FROM device_events WHERE event = 'switch'
+   AND user_id = (SELECT id FROM users WHERE email = 'person@example.com');
+```
+
+They can then sign in on the new device with an emailed code. Email sending (Resend) must work for this
+feature: without it, nobody can move to a new phone.

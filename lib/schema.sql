@@ -879,3 +879,48 @@ CREATE TABLE IF NOT EXISTS greeting_clips (
   updated_by  uuid REFERENCES users(id) ON DELETE SET NULL,
   PRIMARY KEY (company_id, slot)
 );
+
+-- ===== v20: one phone and one computer per login =====
+-- Each person may use TAG CRM on one phone and one computer. A device is a browser, known by a long-lived
+-- cookie (tag_device; only its hash is stored). Changing to a new phone or computer needs a code emailed to
+-- the person, and is allowed 3 times in 30 days (lib/devices.js). Removing a device signs it out (sessions cascade).
+CREATE TABLE IF NOT EXISTS user_devices (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind          text NOT NULL CHECK (kind IN ('phone', 'computer')),
+  device_hash   text NOT NULL,
+  user_agent    text,
+  ip            text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  last_seen_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, kind)
+);
+-- History of devices: first (the free first phone/computer), switch (a change with an emailed code: counts
+-- towards the limit), removed (signed out by the person or an admin).
+CREATE TABLE IF NOT EXISTS device_events (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind        text NOT NULL CHECK (kind IN ('phone', 'computer')),
+  event       text NOT NULL CHECK (event IN ('first', 'switch', 'removed')),
+  user_agent  text,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS device_events_user_idx ON device_events (user_id, kind, created_at);
+-- A pending change to a new device: the ticket the browser holds, and the hash of the emailed 6-digit code.
+CREATE TABLE IF NOT EXISTS device_challenges (
+  ticket_hash  text PRIMARY KEY,
+  user_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind         text NOT NULL CHECK (kind IN ('phone', 'computer')),
+  device_hash  text NOT NULL,
+  code_hash    text NOT NULL,
+  tries        integer NOT NULL DEFAULT 0,
+  sends        integer NOT NULL DEFAULT 1,
+  expires_at   timestamptz NOT NULL,
+  used_at      timestamptz,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS device_challenges_user_idx ON device_challenges (user_id);
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS device_id uuid REFERENCES user_devices(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS sessions_device_idx ON sessions (device_id);
+-- Logins from before devices existed: they sign in once more, which records their phone or computer.
+DELETE FROM sessions WHERE device_id IS NULL;

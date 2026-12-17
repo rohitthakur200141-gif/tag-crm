@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { query } from '@/lib/db';
-import { startSession } from '@/lib/auth';
+import { finishSignIn } from '@/lib/devices';
 import { route, json, fail, readBody } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import { consumeToken, limited } from '@/lib/tokens';
@@ -45,7 +45,8 @@ export const POST = route(async ({ request }) => {
   }
   tries.delete(key);
   if (!(await consumeToken(ticket, 'login2fa'))) return fail('Please sign in again.', 401);
-  await startSession(row.id);
-  audit(row, 'auth.login', `${row.email}${usedRecovery !== false ? ` (recovery code, ${usedRecovery} left)` : ' (with authenticator)'}`);
-  return json({ ok: true, recoveryLeft: usedRecovery === false ? undefined : usedRecovery });
+  const result = await finishSignIn(row, request);
+  if (result.error) return fail(result.error, result.status);
+  if (result.ok) audit(row, 'auth.login', `${row.email}${usedRecovery !== false ? ` (recovery code, ${usedRecovery} left)` : ' (with authenticator)'}`);
+  return json({ ...result, recoveryLeft: usedRecovery === false ? undefined : usedRecovery });
 }, { auth: 'none' });

@@ -1,5 +1,6 @@
 import { transaction } from '@/lib/db';
-import { hashPassword, startSession, validEmail } from '@/lib/auth';
+import { hashPassword, validEmail } from '@/lib/auth';
+import { finishSignIn } from '@/lib/devices';
 import { passwordProblem } from '@/lib/security-rules';
 import { limited } from '@/lib/tokens';
 import { clientIp } from '@/lib/client-ip';
@@ -29,13 +30,14 @@ export const POST = route(async ({ request }) => {
     const { rows: [c] } = await q('INSERT INTO companies (name, industry, stages, fields) VALUES ($1, $2, $3::jsonb, $4::jsonb) RETURNING id',
       [company, industry, JSON.stringify(t.stages), JSON.stringify(t.fields)]);
     const { rows: [u] } = await q(
-      `INSERT INTO users (company_id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, 'owner') RETURNING id, name, email`,
+      `INSERT INTO users (company_id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, 'owner') RETURNING id, name, email, company_id AS "companyId"`,
       [c.id, name, email, passwordHash],
     );
     return u;
   });
   if (!user) return fail('An account with this email already exists. Sign in instead.', 409);
-  await startSession(user.id);
+  // Their first phone or computer: recorded without a code.
+  await finishSignIn(user, request);
   // Not awaited for errors: the account works even if the email can't go out right now.
   const base = emailLinkBase(request);
   if (base) await sendVerifyEmail(user, base).catch(() => {});

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { query, transaction } from '@/lib/db';
-import { companySecurity, hashPassword, startSession } from '@/lib/auth';
+import { companySecurity, hashPassword } from '@/lib/auth';
+import { finishSignIn } from '@/lib/devices';
 import { consumeToken, limited } from '@/lib/tokens';
 import { clientIp } from '@/lib/client-ip';
 import { passwordProblem } from '@/lib/security-rules';
@@ -21,11 +22,15 @@ export const POST = route(async ({ request }) => {
   const hash = await hashPassword(body.password);
   const userId = await consumeToken(token, 'reset');
   if (!userId) return fail('This reset link has expired or was already used. Ask for a new one.', 410);
-  const twoFactor = await transaction(async q => {
-    const { rows: [u] } = await q('UPDATE users SET password_hash = $2, email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1 RETURNING totp_enabled_at', [userId, hash]);
+  const u = await transaction(async q => {
+    const { rows: [row] } = await q(`UPDATE users SET password_hash = $2, email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1
+      RETURNING id, name, email, company_id AS "companyId", totp_enabled_at`, [userId, hash]);
     await q('DELETE FROM sessions WHERE user_id = $1', [userId]);
-    return Boolean(u?.totp_enabled_at);
+    return row;
   });
-  if (!twoFactor) await startSession(userId);
-  return json({ ok: true, signIn: twoFactor });
+  if (u.totp_enabled_at) return json({ ok: true, signIn: true });
+  // The password is saved either way; on a new phone or computer they also enter an emailed code.
+  const result = await finishSignIn(u, request);
+  if (result.error) return json({ ok: true, signIn: true });
+  return json(result);
 }, { auth: 'none' });

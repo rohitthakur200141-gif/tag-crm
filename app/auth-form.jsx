@@ -13,21 +13,24 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
   const [done, setDone] = useState('');
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState(null); // two-step sign-in: the password was right, now the authenticator code
+  const [device, setDevice] = useState(null); // a new phone or computer: the code emailed to them (lib/devices.js)
+  const [sent, setSent] = useState('');
 
   async function onSubmit(event) {
     event.preventDefault();
     setBusy(true); setError('');
     const values = Object.fromEntries(new FormData(event.target));
     try {
-      const response = await fetch(ticket ? '/api/auth/login/code' : endpoint, {
+      const response = await fetch(device ? '/api/auth/login/device' : ticket ? '/api/auth/login/code' : endpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(ticket ? { ticket, code: values.code } : { ...values, ...hidden }),
+        body: JSON.stringify(device ? { ticket: device.ticket, code: values.code } : ticket ? { ticket, code: values.code } : { ...values, ...hidden }),
       });
       const data = await response.json().catch(() => ({}));
-      if (ticket && response.status === 401) { setTicket(null); throw new Error(data.error || 'Please sign in again.'); }
+      if ((ticket || device) && response.status === 401) { setTicket(null); setDevice(null); throw new Error(data.error || 'Please sign in again.'); }
       if (!response.ok) throw new Error(data.error || 'Something went wrong.');
       if (data.twoFactor) { setTicket(data.ticket); setBusy(false); return; }
+      if (data.deviceCode) { setTicket(null); setDevice(data); setSent(''); setBusy(false); return; }
       if (data.signIn) { window.location.assign('/login?reset=1'); return; }
       if (message) { setDone(data.message || 'Done.'); setBusy(false); return; }
       window.location.assign(after);
@@ -35,6 +38,18 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
       setError(err.message); setBusy(false);
     }
   }
+
+  async function resend() {
+    setError(''); setSent('');
+    try {
+      const response = await fetch('/api/auth/login/device', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ticket: device.ticket, resend: true }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Something went wrong.');
+      setSent('A new code is on its way.');
+    } catch (err) { setError(err.message); }
+  }
+  const back = () => { setTicket(null); setDevice(null); setError(''); };
+  const kind = device?.kind === 'phone' ? 'phone' : 'computer';
 
   return (
     <div className="auth-page">
@@ -93,9 +108,22 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
       <section className="auth-side">
         <form method="post" className="auth-form" onSubmit={onSubmit}>
           <img className="auth-logo" src="/brand/logo-full.png" alt="TAG · Taskaura Global" width={720} height={427} />
-          <h2>{ticket ? 'Enter your code' : title}</h2>
-          <p>{ticket ? 'Open your authenticator app and type the 6-digit code for TAG CRM.' : subtitle}</p>
-          {ticket ? (
+          <h2>{device ? `New ${kind}? Enter the code` : ticket ? 'Enter your code' : title}</h2>
+          <p>{device ? `Each login works on one phone and one computer. We emailed a 6-digit code to ${device.emailHint}.` : ticket ? 'Open your authenticator app and type the 6-digit code for TAG CRM.' : subtitle}</p>
+          {device ? (
+            <div className="field" key="device-code">
+              {device.other && <div className="notice" style={{ marginBottom: 12 }}><Icon name={kind === 'phone' ? 'phone' : 'globe'} />
+                <span>This signs out your other {kind} ({device.other.label}). You can change {kind} {device.left} more time{device.left === 1 ? '' : 's'} in 30 days.</span></div>}
+              {!device.other && <p className="hint" style={{ margin: '0 0 12px' }}>You can change {kind} {device.left} more time{device.left === 1 ? '' : 's'} in 30 days.</p>}
+              <label className="label" htmlFor="f-dcode">6-digit code from your email</label>
+              <input id="f-dcode" className="input code-input" name="code" inputMode="numeric" autoComplete="one-time-code" placeholder="123 456" required autoFocus maxLength={9} />
+              <p className="hint" style={{ margin: '6px 0 0' }}>
+                Didn’t get it? Check spam, or <button type="button" className="link-btn" onClick={resend}>send a new code</button>.
+                {kind === 'phone' && ' On iPhone, use either the home-screen app or Safari, not both: each counts as a phone.'}
+              </p>
+              {sent && <p className="hint" role="status" style={{ margin: '6px 0 0' }}>{sent}</p>}
+            </div>
+          ) : ticket ? (
             <div className="field" key="code">
               <label className="label" htmlFor="f-code">6-digit code</label>
               <input id="f-code" className="input code-input" name="code" inputMode="numeric" autoComplete="one-time-code" placeholder="123 456" required autoFocus maxLength={14} />
@@ -114,10 +142,10 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
               )}
             </div>
           ))}
-          {!done && !ticket && aside}
+          {!done && !ticket && !device && aside}
           <p role="alert" className="error-text" style={{ marginBottom: 10 }}>{error}</p>
-          {!done && <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? <span className="spinner" /> : null}{busy ? 'Please wait…' : ticket ? 'Verify and sign in' : submit}</button>}
-          {ticket && <p className="forgot-link"><button type="button" className="link-btn" onClick={() => { setTicket(null); setError(''); }}>Back</button></p>}
+          {!done && <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? <span className="spinner" /> : null}{busy ? 'Please wait…' : device ? `Use this ${kind}` : ticket ? 'Verify and sign in' : submit}</button>}
+          {(ticket || device) && <p className="forgot-link"><button type="button" className="link-btn" onClick={back}>Back</button></p>}
           <p className="foot">{footer}</p>
         </form>
       </section>

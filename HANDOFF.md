@@ -240,6 +240,16 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 
 **Using the dev server from other devices on the Wi-Fi:** `allowedDevOrigins` in `next.config.mjs` allows 192.168.*.*, 10.*.*.*, 172.*.*.* (Next.js blocks its dev scripts for other hosts otherwise, and pages then don't work). Every `<form>` has `method="post"`, so if scripts ever fail to load, typed values (passwords) are never put in the page address or the server log.
 
+**One phone and one computer per login (stops shared passwords), done:** `lib/devices.js`, schema **v20** (`user_devices` one row per user per kind, `device_events` first/switch/removed, `device_challenges`, `sessions.device_id` → `user_devices` ON DELETE CASCADE; old sessions without a device are deleted, so everyone signs in once more after this update).
+- A device = a browser, known by the long-lived httpOnly `tag_device` cookie (hash stored). Phone vs computer from the user agent (`deviceKind`; tablets count as phones).
+- Every sign-in ends in `finishSignIn(user, request)` (login, 2FA code, reset, sign-up); `startSession(userId, deviceId)` now needs a device, and `currentUser()` joins `user_devices`, so removing a device signs it out at once. `user.deviceId` = this device.
+- The very first phone and first computer are free. Any later one (also after removing a device) needs a 6-digit code emailed to the person (`/api/auth/login/device`, 15 min, 5 tries, 3 sends, bound to the same browser) and replaces the old one, which is signed out. At most **3 changes per kind in 30 days** (`MAX_SWITCHES`, `WINDOW_DAYS`); then sign-in on a new device is refused with the date it frees up. Deliberately no owner override: on a shared login the owner is usually the one sharing.
+- Owners are emailed when a teammate changes device; activity log actions `auth.device_change`, `auth.device_blocked`, `auth.device_removed`.
+- UI: sign-in form code step (`app/auth-form.jsx`), Settings → "Your phone and computer" (`settings/sessions.jsx`, `DeviceList`), Team → member panel "Phone and computer" (admins can remove; only the owner removes the owner's). APIs `/api/devices`, `/api/devices/[id]`, `/api/team/[id]/devices`.
+- Known limits: the user agent can be faked by technical users; private/incognito windows and a second browser count as new devices; on iPhone the home-screen app and Safari are two separate phones.
+- Support reset (lost devices, limit reached): see DEPLOY.md "Device limit".
+- Tested: 44 API checks on a throwaway database (first devices, code/wrong code/resend/reuse/other browser, old device signed out, limit, admin and self removal, other company 404, owner email, reset), screens on laptop and at 375 px.
+
 **Small open items (do them when they fit):**
 - Live tests of Facebook, Google, IndiaMART and portals can only happen after hosting, because they need a public URL.
 

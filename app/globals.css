@@ -2351,3 +2351,7 @@ body { background:
 @media (max-width: 1120px) { .aa-robot { width: 150px; height: 180px; top: 64px; right: 6px; } .aa-bubble { display: none; }
   .auth-art .aa-main h1, .auth-art .aa-main p.lead, .aa-eyebrow { max-width: calc(100% - 140px); } }
 @media (prefers-reduced-motion: reduce) { .aa-bubble { animation: none; } }
+
+/* Phone and computer list (Settings, Team): the Remove button sits at the right edge. */
+.session-list .grow { flex: 1; }
+.session-list li > .btn { flex: none; }
