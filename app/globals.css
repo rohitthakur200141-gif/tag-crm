@@ -2363,3 +2363,36 @@ body { background:
 .checkin-line a { color: inherit; text-decoration: underline; }
 /* With the check-in button a visit can have four buttons: let them wrap on narrow phones. */
 .visit-actions { flex-wrap: wrap; max-width: 100%; }
+
+/* Customer portal (/portal/<token>): builds on the property page's pp-* styles. */
+.portal .pp-wrap { padding-top: 22px; }
+.portal-hello h1 { font-size: clamp(26px, 6vw, 36px); letter-spacing: -.02em; margin-top: 6px; }
+.portal-hello p { color: #6a6270; margin: 4px 0 18px; font-size: 15px; }
+.portal .pp-facts { margin-top: 0; }
+.portal-red { color: #b42318; }
+.portal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.portal-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #e9e4ec; }
+.portal-list .grow { flex: 1; min-width: 150px; }
+.portal-list strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.portal-list small { color: #6a6270; font-size: 13px; }
+.portal-amt { font-weight: 700; font-size: 15px; }
+.portal-pill { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12.5px; font-weight: 700; background: #f1edf4; color: #5b4f63; white-space: nowrap; }
+.portal-pill.paid { background: #e7f6ec; color: #1f8a4c; }
+.portal-pill.part, .portal-pill.due { background: #fbf3e3; color: #8a5a12; }
+.portal-pill.overdue { background: #fde8e7; color: #b42318; }
+.portal .pp-btn { height: 38px; font-size: 14px; }
+.portal-contact { justify-content: space-between; flex-wrap: wrap; }
+.portal-contact small { display: block; }
+.portal-form { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: #fff; border: 1px solid #e9e4ec; }
+.portal-ok { color: #1f8a4c; font-weight: 600; font-size: 14px; }
+.portal-foot { margin-top: 28px; text-align: center; font-size: 12.5px; color: #8a8290; }
+.portal-gate { margin: 40px auto 0; }
+.portal-gate h1 { font-size: 24px; }
+.portal-gate-form { display: grid; gap: 10px; justify-items: center; width: 100%; }
+.portal-gate-form .input { max-width: 220px; text-align: center; }
+.portal-tick { font-size: 12.5px; white-space: nowrap; color: var(--muted); }
+.portal .pp-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.portal .pp-facts div { padding: 12px 12px; }
+.portal .pp-facts strong { font-size: 15px; overflow-wrap: anywhere; }
+.portal .pp-facts small { font-size: 10.5px; letter-spacing: .04em; }
+.portal-list .grow { min-width: 0; flex: 1 1 120px; }

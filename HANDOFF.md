@@ -260,6 +260,14 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 - Limits: needs https in production (browsers only give location to secure sites; localhost works); fake-GPS apps can fool it; no background tracking by design (DPDP).
 - Tested: 33 API checks on a throwaway database (off/on, admin-only settings, host only, accuracy, early/late, double check-in/out, far flag, required rule, manager view, other company 404, pins and bad links), screens on laptop and at 375 px with a simulated position.
 
+**Customer portal, done:** `lib/portal.js`, schema **v22** (`portals` one per deal with `token`, `active`, `require_code`, `opens`; `portal_views` activity; `portal_codes` + `portal_sessions` for the optional emailed code; `deal_files.in_portal`; `tickets.source` 'team' | 'portal').
+- Team: deal page → **Customer page** button (`deals/[id]/portal-card.jsx`, `/api/deals/[id]/portal` GET/POST/PATCH): make the link, copy, send on WhatsApp, open, "Ask for a code from their email" (needs the lead's email), switch off/on, "Make a new link" (old one dies, unlocked browsers too), activity list (team visits aren't counted). After sale → Documents: "On customer page" tick per file (`PATCH /api/deal-files/[id]` { inPortal }).
+- Customer (no sign-in) `/portal/<token>`: totals (value, paid, balance or overdue), booking with booking form (`/portal/<token>/booking`), payment schedule, payments with receipts (`/portal/<token>/receipt/<id>`), quotes and invoices (not drafts or cancelled; they open on the existing `/d/<doc token>` page where quotes can be accepted/declined), shared documents (`/portal/<token>/file/<id>`), appointments, help requests, contact with WhatsApp/call (deal owner's phone, else company billing phone).
+- Help: `POST /api/portal/<token>/support` makes a ticket (source 'portal') on the deal, assigned to the deal owner, who gets a reminder at once; 5 a day per deal. Only portal-raised tickets are listed to the customer (team tickets may hold internal wording).
+- Never shown: internal notes, costs, commission, team tickets, files not ticked, drafts. Every query is limited to the portal's deal and company. Public routes need JSON (no form posts) and are rate-limited.
+- Not built: customers uploading files from the portal; SMS codes (email only).
+- Tested: 50 checks on a throwaway database (what shows and what's hidden, files, receipts, help requests, code gate with wrong/right/reused code, off, new link, bad link, other company 404, team visits not counted), screens on laptop and at 375 px. Not yet tested with a real-estate booking (the booking card and form page).
+
 **Small open items (do them when they fit):**
 - Live tests of Facebook, Google, IndiaMART and portals can only happen after hosting, because they need a public URL.
 

@@ -946,3 +946,51 @@ ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_lat double precision;
 ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_lng double precision;
 ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_accuracy real;
 ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS leave_distance integer;
+
+-- ===== v22: customer portal =====
+-- One private link per deal (lib/portal.js): the customer sees their booking or purchase, payment schedule and
+-- receipts, quotes and invoices, shared documents, appointments and support requests. No password: the long random
+-- token is the key; optionally a 6-digit code emailed to the customer is asked for first (require_code).
+CREATE TABLE IF NOT EXISTS portals (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_id    uuid NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  deal_id       uuid NOT NULL UNIQUE REFERENCES deals(id) ON DELETE CASCADE,
+  token         text NOT NULL UNIQUE,
+  active        boolean NOT NULL DEFAULT true,
+  require_code  boolean NOT NULL DEFAULT false,
+  opens         integer NOT NULL DEFAULT 0,
+  opened_at     timestamptz,
+  created_by    uuid REFERENCES users(id) ON DELETE SET NULL,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS portals_company_idx ON portals (company_id);
+-- Every visit and action in a portal, for the company to see.
+CREATE TABLE IF NOT EXISTS portal_views (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  portal_id   uuid NOT NULL REFERENCES portals(id) ON DELETE CASCADE,
+  action      text NOT NULL DEFAULT 'open',
+  detail      text,
+  ip          text,
+  user_agent  text,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS portal_views_portal_idx ON portal_views (portal_id, created_at DESC);
+-- The emailed code (one at a time per portal) and the browsers that passed it.
+CREATE TABLE IF NOT EXISTS portal_codes (
+  portal_id   uuid PRIMARY KEY REFERENCES portals(id) ON DELETE CASCADE,
+  code_hash   text NOT NULL,
+  tries       integer NOT NULL DEFAULT 0,
+  sends       integer NOT NULL DEFAULT 1,
+  expires_at  timestamptz NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS portal_sessions (
+  token_hash  text PRIMARY KEY,
+  portal_id   uuid NOT NULL REFERENCES portals(id) ON DELETE CASCADE,
+  expires_at  timestamptz NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+-- Deal documents the team chose to show in the portal, and support requests the customer raised there.
+ALTER TABLE deal_files ADD COLUMN IF NOT EXISTS in_portal boolean NOT NULL DEFAULT false;
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'team';

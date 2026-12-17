@@ -10,7 +10,7 @@ const MAX = 10 * 1024 * 1024;
 export const GET = route(async ({ user, params }) => {
   const { deal, error, status } = await dealFor(user, params.id);
   if (error) return fail(error, status);
-  const { rows } = await query(`SELECT f.id, f.kind, f.name, f.mime, f.size, f.created_at AS "createdAt", u.name AS "byName" FROM deal_files f LEFT JOIN users u ON u.id = f.uploaded_by
+  const { rows } = await query(`SELECT f.id, f.kind, f.name, f.mime, f.size, f.in_portal AS "inPortal", f.created_at AS "createdAt", u.name AS "byName" FROM deal_files f LEFT JOIN users u ON u.id = f.uploaded_by
                                   WHERE f.deal_id = $1 AND f.company_id = $2 ORDER BY f.created_at DESC`, [deal.id, user.companyId]);
   return json({ files: rows });
 }, { anyPlan: true });

@@ -9,6 +9,7 @@ import { setupOf } from '@/lib/industries';
 import { DEFAULT_GST, FILE_KINDS, GST_RATES, GST_STATES, INVOICE_STATUS, PAYMENT_MODES, QUOTE_STATUS, computeTotals, inr } from '@/lib/invoicing';
 import { DealEditor, DealStatus, dateText, todayISO } from '../../deal-editor';
 import { TicketDialog, TicketForm, TicketRow } from '../../tickets/ticket-ui';
+import PortalDialog from './portal-card';
 
 export default function DealPage({ id }) {
   const user = useSession();
@@ -17,6 +18,7 @@ export default function DealPage({ id }) {
   const [deal, setDeal] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const load = useCallback(() => api(`/api/deals/${id}`).then(d => setDeal(d.deal)).catch(e => setError(e.message)), [id]);
   useEffect(() => { load(); }, [load]);
   const tabs = [['billing', 'Quotes & invoices'], ['payments', 'Payments'], ['after', 'After sale'], ['support', 'Support']];
@@ -37,6 +39,7 @@ export default function DealPage({ id }) {
         </div>
         <div className="row-gap">
           {deal.leadId && <Link className="btn" href={`/?lead=${deal.leadId}`}><Icon name="phone" />Open lead</Link>}
+          <button className="btn" onClick={() => setSharing(true)}><Icon name="share" />Customer page</button>
           {canWork && <button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Edit deal</button>}
         </div>
       </div>
@@ -48,6 +51,7 @@ export default function DealPage({ id }) {
       {tab === 'payments' && <Payments deal={deal} canWork={canWork} />}
       {tab === 'after' && <AfterSale deal={deal} canWork={canWork} onChanged={load} />}
       {tab === 'support' && <Support deal={deal} canWork={canWork} />}
+      {sharing && <PortalDialog deal={deal} canWork={canWork} onClose={() => setSharing(false)} />}
       {editing && <DealEditor deal={deal} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} onDeleted={() => router.push('/deals')} />}
     </>
   );
@@ -403,6 +407,10 @@ function AfterSale({ deal, canWork, onChanged }) {
     if (!r.ok) { toast(d.error || 'Upload failed.', true); return; }
     toast('Uploaded'); loadFiles();
   }
+  async function toggleFile(f) {
+    try { await api(`/api/deal-files/${f.id}`, { method: 'PATCH', body: { inPortal: !f.inPortal } }); toast(f.inPortal ? 'Hidden from the customer page' : 'Shown on the customer page'); loadFiles(); }
+    catch (e) { toast(e.message, true); }
+  }
   async function removeFile(f) { try { await api(`/api/deal-files/${f.id}`, { method: 'DELETE' }); toast('Deleted'); loadFiles(); } catch (e) { toast(e.message, true); } }
   async function saveRenewal() {
     try { await api(`/api/deals/${deal.id}`, { method: 'PATCH', body: { renewalDate: renewal || null } }); toast(renewal ? `Renewal set for ${dateText(renewal)}` : 'Renewal removed'); onChanged(); }
@@ -441,6 +449,7 @@ function AfterSale({ deal, canWork, onChanged }) {
             <ul className="report-list">
               {files.map(f => (
                 <li key={f.id}><span className="grow"><a href={`/api/deal-files/${f.id}`} target="_blank" rel="noopener noreferrer"><strong>{f.name}</strong></a><small>{f.kind} · {Math.ceil(f.size / 1024)} KB · {relativeTime(f.createdAt)}{f.byName ? ` · ${f.byName}` : ''}</small></span>
+                  {canWork && <label className="check-row portal-tick" title="Show this document on the customer’s page"><input type="checkbox" checked={Boolean(f.inPortal)} onChange={() => toggleFile(f)} /> On customer page</label>}
                   {canWork && <button className="icon-btn small" onClick={() => removeFile(f)} aria-label={`Delete ${f.name}`}><Icon name="trash" size={14} /></button>}</li>
               ))}
             </ul>
