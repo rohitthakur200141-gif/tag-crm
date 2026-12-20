@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PlanCards from '../components/plan-cards';
 import { BrandMark } from '../components/shell';
+import { TRIAL_DAYS } from '@/lib/plans';
 import Robot from '../components/robot';
 import BlueBall from '../components/blue-ball';
 
@@ -21,7 +22,7 @@ export default function Pricing() {
         <div className="hero-copy">
           <div className="eyebrow"><span className="ai-dot" />AI calling CRM · Simple pricing</div>
           <h1>Turn any lead list into <em>calls</em> in seconds</h1>
-          <p>Upload Excel, PDF or a photo, or paste a list. Ask TAG, your AI robot, ranks who to call first, briefs you before each call and writes the follow-up. Every plan starts with 7 days free.</p>
+          <p>Upload Excel, PDF or a photo, or paste a list. Ask TAG, your AI robot, ranks who to call first, briefs you before each call and writes the follow-up. Every plan starts with {TRIAL_DAYS} days free.</p>
         </div>
         <Robot className="hero-robot" />
       </section>

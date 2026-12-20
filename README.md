@@ -21,7 +21,7 @@ Tables are created automatically on first start from `lib/schema.sql`. Serve ove
 See `.env.example` for every setting.
 
 ## Plans and payments
-Plans live in `lib/plans.js` (prices, seat limits, features). New companies get a 7-day trial with Team features.
+Plans live in `lib/plans.js` (prices, seat limits, features). New companies get a 5-day trial with Team features.
 - **Calling** ₹999/month (₹799/month paid yearly), 1 user: calling queue, all import types, notes, follow-ups.
 - **Team** ₹1,199 per user per month (₹999 paid yearly): adds teammates, lead assignment and the manager view. 6 or more users get 10% off the whole bill.
 - **Business**: shown as coming soon.

@@ -14,7 +14,7 @@ export default async function Signup({ searchParams }) {
   const lang = await pageLang(null, asked?.lang);
   const industry = Object.hasOwn(INDUSTRIES, asked?.industry ?? '') ? asked.industry : undefined;
   const t = serverT(lang);
-  return <AuthForm lang={lang} dict={dictFor(lang)} title={t('Start your free trial')} subtitle={t('7 days free with every feature. No card needed.')} endpoint="/api/auth/signup" submit={t('Create my account')}
+  return <AuthForm lang={lang} dict={dictFor(lang)} title={t('Start your free trial')} subtitle={t('5 days free with every feature. No card needed.')} endpoint="/api/auth/signup" submit={t('Create my account')}
     hidden={{ language: lang }}
     fields={[
       { name: 'company', label: t('Company name'), autoComplete: 'organization', placeholder: t('e.g. Sharma Dental Clinic') },

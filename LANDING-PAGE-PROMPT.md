@@ -108,7 +108,7 @@ ABOUT THE PRODUCT (use only these facts; never invent features, numbers, custome
   - Calling (1 user): ₹999/month, or ₹799/month billed yearly.
   - Team (2 to 200 users): ₹1,199 per user/month, or ₹999 per user/month billed yearly. 10% off the whole bill for 6 or more users.
   - Business: Coming soon. Button: "Talk to us".
-  - 7-day free trial with every Team feature. No card needed.
+  - 5-day free trial with every Team feature. No card needed.
 
 TONE: "NEGATIVE HOOK" (loss-aversion) COPY
 - Open every section with the pain the reader is losing money to, then the fix. Example pattern: "Your leads aren't cold. Your follow-up is." / "Every missed callback is a deal you paid for and gave away."
@@ -119,7 +119,7 @@ TONE: "NEGATIVE HOOK" (loss-aversion) COPY
 
 PAGE STRUCTURE (one long page)
 1. Top bar: logo, links (Features, Industries, Pricing, FAQ), language switch, "Sign in", primary button "Start free trial".
-2. Hero: negative hook headline + one-line promise + two buttons ("Start 7-day free trial", "See how it works") + a product mock (call queue card with "Call first" lead, Ask TAG robot bubble). Under it: "No card needed · Set up in 10 minutes · Works on your phone".
+2. Hero: negative hook headline + one-line promise + two buttons ("Start 5-day free trial", "See how it works") + a product mock (call queue card with "Call first" lead, Ask TAG robot bubble). Under it: "No card needed · Set up in 10 minutes · Works on your phone".
 3. "Where your money leaks" section: 4 to 6 pain cards (leads not called in 5 minutes, callbacks forgotten, leads stuck in Excel/WhatsApp, no idea who called whom, staff sharing one login, field visits you can't verify). Each card: the pain, what it costs, the TAG fix.
 4. How it works in 3 steps: Import or connect leads → call in the right order → follow up automatically.
 5. Feature blocks (alternating image/text), each with a negative hook title: Call queue and tap-to-call; Ask TAG robot; Leads arrive by themselves; WhatsApp and automations; Team control and one-login-one-phone; GPS check-in; After the sale and customer portal; Reports.
@@ -162,7 +162,7 @@ RULES
 - Keep pricing identical to the main page.
 
 STRUCTURE
-1. Hero: industry-specific negative hook headline, one-line promise, "Start 7-day free trial" button, a product mock using this industry's example lead and stages.
+1. Hero: industry-specific negative hook headline, one-line promise, "Start 5-day free trial" button, a product mock using this industry's example lead and stages.
 2. "What's costing you deals" – 4 pains from the brief, each with its fix.
 3. "A day with TAG CRM" – morning plan by Ask TAG, the call queue, the meeting, the follow-up, the payment.
 4. The 6 features that matter most for this industry (from the brief), each with a negative hook title.

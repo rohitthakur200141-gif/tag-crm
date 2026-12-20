@@ -1010,3 +1010,7 @@ ALTER TABLE payments ADD COLUMN IF NOT EXISTS via text;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS checked_at timestamptz;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS checks integer NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS payments_open_idx ON payments (created_at) WHERE status = 'created' AND provider = 'razorpay';
+
+-- ===== v26: 5-day free trial =====
+-- New companies get 5 days (lib/plans.js TRIAL_DAYS). Companies already on a trial keep the end date they had.
+ALTER TABLE companies ALTER COLUMN plan_expires_at SET DEFAULT (now() + interval '5 days');

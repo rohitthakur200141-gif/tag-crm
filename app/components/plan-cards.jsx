@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Icon from './icons';
-import { BULK, PLANS, quote } from '@/lib/plans';
+import { BULK, PLANS, TRIAL_DAYS, quote } from '@/lib/plans';
 import { rupees } from './ui';
 
 // Plan picker. In the app, onChoose(plan, seats, period) starts checkout; on the public page, buttons link to sign-up.
@@ -16,7 +16,7 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy }) {
   const button = (plan, count) => {
     const isCurrent = current?.plan === plan.id && current?.active;
     const label = isCurrent ? 'Renew / change' : `Choose ${plan.name}`;
-    if (!onChoose) return <Link href="/signup" className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')}>Start 7-day free trial</Link>;
+    if (!onChoose) return <Link href="/signup" className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')}>Start {TRIAL_DAYS}-day free trial</Link>;
     return (
       <button className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')} disabled={busy} onClick={() => onChoose(plan.id, count, period)}>
         {busy === plan.id ? <span className="spinner" /> : <Icon name="bolt" />}{label}

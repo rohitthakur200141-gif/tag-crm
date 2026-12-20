@@ -56,7 +56,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - **Industries** (`lib/industries.js`, shared by server and browser): `setupOf(user)` → `{ industry, label, stages, fields, terms }`. Each stage has a **type** (`new`, `positive`, `meeting`, `later`, `noanswer`, `won`, `lost`, `invalid`). Logic must use types, never stage names. `CLOSED_TYPES = won, lost, invalid`. **Closed leads stay in the call queue and drop to the bottom**; they do not leave it.
 - **Deals** (`lib/deals.js` shared, `lib/sales.js` server-only): `money(n, short)` and `parseMoney("2.5 lakh")`. Agents see deals they own, or whose lead is assigned to them.
 - **Leads in automatically** (`lib/capture.js`, `lib/assign.js`, `lib/webhooks.js`, `lib/sources.js`): `captureLeads(source, items)` saves leads from any source, and `pickAssignee(ctx, lead)` applies auto-assign rules. Call `fireWebhooks(companyId, event, data)` after something happens (it runs after the response through `after()` and never throws). **When you add new events (group 5+), add them to `WEBHOOK_EVENTS`.**
-- **Plans** (`lib/plans.js`): Trial (7 days, Team features; schema v24 sets the default), Calling (1 user), Team (per user). Gate team features with `user.access.features.team`.
+- **Plans** (`lib/plans.js`): Trial (5 days, Team features; schema v26 sets the default), Calling (1 user), Team (per user). Gate team features with `user.access.features.team`.
 - **Icons:** `<Icon name="…" />` from `app/components/icons.jsx`. Add new ones there as small inline SVG paths.
 - **Navigation:** `app/components/shell.jsx` has these sections:
   - Calling: Call queue, Follow-ups, All leads, Tasks, Import, Lead sources (admins), Brochures
