@@ -2,6 +2,7 @@ import Link from 'next/link';
 import PlanCards from '../components/plan-cards';
 import { BrandMark } from '../components/shell';
 import Robot from '../components/robot';
+import BlueBall from '../components/blue-ball';
 
 export const metadata = { title: 'Pricing · TAG CRM' };
 
@@ -16,6 +17,7 @@ export default function Pricing() {
         </nav>
       </header>
       <section className="hero hero-ai">
+        <BlueBall className="ball-hero" points={5000} />
         <div className="hero-copy">
           <div className="eyebrow"><span className="ai-dot" />AI calling CRM · Simple pricing</div>
           <h1>Turn any lead list into <em>calls</em> in seconds</h1>

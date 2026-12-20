@@ -19,7 +19,7 @@ The owner (not a developer) builds it feature by feature with Claude. Work is do
 - Do one group at a time. When a group is finished and tested, summarise it, then ask: *"Shall I start group N?"*
 - **Test everything yourself** (API with curl, screens in a browser on laptop **and** phone width) before saying it's done. Never ask the owner to test for you.
 - If something must happen outside the app (an account at Meta, a DLT registration, etc.), say so clearly and honestly. Never pretend an integration works live when it can only be tested after hosting.
-- Don't change the design language: navy sidebar, gold accents, cards, the existing CSS classes.
+- Don't change the design language: white and sapphire glass, like the marketing website (see **Design: Porcelain & Sapphire** in section 4), and the existing CSS classes. The robot stays as it is.
 - Deployment (AWS + own domain) is to be done **at the very end**, only when the owner asks.
 
 ---
@@ -226,7 +226,13 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - Switching business type in Settings keeps existing lead fields and adds the new type's fields (by design, so no lead data is lost).
 - Tested: 622 checks across all 16 types (sign-up, stages, fields, pages, calendar + messages + host reminder wording, deal stages, checklist), screens at laptop and 360/430 px.
 
-**Design: Burgundy · Gold · Pearl theme (replaced Midnight & Champagne), done:** owner picked Burgundy #5e0b22/#7a1630 · Gold #c9a04e · Pearl white #f6f5f8 (no navy, no beige, no blue). Every button is 3D (raised, lifts on hover, presses on click): see the "Burgundy · Gold · Pearl: luxury layer and 3D buttons" block at the end of `app/globals.css`. Chart colours: burgundy, gold, charcoal. Tag/stage/unit colours are jewel tones.
+**Design: Porcelain & Sapphire (current, matches the marketing website), done:** white/pale-blue surfaces, ink `#101d38`, brand `#2056c4`, system fonts (no Google fonts). The old token names stay, so `--gold-grad` is now the sapphire gradient and `--on-gold` is white. The theme layer is at the end of `app/globals.css`. Stage colours (`lib/industries.js`) and the robot were left alone.
+- **Blue ball** (`app/components/blue-ball.jsx`, canvas, no library): behind the page header on every signed-in page, on sign-in and on `/pricing`. It turns into a growth chart for a few seconds on Analytics and Reports. Capped at 30 fps, stops when hidden, off-screen or with reduced motion. Switch: Settings → Alerts and motion on this device (saved per browser as `tag.ball.still`).
+- Emails, customer portal, property page and offline page use the same colours.
+
+**Business analytics, done:** `/analytics` (menu: Sales → Analytics), data from `GET /api/analytics?from&to&person` → `lib/business.js`. 8 headline numbers against the previous period, "What stands out" (plain rules, no AI), 11 charts each with a Table button, person picker, Excel. Same permissions as Reports: people without team access see only their own numbers. Reuses the Reports calculations, so totals agree. Chart colours are `SERIES` in `app/components/charts.jsx` (checked for colour blindness; keep the order). `/deals?view=forecast|collections|list` opens that tab.
+
+**(History) Design: Burgundy · Gold · Pearl theme (replaced Midnight & Champagne), done:** owner picked Burgundy #5e0b22/#7a1630 · Gold #c9a04e · Pearl white #f6f5f8 (no navy, no beige, no blue). Every button is 3D (raised, lifts on hover, presses on click): see the "Burgundy · Gold · Pearl: luxury layer and 3D buttons" block at the end of `app/globals.css`. Chart colours: burgundy, gold, charcoal. Tag/stage/unit colours are jewel tones.
 Modern layer (latest, at the very end of `app/globals.css`): pill buttons with soft glow and a gold shimmer on primary, two-tone icons (`FILLS` in `app/components/icons.jsx`, tint via `.ic-fill`), app-style gradient icon tiles, soft borderless cards, pill tabs/chips, Sora headings (`--font-head`, replaced DM Serif Display). It overrides the earlier chunky 3D buttons.
 (History:) Midnight & Champagne was the first premium theme; then Burgundy · Gold · Pearl with 3D buttons; then this modern layer.
 - Tokens at the top of `app/globals.css`; a "premium layer" block at the end of the file overrides older component styles (banners, cards, tiles, empty states, buttons, menu, sign-in). Fonts via `next/font/google` in `app/layout.jsx`: Plus Jakarta Sans (`--font-ui`) and DM Serif Display (`--font-serif`, page titles and big numbers).

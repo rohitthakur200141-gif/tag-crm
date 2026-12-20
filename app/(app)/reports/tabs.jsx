@@ -64,7 +64,7 @@ function useReport(kind, range, person) {
   return { data, error };
 }
 
-async function excel(name, sheets) {
+export async function excel(name, sheets) {
   const XLSX = await import('xlsx');
   const book = XLSX.utils.book_new();
   for (const [title, rows] of Object.entries(sheets)) XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows.length ? rows : [{ '': 'Nothing in this period' }]), title.slice(0, 31));
@@ -87,7 +87,7 @@ function Card({ icon, title, hint, right, children, pad = false }) {
 }
 
 // Horizontal bars with the number written on each, so no hover is needed.
-function HBars({ rows, max, color = SERIES.blue, format = count }) {
+export function HBars({ rows, max, color = SERIES.blue, format = count }) {
   const top = max ?? Math.max(1, ...rows.map(r => r.value));
   return (
     <ul className="hbars">

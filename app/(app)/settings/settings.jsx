@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Icon from '../../components/icons';
 import { api, isAdmin, useLang, useSession, useT, useToast } from '../../components/ui';
 import { LANGUAGES } from '@/lib/i18n/languages';
+import { ballIsStill, setBallStill } from '../../components/blue-ball';
 import { saveVoiceSettings, speak, voiceSettings } from '../../components/voice';
 import { prettyPhone } from '../share';
 import Pipeline from './pipeline';
@@ -278,18 +279,21 @@ function Alerts() {
   const [s, setS] = useState(null);
   const [morning, setMorning] = useState(true);
   const [perm, setPerm] = useState('unsupported');
+  const [still, setStill] = useState(false);
   useEffect(() => {
     setS(voiceSettings());
+    setStill(ballIsStill());
     setMorning(localStorage.getItem(MORNING_KEY) !== 'off');
     if (typeof Notification !== 'undefined') setPerm(Notification.permission);
   }, []);
   if (!s) return null;
   const update = next => { const all = { ...s, ...next }; setS(all); saveVoiceSettings(all); };
   return (
-    <Section icon="bell" title="Alerts on this device" hint="Saved in this browser, so each laptop or phone can be different.">
+    <Section icon="bell" title="Alerts and motion on this device" hint="Saved in this browser, so each laptop or phone can be different.">
       <label className="toggle"><input type="checkbox" checked={s.on} onChange={e => update({ on: e.target.checked })} /> Ask TAG speaks reminders and callback alerts</label>
       <label className="toggle"><input type="checkbox" checked={morning} onChange={e => { setMorning(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Morning briefing when I open the CRM</label>
       <label className="toggle"><input type="checkbox" checked={Boolean(s.replies)} onChange={e => update({ replies: e.target.checked })} /> Read every Ask TAG answer aloud</label>
+      <label className="toggle"><input type="checkbox" checked={!still} onChange={e => { setStill(!e.target.checked); setBallStill(!e.target.checked); }} /> Moving blue ball in the background</label>
       <div className="row-gap">
         {perm === 'default' && <button className="btn btn-sm" onClick={() => Notification.requestPermission().then(setPerm)}><Icon name="bell" />Allow pop-up alerts</button>}
         {perm === 'granted' && <span className="pill ok"><Icon name="check" size={13} />Pop-up alerts allowed</span>}

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 
 // Small hand-drawn SVG charts (no chart library), sized to their card.
 // Colours were checked for colour-blind readers; every chart also has a table view on the page.
-export const SERIES = { blue: '#7a1630', orange: '#c9a04e', red: '#3b3340' }; // burgundy, gold, charcoal (Burgundy · Gold · Pearl theme)
+// Sapphire, lagoon, orange, violet, coral: in this order they were checked for colour-blind readers on white.
+export const SERIES = { blue: '#205fca', orange: '#e07b39', teal: '#0e9aa7', violet: '#7a4fc9', red: '#d1495b' };
 
 function useWidth(fallback = 600) {
   const ref = useRef(null);
@@ -104,6 +105,136 @@ export function BarChart({ data, series, format, signed = false, height = 230, l
             })}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Lines over time. data: one item per point; series: [{ key, label, color }]. Move along it (or use the arrow keys) to
+// read every series at that point.
+export function LineChart({ data, series, format, height = 250, label, labelOf, titleOf }) {
+  const [ref, width] = useWidth();
+  const [hover, setHover] = useState(null);
+  const pad = { l: 44, r: 14, t: 12, b: 26 };
+  const ticks = ticksFor(0, Math.max(4, ...data.flatMap(d => series.map(s => d[s.key] || 0))));
+  const hi = ticks.at(-1), plotW = width - pad.l - pad.r, plotH = height - pad.t - pad.b;
+  const x = i => pad.l + (data.length === 1 ? plotW / 2 : (plotW * i) / (data.length - 1));
+  const y = v => pad.t + plotH - (v / hi) * plotH;
+  const path = s => data.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[s.key] || 0).toFixed(1)}`).join('');
+  const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor(plotW / 64))));
+  const at = e => { const r = e.currentTarget.getBoundingClientRect(); setHover(Math.max(0, Math.min(data.length - 1, Math.round(((e.clientX - r.left - pad.l) / plotW) * (data.length - 1))))); };
+  const key = e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    setHover(h => Math.max(0, Math.min(data.length - 1, (h ?? data.length) + (e.key === 'ArrowLeft' ? -1 : 1))));
+  };
+  const tip = hover === null ? null : data[hover];
+  const fill = series[0];
+  return (
+    <div className="chart" ref={ref}>
+      <div className="chart-legend">{series.map(s => <span key={s.key}><i style={{ background: s.color }} />{s.label}</span>)}</div>
+      <div className="chart-plot">
+        <svg width={width} height={height} role="img" aria-label={label} tabIndex={0} onKeyDown={key} onBlur={() => setHover(null)} onPointerMove={at} onPointerDown={at} onPointerLeave={() => setHover(null)}>
+          {ticks.map(t => (
+            <g key={t}>
+              <line x1={pad.l} x2={width - pad.r} y1={y(t)} y2={y(t)} className={t === 0 ? 'chart-zero' : 'chart-gridline'} />
+              <text x={pad.l - 8} y={y(t)} dy="0.32em" textAnchor="end" className="chart-axis">{format(t)}</text>
+            </g>
+          ))}
+          {data.length > 1 && <path d={`${path(fill)}L${x(data.length - 1)},${y(0)}L${x(0)},${y(0)}Z`} fill={fill.color} opacity=".08" />}
+          {data.map((d, i) => (i % every === (data.length - 1) % every ? <text key={i} x={x(i)} y={height - 8} textAnchor={i === data.length - 1 && data.length > 1 ? 'end' : 'middle'} className="chart-axis">{labelOf(d)}</text> : null))}
+          {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={pad.t + plotH} className="chart-cross" />}
+          {series.map(s => <path key={s.key} d={path(s)} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
+          {series.map(s => (hover !== null ? [hover] : data.length === 1 ? [0] : []).map(i => <circle key={s.key + i} cx={x(i)} cy={y(data[i][s.key] || 0)} r="4.5" fill={s.color} stroke="#fff" strokeWidth="2" />))}
+        </svg>
+        {tip && (
+          <div className="chart-tip" style={{ left: Math.min(Math.max(x(hover), 90), width - 90) }}>
+            <strong>{titleOf(tip)}</strong>
+            {series.map(s => <span key={s.key}><i style={{ background: s.color }} />{s.label}<b>{format(tip[s.key] || 0)}</b></span>)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// A tiny line for a number tile: shape only, the tile carries the number.
+export function Spark({ values, color = SERIES.blue }) {
+  if (values.length < 2) return null;
+  const hi = Math.max(1, ...values), pts = values.map((v, i) => `${((i / (values.length - 1)) * 96 + 2).toFixed(1)},${(26 - (v / hi) * 22).toFixed(1)}`);
+  return (
+    <svg className="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points={`2,27 ${pts.join(' ')} 98,27`} fill={color} opacity=".1" />
+      <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Shares of a whole: at most five slices, the biggest first, the rest folded into "Other". rows: [{ label, value }].
+const SLICES = [SERIES.blue, SERIES.orange, SERIES.teal, SERIES.violet];
+export function Donut({ rows, format, centre, label }) {
+  const [hover, setHover] = useState(null);
+  const sorted = rows.filter(r => r.value > 0).sort((a, b) => b.value - a.value);
+  const rest = sorted.slice(4).reduce((a, r) => a + r.value, 0);
+  // A name keeps its colour when the dates or the person change, even if its rank does.
+  const kept = useRef(new Map());
+  const shownRows = sorted.slice(0, 4), names = new Set(shownRows.map(r => r.label));
+  for (const r of shownRows) {
+    if (kept.current.has(r.label)) continue;
+    const inUse = new Set([...kept.current].filter(([n]) => names.has(n)).map(([, c]) => c));
+    kept.current.set(r.label, SLICES.find(c => !inUse.has(c)));
+  }
+  const parts = [...shownRows.map(r => ({ ...r, color: kept.current.get(r.label) })), ...(rest ? [{ label: 'Other', value: rest, color: '#8695ad' }] : [])];
+  const total = parts.reduce((a, p) => a + p.value, 0);
+  const R = 62, C = 2 * Math.PI * R;
+  let start = 0;
+  const shown = hover === null ? null : parts[hover];
+  return (
+    <div className="donut">
+      <svg viewBox="0 0 160 160" role="img" aria-label={label}>
+        {parts.map((p, i) => {
+          const len = (p.value / total) * C, from = start;
+          start += len;
+          return <circle key={p.label} cx="80" cy="80" r={R} fill="none" stroke={p.color} strokeWidth={hover === i ? 26 : 22} strokeDasharray={`${Math.max(1, len - (parts.length > 1 ? 2 : 0))} ${C}`} strokeDashoffset={-from}
+            transform="rotate(-90 80 80)" onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} />;
+        })}
+        <text x="80" y="78" textAnchor="middle" className="donut-n">{shown ? Math.round((shown.value / total) * 100) + '%' : format(total)}</text>
+        <text x="80" y="96" textAnchor="middle" className="donut-l">{shown ? (shown.label.length > 15 ? shown.label.slice(0, 14) + '…' : shown.label) : centre}</text>
+      </svg>
+      <ul>{parts.map((p, i) => (
+        <li key={p.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}><i style={{ background: p.color }} /><span>{p.label}</span><b>{format(p.value)}</b><small>{Math.round((p.value / total) * 100)}%</small></li>
+      ))}</ul>
+    </div>
+  );
+}
+
+// Weekday by hour. value(cell) is 0–1 for the shade; text(cell) is written in the tooltip. One hue, light to dark.
+const HEAT = ['#e6f0ff', '#c3daff', '#93bdff', '#5f9af5', '#3576e0', '#205fca', '#143f92'];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const hourShort = h => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`;
+export function Heatmap({ cells, value, text, label, low, high }) {
+  const [hover, setHover] = useState(null);
+  const hours = cells.map(c => c.hour), first = Math.min(9, ...hours), last = Math.max(18, ...hours);
+  const cols = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  const at = (d, h) => cells.find(c => c.day === d && c.hour === h);
+  return (
+    <div className="heat" role="img" aria-label={label}>
+      <div className="heat-scroll">
+        <div className="heat-grid" style={{ gridTemplateColumns: `38px repeat(${cols.length}, minmax(22px, 1fr))` }} onPointerLeave={() => setHover(null)}>
+          <span />{cols.map(h => <span key={h} className="heat-h">{hourShort(h)}</span>)}
+          {WEEKDAYS.map((name, i) => [
+            <span key={name} className="heat-d">{name}</span>,
+            ...cols.map(h => {
+              const c = at(i + 1, h), v = c ? value(c) : null;
+              return <i key={name + h} className={hover?.key === name + h ? 'on' : ''} style={{ background: v === null ? '#f3f6fb' : HEAT[Math.min(6, Math.floor(v * 6.999))] }}
+                onPointerEnter={() => setHover({ key: name + h, name, h, c })} onPointerDown={() => setHover({ key: name + h, name, h, c })} />;
+            }),
+          ])}
+        </div>
+      </div>
+      <div className="heat-foot">
+        <span className="hint" aria-live="polite">{hover ? <><b>{hover.name}, {hourShort(hover.h)}m–{hourShort((hover.h + 1) % 24)}m</b> · {hover.c ? text(hover.c) : 'no calls'}</> : 'Point at a square to read it.'}</span>
+        <span className="heat-key">{low}{HEAT.map(c => <i key={c} style={{ background: c }} />)}{high}</span>
       </div>
     </div>
   );

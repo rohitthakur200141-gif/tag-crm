@@ -9,18 +9,13 @@ import { makeT, plural } from '@/lib/i18n/translate';
 import { TRIAL_DAYS } from '@/lib/plans';
 import { setupOf } from '@/lib/industries';
 import Assistant from './assistant';
+import BlueBall from './blue-ball';
 import { TwoFactorGate } from '../(app)/settings/security';
 
 // The TAG logo (silver and gold letters, from the Taskaura Global logo).
 export function BrandMark() {
   return <img className="brand-logo" src="/brand/logo-mark.png" alt="TAG" width={520} height={232} />;
 }
-
-// The line-art illustration in each page header (public/art/<name>.svg), by section.
-const ART = [['/leads', 'leads'], ['/import', 'leads'], ['/sources', 'leads'], ['/tasks', 'tasks'], ['/brochures', 'catalog'], ['/deals', 'sales'],
-  ['/accounts', 'sales'], ['/tickets', 'support'], ['/reports', 'reports'], ['/visits', 'calendar'], ['/inventory', 'realty'], ['/partners', 'realty'],
-  ['/emi', 'money'], ['/billing', 'money'], ['/templates', 'messaging'], ['/automations', 'messaging'], ['/team', 'team'], ['/settings', 'settings']];
-const artFor = path => ART.find(([p]) => path === p || path.startsWith(p + '/'))?.[1] ?? 'calling';
 
 export default function Shell({ user, lang = 'en', dict, children }) {
   const t = useMemo(() => makeT(dict), [dict]);
@@ -56,6 +51,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
     { href: '/deals', label: t('Deals'), icon: 'pipeline', on: path.startsWith('/deals') },
     { href: '/accounts', label: t('Accounts'), icon: 'briefcase', on: path.startsWith('/accounts') },
     { href: '/tickets', label: t('Support'), icon: 'chat', on: path === '/tickets' },
+    { href: '/analytics', label: t('Analytics'), icon: 'spark', on: path === '/analytics' },
     { href: '/reports', label: t('Reports'), icon: 'chart', on: path === '/reports' },
   ];
   const realty = setupOf(user).industry === 'real_estate' ? [
@@ -145,7 +141,8 @@ export default function Shell({ user, lang = 'en', dict, children }) {
               </div>
             </div>
           </aside>
-          <main className="main" data-art={artFor(path)}>
+          <main className="main">
+            <BlueBall className="ball-main" follow chart={path === '/analytics' || path === '/reports'} />
             {!access.active && (
               <div className="notice danger" style={{ marginBottom: 18 }}>
                 <Icon name="alert" />

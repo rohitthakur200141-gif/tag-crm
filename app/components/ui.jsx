@@ -71,8 +71,8 @@ export const useToast = () => useContext(ToastContext);
 // ---------- bits ----------
 // Rich, muted jewel tones that sit well with midnight and champagne.
 const AVATAR_COLORS = [
-  ['#5e0b22', '#9c2a48'], ['#8f6a1f', '#d1a64f'], ['#4b2f6e', '#7d5ca8'], ['#2f5246', '#5b8a77'],
-  ['#6b2a1f', '#a85a44'], ['#3b3340', '#6e6375'], ['#7a1630', '#c9a04e'], ['#24524e', '#4f8a84'],
+  ['#0b275e', '#264fa0'], ['#12529c', '#2a70c8'], ['#4b2f6e', '#7d5ca8'], ['#2f5246', '#5b8a77'],
+  ['#1a3770', '#4565a8'], ['#2c3647', '#586780'], ['#0b6f7a', '#14808c'], ['#24524e', '#4f8a84'],
 ];
 export function initials(name) {
   const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);

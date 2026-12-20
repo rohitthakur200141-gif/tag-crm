@@ -36,7 +36,7 @@ async function readPayload(request, raw) {
 const wantsPage = request => (request.headers.get('accept') ?? '').includes('text/html') && !(request.headers.get('content-type') ?? '').includes('json');
 const thanks = (message, back) => new Response(
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thank you</title>
-  <style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f6fb;color:#4a0819}div{background:#fff;padding:32px 28px;border-radius:16px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}h1{font-size:22px;margin:0 0 8px}p{color:#64748b;margin:0 0 16px}a{color:#7a1630}</style></head>
+  <style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f6fb;color:#081e4a}div{background:#fff;padding:32px 28px;border-radius:16px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}h1{font-size:22px;margin:0 0 8px}p{color:#64748b;margin:0 0 16px}a{color:#16377a}</style></head>
   <body><div><h1>Thank you!</h1><p>${message.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]))}</p>${back ? `<a href="${back}">Go back</a>` : ''}</div></body></html>`,
   { headers: { 'content-type': 'text/html; charset=utf-8' } });
 

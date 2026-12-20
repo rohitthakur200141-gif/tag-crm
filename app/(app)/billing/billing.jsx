@@ -74,7 +74,7 @@ export default function Billing() {
         name: 'TAG CRM',
         description: order.description,
         prefill: order.prefill,
-        theme: { color: '#9c7423' },
+        theme: { color: '#155baa' },
         handler: response => confirm({ orderId: response.razorpay_order_id, paymentId: response.razorpay_payment_id, signature: response.razorpay_signature })
           .catch(e => { setError(`${e.message} If money was taken, your plan will start by itself in a few minutes. Please don’t pay again.`); settle(); }),
         modal: { ondismiss: () => { setBusy(null); settle(); } },

@@ -11,7 +11,7 @@ export const SOURCES = ['Facebook ad', 'Instagram', 'Google ad', 'Website', 'Wha
 // A source that is just the import file's name isn't useful to show as a "source".
 export const showSource = s => (s && s !== 'import' && !/\.(xlsx?|csv|pdf|vcf|txt|png|jpe?g)$/i.test(s) ? s : '');
 
-export const TAG_COLORS = ['#7a1630', '#5b3d86', '#a8445f', '#a0761f', '#1f7a6b', '#2f7a52', '#6b6470', '#c2622d']; // jewel tones (Burgundy · Gold · Pearl)
+export const TAG_COLORS = ['#205fca', '#5b3d86', '#b03a6a', '#a0761f', '#1f7a6b', '#2f7a52', '#5b6679', '#c2622d'];
 export function tagColor(tag) {
   let h = 0;
   for (const c of tag.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;

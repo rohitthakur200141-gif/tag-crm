@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from './components/icons';
 import { BrandMark } from './components/shell';
 import Robot from './components/robot';
+import BlueBall from './components/blue-ball';
 import { makeT } from '@/lib/i18n/translate';
 import { LANGUAGES, LANG_COOKIE } from '@/lib/i18n/languages';
 
@@ -77,6 +78,7 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
   return (
     <div className="auth-page">
       <section className="auth-art" aria-label="About TAG CRM">
+        <BlueBall className="ball-auth" points={5000} />
         <Link href="/pricing" className="brand"><BrandMark /><span><strong>CRM</strong><small>{t('Calling workspace for sales teams')}</small></span></Link>
         {/* Ask TAG, the 3D robot: floats beside the headline and talks in a hologram bubble. */}
         <div className="aa-robot" aria-hidden="true">
@@ -129,6 +131,7 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
         </div>
       </section>
       <section className="auth-side">
+        <BlueBall className="ball-phone" points={3400} />
         <form method="post" className="auth-form" onSubmit={onSubmit}>
           <LanguagePick lang={lang} label={t('Language')} />
           <img className="auth-logo" src="/brand/logo-full.png" alt="TAG · Taskaura Global" width={720} height={427} />

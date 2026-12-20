@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import Icon from '../../components/icons';
 import { Avatar, Empty, api, leadsOthers, useSession, useToast } from '../../components/ui';
 import { dealSetupOf, money, parseMoney } from '@/lib/deals';
@@ -20,7 +21,9 @@ export default function Deals() {
   const { stages } = dealSetupOf(user);
   const [deals, setDeals] = useState(null);
   const [error, setError] = useState('');
-  const [view, setView] = useState('board');
+  // /deals?view=collections opens that tab (used by links from Analytics).
+  const asked = useSearchParams().get('view');
+  const [view, setView] = useState(['board', 'list', 'forecast', 'collections'].includes(asked) ? asked : 'board');
   const [q, setQ] = useState('');
   const [owner, setOwner] = useState('');
   const [editing, setEditing] = useState(null);
