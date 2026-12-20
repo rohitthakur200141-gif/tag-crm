@@ -3,10 +3,11 @@ import { findLead } from '@/lib/leads';
 import { route, json, fail, readBody, text } from '@/lib/api';
 import { setupOf, stageNames } from '@/lib/industries';
 import { aiConfigured, askClaude, ruleBrief, ruleMessage, ruleTidy, scoreLead } from '@/lib/ai';
+import { replyLanguageRule } from '@/lib/i18n/languages';
 
 const system = setup => `You are Ask TAG, the AI co-pilot inside TAG CRM, a calling CRM used by sales teams in India.
 This company works in ${setup.label.toLowerCase()}. Callers phone ${setup.terms.person}s about their enquiries; the main next step is a ${setup.terms.meeting}.
-Be practical, short and specific to this lead. Use simple English a caller can read in seconds.
+Be practical, short and specific to this lead. Use simple words a caller can read in seconds.
 Never invent facts about the lead or the offering that are not in the data. Prices are in Indian rupees.`;
 
 const schemas = stages => ({
@@ -62,7 +63,8 @@ export const POST = route(async ({ request, user }) => {
   }[action];
 
   const result = await askClaude({
-    system: system(setup), schema: SCHEMAS[action], maxTokens: 1500,
+    // The brief and tidied notes come in the caller's language; the WhatsApp draft stays in English (it goes to the customer).
+    system: system(setup) + (action === 'message' ? '' : replyLanguageRule(user.language).replace('\n- ', '\n')), schema: SCHEMAS[action], maxTokens: 1500,
     messages: [{ role: 'user', content: `Lead data:\n${JSON.stringify(context, null, 1)}\n\n${ask}` }],
   });
   if (result) {

@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Icon from '../../components/icons';
-import { api, isAdmin, useSession, useToast } from '../../components/ui';
+import { api, isAdmin, useLang, useSession, useT, useToast } from '../../components/ui';
+import { LANGUAGES } from '@/lib/i18n/languages';
 import { saveVoiceSettings, speak, voiceSettings } from '../../components/voice';
 import { prettyPhone } from '../share';
 import Pipeline from './pipeline';
@@ -22,18 +23,20 @@ const MORNING_KEY = 'tag.crm.morning';
 
 export default function Settings() {
   const user = useSession();
+  const t = useT();
   const admin = isAdmin(user);
   return (
     <>
       <div className="page-head">
         <div>
-          <div className="eyebrow">Settings</div>
-          <h1>Your account</h1>
-          <p>Your profile, password, company details, {admin ? 'your industry, stages and lead fields, ' : ''}and how Ask TAG alerts you.</p>
+          <div className="eyebrow">{t('Settings')}</div>
+          <h1>{t('Your account')}</h1>
+          <p>{t(admin ? 'Your profile, password, company details, your industry, stages and lead fields, and how Ask TAG alerts you.' : 'Your profile, password and how Ask TAG alerts you.')}</p>
         </div>
       </div>
       <div className="settings-grid">
         <Profile user={user} />
+        <Language />
         <Password />
         <TwoFactor />
         {admin && <Company user={user} />}
@@ -58,6 +61,7 @@ export default function Settings() {
 
 // Signing out, for every screen size (on phones the left menu is a top bar with no room for it).
 function SignOut({ user }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   async function signOut() {
     setBusy(true);
@@ -65,8 +69,8 @@ function SignOut({ user }) {
     window.location.assign('/login');
   }
   return (
-    <Section icon="logout" title="Sign out" hint={`You're signed in as ${user.email}.`}>
-      <div><button className="btn btn-danger" disabled={busy} onClick={signOut}>{busy ? <span className="spinner" /> : <Icon name="logout" />}Sign out of TAG CRM</button></div>
+    <Section icon="logout" title={t('Sign out')} hint={t('You’re signed in as {email}.', { email: user.email })}>
+      <div><button className="btn btn-danger" disabled={busy} onClick={signOut}>{busy ? <span className="spinner" /> : <Icon name="logout" />}{t('Sign out of TAG CRM')}</button></div>
     </Section>
   );
 }
@@ -83,6 +87,7 @@ function Section({ icon, title, hint, children }) {
 function Profile({ user }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT();
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(prettyPhone(user.phone));
   const [busy, setBusy] = useState(false);
@@ -93,32 +98,32 @@ function Profile({ user }) {
     e.preventDefault(); setBusy(true);
     try {
       const r = await api('/api/profile', { method: 'PATCH', body: { name, phone } });
-      setPhone(prettyPhone(r.phone)); toast('Profile saved'); router.refresh();
-    } catch (err) { toast(err.message, true); }
+      setPhone(prettyPhone(r.phone)); toast(t('Profile saved')); router.refresh();
+    } catch (err) { toast(t(err.message), true); }
     setBusy(false);
   }
   async function resend() {
-    try { await api('/api/auth/verify/resend', { method: 'POST', body: {} }); setSent(true); toast('Verification link sent'); }
-    catch (err) { toast(err.message, true); }
+    try { await api('/api/auth/verify/resend', { method: 'POST', body: {} }); setSent(true); toast(t('Verification link sent')); }
+    catch (err) { toast(t(err.message), true); }
   }
 
   return (
-    <Section icon="users" title="Your profile" hint="Shown to your team, and to customers on what you share with them.">
+    <Section icon="users" title={t('Your profile')} hint={t('Shown to your team, and to customers on what you share with them.')}>
       <form method="post" className="stack" onSubmit={save}>
-        <div className="field"><label className="label" htmlFor="s-name">Your name</label>
+        <div className="field"><label className="label" htmlFor="s-name">{t('Your name')}</label>
           <input id="s-name" className="input" value={name} onChange={e => setName(e.target.value)} maxLength={120} required autoComplete="name" /></div>
-        <div className="field"><label className="label" htmlFor="s-email">Email</label>
+        <div className="field"><label className="label" htmlFor="s-email">{t('Email')}</label>
           <div className="input-row">
             <input id="s-email" className="input" value={user.email} readOnly />
             {user.emailVerifiedAt
-              ? <span className="pill ok"><Icon name="check" size={13} />Verified</span>
-              : <button type="button" className="btn btn-sm" onClick={resend} disabled={sent}>{sent ? 'Link sent' : 'Verify email'}</button>}
+              ? <span className="pill ok"><Icon name="check" size={13} />{t('Verified')}</span>
+              : <button type="button" className="btn btn-sm" onClick={resend} disabled={sent}>{t(sent ? 'Link sent' : 'Verify email')}</button>}
           </div>
-          <span className="hint">To change your login email, ask your account owner.</span></div>
-        <div className="field"><label className="label" htmlFor="s-phone">Mobile number</label>
+          <span className="hint">{t('To change your login email, ask your account owner.')}</span></div>
+        <div className="field"><label className="label" htmlFor="s-phone">{t('Mobile number')}</label>
           <input id="s-phone" className="input" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" inputMode="tel" autoComplete="tel" />
-          <span className="hint">{setupOf(user).terms.Person}s can call or WhatsApp you on this from {setupOf(user).terms.catalog.toLowerCase()} you share.</span></div>
-        <div><button className="btn btn-primary" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save profile'}</button></div>
+          <span className="hint">{t('Customers can call or WhatsApp you on this number from what you share.')}</span></div>
+        <div><button className="btn btn-primary" disabled={busy || !changed}>{t(busy ? 'Saving…' : 'Save profile')}</button></div>
       </form>
     </Section>
   );
@@ -127,36 +132,62 @@ function Profile({ user }) {
 function Password() {
   const user = useSession();
   const toast = useToast();
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function save(e) {
     e.preventDefault(); setBusy(true); setError('');
     const form = e.target;
     const { current, password, again } = Object.fromEntries(new FormData(form));
-    if (password !== again) { setError('The two new passwords don’t match.'); setBusy(false); return; }
+    if (password !== again) { setError(t('The two new passwords don’t match.')); setBusy(false); return; }
     try {
       const r = await api('/api/profile/password', { method: 'POST', body: { current, password } });
       form.reset();
-      toast(r.signedOut ? `Password changed. Signed out ${r.signedOut} other device${r.signedOut === 1 ? '' : 's'}.` : 'Password changed');
-    } catch (err) { setError(err.message); }
+      toast(r.signedOut ? t('Password changed. Other devices were signed out.') : t('Password changed'));
+    } catch (err) { setError(t(err.message)); }
     setBusy(false);
   }
   return (
-    <Section icon="key" title="Password" hint="Changing it signs you out on your other devices.">
+    <Section icon="key" title={t('Password')} hint={t('Changing it signs you out on your other devices.')}>
       <form method="post" className="stack" onSubmit={save}>
-        <div className="field"><label className="label" htmlFor="pw-now">Current password</label>
+        <div className="field"><label className="label" htmlFor="pw-now">{t('Current password')}</label>
           <input id="pw-now" name="current" type="password" className="input" required autoComplete="current-password" /></div>
-        <div className="field"><label className="label" htmlFor="pw-new">New password</label>
+        <div className="field"><label className="label" htmlFor="pw-new">{t('New password')}</label>
           <input id="pw-new" name="password" type="password" className="input" required minLength={8} autoComplete="new-password" /></div>
-        <div className="field"><label className="label" htmlFor="pw-again">New password again</label>
+        <div className="field"><label className="label" htmlFor="pw-again">{t('New password again')}</label>
           <input id="pw-again" name="again" type="password" className="input" required minLength={8} autoComplete="new-password" /></div>
         {error && <p className="error-text" role="alert">{error}</p>}
-        <div><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
+        <div><button className="btn btn-primary" disabled={busy}>{t(busy ? 'Saving…' : 'Change password')}</button>
           <button type="button" className="btn btn-ghost" onClick={async () => {
-            try { await api('/api/auth/forgot', { method: 'POST', body: { email: user.email } }); toast(`Reset link sent to ${user.email}`); }
-            catch (err) { toast(err.message, true); }
-          }}>Forgot it? Email me a link</button></div>
+            try { await api('/api/auth/forgot', { method: 'POST', body: { email: user.email } }); toast(t('Reset link sent to {email}', { email: user.email })); }
+            catch (err) { toast(t(err.message), true); }
+          }}>{t('Forgot it? Email me a link')}</button></div>
       </form>
+    </Section>
+  );
+}
+
+// The language you use TAG CRM in. Saved to your profile; Ask TAG answers and speaks in it too.
+function Language() {
+  const t = useT();
+  const lang = useLang();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  async function pick(code) {
+    setBusy(true);
+    try { await api('/api/profile', { method: 'PATCH', body: { language: code } }); window.location.reload(); }
+    catch (err) { toast(t(err.message), true); setBusy(false); }
+  }
+  return (
+    <Section icon="globe" title={t('Language')} hint={t('Menus, buttons and Ask TAG in your language. Your leads and notes stay as you typed them.')}>
+      <div className="lang-grid" role="radiogroup" aria-label={t('Language')}>
+        {LANGUAGES.map(l => (
+          <button key={l.code} type="button" role="radio" aria-checked={lang === l.code} className={'lang-opt' + (lang === l.code ? ' on' : '')} disabled={busy} onClick={() => lang !== l.code && pick(l.code)}>
+            <strong>{l.native}</strong><small>{l.name}</small>
+          </button>
+        ))}
+      </div>
+      <p className="hint" style={{ margin: 0 }}>{t('Translations are new. If something reads oddly, tell us and we’ll fix it.')}</p>
     </Section>
   );
 }

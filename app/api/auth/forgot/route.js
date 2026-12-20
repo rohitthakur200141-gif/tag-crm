@@ -11,7 +11,7 @@ export const POST = route(async ({ request }) => {
   const email = text(body?.email, 254).toLowerCase();
   if (!validEmail(email)) return fail('Enter a valid email address.');
   if (limited('forgot-ip:' + clientIp(request), 10, 15)) return fail('Too many requests. Try again in 15 minutes.', 429);
-  const done = { ok: true, message: `If ${email} has a TAG CRM account, we’ve sent it a link to reset the password. Check your inbox and spam folder.` };
+  const done = { ok: true, message: 'If that email has a TAG CRM account, we’ve sent it a link to reset the password. Check your inbox and spam folder.' };
   if (limited('forgot:' + email, 3, 15)) return json(done);
 
   const { rows: [user] } = await query('SELECT id, name, email FROM users WHERE email = $1', [email]);

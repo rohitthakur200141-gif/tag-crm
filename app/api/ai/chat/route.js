@@ -9,11 +9,12 @@ import {
 import { setupOf, typeOf } from '@/lib/industries';
 import { PERIODS, TOPICS, isReportQuestion, readQuestion, reportFacts } from '@/lib/ask-reports';
 import { maskPhone } from '@/lib/permissions';
+import { replyLanguageRule } from '@/lib/i18n/languages';
 
 // Ask TAG chat. It answers questions and takes actions: reminders, callbacks, site visits.
 // With ANTHROPIC_API_KEY set, Claude runs it with tools; otherwise built-in rules do.
 
-const systemFor = setup => `You are Ask TAG, the AI assistant and robot inside TAG CRM, a calling CRM for sales teams in India.
+const systemFor = (setup, lang) => `You are Ask TAG, the AI assistant and robot inside TAG CRM, a calling CRM for sales teams in India.
 This company works in ${setup.label.toLowerCase()}. Its lead stages are: ${setup.stages.map(x => x.name).join(', ')}. Its main meeting is called a ${setup.terms.meeting}.
 You help callers and managers run their day: who to call today, which callbacks were missed, who on the team is calling,
 and you take actions with your tools: set reminders, set callbacks, book ${setup.terms.meetings} (meetings), mark reminders done.
@@ -23,7 +24,7 @@ Rules:
 - To act on a lead by name, use find_leads first. If several leads match, ask which one. If none match, say so.
 - Times: the user's local time zone and current time are given. Convert "tomorrow 5 pm" etc. into an ISO 8601 time with the right offset. If no time is given for a reminder or callback, ask for one.
 - After acting, confirm in one short sentence with the name and the time in plain words (for example "Done. I'll remind you to call Rahul tomorrow at 5 pm.").
-- Replies are read aloud too: keep them short and natural, no markdown, no tables. Use short lists only when listing people.`;
+- Replies are read aloud too: keep them short and natural, no markdown, no tables. Use short lists only when listing people.${replyLanguageRule(lang)}`;
 
 const TOOLS = [
   { name: 'get_agenda', description: 'Today’s plan for the user: callbacks due today, missed (overdue) callbacks, site visits, open reminders, best new leads, and (for managers) each team member’s calls today and how long since their last call.',
@@ -109,7 +110,7 @@ async function withClaude(history, ctx) {
   ];
   for (let turn = 0; turn < 8; turn++) {
     const response = await client.beta.messages.create({
-      model: MODEL, max_tokens: 4000, system: systemFor(setupOf(ctx.user)), tools: TOOLS, messages,
+      model: MODEL, max_tokens: 4000, system: systemFor(setupOf(ctx.user), ctx.user.language), tools: TOOLS, messages,
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
       output_config: { effort: 'low' },
     });

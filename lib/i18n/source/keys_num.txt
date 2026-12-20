@@ -1,0 +1,250 @@
+1|Call queue
+2|Follow-ups
+3|All leads
+4|Tasks
+5|Import leads
+6|Lead sources
+7|Deals
+8|Accounts
+9|Support
+10|Reports
+11|Inventory
+12|Site visits
+13|Channel partners
+14|EMI calculator
+15|Templates
+16|Automations
+17|Team
+18|Plan & billing
+19|Settings
+20|Open menu
+21|TAG CRM home
+22|Your profile and settings
+23|Close menu
+24|Calling
+25|Sales
+26|Messaging
+27|Manage
+28|Ask TAG is on
+29|Ranking leads live
+30|Ended
+31|Sign out
+32|You can still see your leads, but calling and importing are paused.
+33|Choose a plan
+34|Ask your account owner to renew.
+35|Pick a plan to keep calling without a break.
+36|See plans
+37|Link sent to {email}. Check your inbox and spam folder.
+38|Email isn’t set up on this server yet, so the link was written to the server log.
+39|Please verify your email.
+40|We sent a link to {email}. It lets you reset your password if you ever forget it.
+41|Hide for now
+42|Manage plan
+43|Your free trial has ended.
+44|Your plan has ended.
+45|Sending…
+46|Send link again
+47|{n} day left
+48|{n} days left
+49|Your free trial ends in {n} day.
+50|Your free trial ends in {n} days.
+51|A new code is on its way.
+52|Calling workspace for sales teams
+53|“Call Priya first!”
+54|The calling CRM for Indian sales teams
+55|Every lead called.
+56|Every deal followed up.
+57|Import your leads, call them in the right order and let Ask TAG write the follow-up. Built for teams that sell on the phone.
+58|Today’s call queue
+59|Live
+60|Calls today
+61|Connected
+62|Meetings booked
+63|Two-step sign-in
+64|DPDP-ready privacy tools
+65|Language
+66|Enter your code
+67|Each login works on one phone and one computer. We emailed a 6-digit code to {email}.
+68|Open your authenticator app and type the 6-digit code for TAG CRM.
+69|6-digit code from your email
+70|Didn’t get it? Check spam, or
+71|send a new code
+72|On iPhone, use either the home-screen app or Safari, not both: each counts as a phone.
+73|6-digit code
+74|Lost your phone? Type one of your recovery codes instead (like abcde-fghij).
+75|Please wait…
+76|Verify and sign in
+77|Back
+78|New phone? Enter the code
+79|New computer? Enter the code
+80|This signs out your other phone ({device}).
+81|This signs out your other computer ({device}).
+82|Phone changes left in 30 days: {n}
+83|Computer changes left in 30 days: {n}
+84|Use this phone
+85|Use this computer
+86|Welcome back
+87|Sign in
+88|Email
+89|Password
+90|Forgot password?
+91|New to TAG CRM?
+92|Create your company account
+93|Password changed. Sign in with your new password and your authenticator code.
+94|Sign in to your calling workspace.
+95|Start your free trial
+96|7 days free with every feature. No card needed.
+97|Create my account
+98|Company name
+99|e.g. Sharma Dental Clinic
+100|What do you sell?
+101|Your name
+102|Work email
+103|Password (8+ characters)
+104|Already have an account?
+105|Forgot your password?
+106|Enter your account email and we’ll send you a link to choose a new password.
+107|Send reset link
+108|Remembered it?
+109|Back to sign in
+110|This link has expired
+111|Reset links work for 1 hour and only once. Ask for a new one below.
+112|Send a new link
+113|Choose a new password
+114|You’ll be signed in right after. Other devices will be signed out.
+115|Save new password
+116|New password (8+ characters)
+117|Check your internet connection and open the link again.
+118|Confirming your email…
+119|Email verified
+120|is confirmed.
+121|Your email is confirmed.
+122|Password resets and account messages will come here.
+123|Open TAG CRM
+124|Link not valid
+125|Go to TAG CRM
+126|Your account
+127|You’re signed in as {email}.
+128|Sign out of TAG CRM
+129|Profile saved
+130|Verification link sent
+131|Your profile
+132|Shown to your team, and to customers on what you share with them.
+133|Verified
+134|To change your login email, ask your account owner.
+135|Mobile number
+136|Customers can call or WhatsApp you on this number from what you share.
+137|The two new passwords don’t match.
+138|Password changed. Other devices were signed out.
+139|Password changed
+140|Changing it signs you out on your other devices.
+141|Current password
+142|New password
+143|New password again
+144|Reset link sent to {email}
+145|Forgot it? Email me a link
+146|Menus, buttons and Ask TAG in your language. Your leads and notes stay as you typed them.
+147|Translations are new. If something reads oddly, tell us and we’ll fix it.
+148|Your profile, password, company details, your industry, stages and lead fields, and how Ask TAG alerts you.
+149|Your profile, password and how Ask TAG alerts you.
+150|Link sent
+151|Verify email
+152|Saving…
+153|Save profile
+154|Change password
+155|Website enquiry · Pune
+156|Facebook ad · Mumbai
+157|IndiaMART · Delhi
+158|Call first
+159|Callback 4 PM
+160|New
+161|Import anything
+162|Excel, PDF, photos or contacts
+163|AI call briefs
+164|Know what to say before you dial
+165|No missed callbacks
+166|Reminders on laptop and phone
+167|Free trial
+168|Tools
+169|Real estate
+170|Builders, brokers, channel partners
+171|Brochures
+172|Software / SaaS
+173|Apps, software, IT services
+174|Products & plans
+175|Education
+176|Coaching, colleges, courses, study abroad
+177|Courses
+178|Insurance
+179|Health, life, motor, term plans
+180|Plans
+181|Loans & finance
+182|Home loans, personal loans, DSAs
+183|Loan products
+184|Agency & services
+185|Marketing, design, consulting, other services
+186|Services
+187|Clinic & healthcare
+188|Doctors, clinics, dental, hospitals, diagnostics
+189|Treatments & packages
+190|Social media agency
+191|Social media, content, influencer marketing
+192|Packages
+193|Tech & IT services
+194|Websites, apps, custom software, IT support
+195|Services & portfolio
+196|Gym & fitness
+197|Gyms, yoga, dance and fitness studios, coaches
+198|Memberships
+199|Travel & tours
+200|Tour packages, visas, flights, hotels
+201|Tour packages
+202|Automobile dealer
+203|Cars, bikes, used vehicles, EVs
+204|Models & offers
+205|Interior design
+206|Interiors, modular kitchens, renovation
+207|Designs & packages
+208|Recruitment & staffing
+209|Placements, hiring, manpower supply
+210|Open jobs
+211|Solar & energy
+212|Rooftop solar, inverters, EV chargers
+213|Solar packages
+214|Other sales
+215|Any business that calls leads
+216|Catalog
+217|Demos
+218|Counselling sessions
+219|Meetings
+220|Appointments
+221|Discovery calls
+222|Requirement calls
+223|Trial sessions
+224|Consultations
+225|Test drives
+226|Site measurements
+227|Interviews
+228|Site surveys
+229|Please sign in again.
+230|Something went wrong.
+231|Done.
+232|That took too long. Please sign in again.
+233|Too many wrong codes. Please sign in again.
+234|Email or password is incorrect.
+235|Too many attempts. Try again in 15 minutes.
+236|Too many sign-in attempts from here. Try again in 15 minutes.
+237|Your account has been switched off. Ask your company’s admin to switch it back on.
+238|An account with this email already exists. Sign in instead.
+239|Enter a valid email address.
+240|Enter your company name and your name.
+241|Too many new accounts from here. Try again in an hour.
+242|This reset link has expired or was already used. Ask for a new one.
+243|That password is too long (200 characters at most).
+244|Use both letters and numbers in the password.
+245|That password is too easy to guess. Pick another.
+246|If that email has a TAG CRM account, we’ve sent it a link to reset the password. Check your inbox and spam folder.
+247|That code isn’t right. Check the time on your phone and try the newest code.
+248|Choose a language.
+249|Enter your name.
+250|That phone number is not valid.

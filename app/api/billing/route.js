@@ -1,9 +1,13 @@
 import { query } from '@/lib/db';
 import { PLANS } from '@/lib/plans';
-import { razorpayConfigured, testCheckoutAllowed } from '@/lib/billing';
+import { catchUpPayments, razorpayConfigured, testCheckoutAllowed } from '@/lib/billing';
+import { currentUser, isAdmin } from '@/lib/auth';
 import { route, json } from '@/lib/api';
 
-export const GET = route(async ({ user }) => {
+export const GET = route(async ({ user: signedIn }) => {
+  // A payment that finished after the page was closed starts the plan now.
+  let user = signedIn;
+  if (isAdmin(user) && await catchUpPayments({ companyId: user.companyId })) user = await currentUser() ?? user;
   const { rows: payments } = await query(
     `SELECT id, plan, seats, period, amount_paise AS "amountPaise", provider, paid_at AS "paidAt"
        FROM payments WHERE company_id = $1 AND status = 'paid' ORDER BY paid_at DESC LIMIT 50`,

@@ -16,7 +16,7 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy }) {
   const button = (plan, count) => {
     const isCurrent = current?.plan === plan.id && current?.active;
     const label = isCurrent ? 'Renew / change' : `Choose ${plan.name}`;
-    if (!onChoose) return <Link href="/signup" className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')}>Start 14-day free trial</Link>;
+    if (!onChoose) return <Link href="/signup" className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')}>Start 7-day free trial</Link>;
     return (
       <button className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')} disabled={busy} onClick={() => onChoose(plan.id, count, period)}>
         {busy === plan.id ? <span className="spinner" /> : <Icon name="bolt" />}{label}

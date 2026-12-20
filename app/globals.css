@@ -2396,3 +2396,12 @@ body { background:
 .portal .pp-facts strong { font-size: 15px; overflow-wrap: anywhere; }
 .portal .pp-facts small { font-size: 10.5px; letter-spacing: .04em; }
 .portal-list .grow { min-width: 0; flex: 1 1 120px; }
+
+/* Languages: the picker on the sign-in pages, and the language grid in Settings. */
+.lang-pick { display: inline-flex; align-items: center; gap: 6px; float: right; margin: -4px 0 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 13px; background: var(--surface, #fff); }
+.lang-pick select { border: 0; background: transparent; font: inherit; color: var(--ink); cursor: pointer; padding-right: 2px; }
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.lang-opt { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface, #fff); cursor: pointer; font: inherit; color: var(--ink); }
+.lang-opt strong { font-size: 15px; }
+.lang-opt small { color: var(--muted); font-size: 12px; }
+.lang-opt.on { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent); }

@@ -1,20 +1,27 @@
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
+import { dictFor, pageLang, serverT } from '@/lib/i18n/server';
 import AuthForm from '../auth-form';
 import { INDUSTRIES } from '@/lib/industries';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Create account · TAG CRM' };
 
-export default async function Signup() {
+// The marketing website links here with ?industry=real_estate&lang=hi, so the business type and language are already chosen.
+export default async function Signup({ searchParams }) {
   if (await currentUser()) redirect('/');
-  return <AuthForm title="Start your free trial" subtitle="14 days free with every feature. No card needed." endpoint="/api/auth/signup" submit="Create my account"
+  const asked = await searchParams;
+  const lang = await pageLang(null, asked?.lang);
+  const industry = Object.hasOwn(INDUSTRIES, asked?.industry ?? '') ? asked.industry : undefined;
+  const t = serverT(lang);
+  return <AuthForm lang={lang} dict={dictFor(lang)} title={t('Start your free trial')} subtitle={t('7 days free with every feature. No card needed.')} endpoint="/api/auth/signup" submit={t('Create my account')}
+    hidden={{ language: lang }}
     fields={[
-      { name: 'company', label: 'Company name', autoComplete: 'organization', placeholder: 'e.g. Sharma Dental Clinic' },
-      { name: 'industry', label: 'What do you sell?', options: Object.entries(INDUSTRIES).map(([value, t]) => ({ value, label: `${t.label} · ${t.blurb}` })) },
-      { name: 'name', label: 'Your name', autoComplete: 'name' },
-      { name: 'email', label: 'Work email', type: 'email', autoComplete: 'email' },
-      { name: 'password', label: 'Password (8+ characters)', type: 'password', autoComplete: 'new-password' },
+      { name: 'company', label: t('Company name'), autoComplete: 'organization', placeholder: t('e.g. Sharma Dental Clinic') },
+      { name: 'industry', label: t('What do you sell?'), value: industry, options: Object.entries(INDUSTRIES).map(([value, x]) => ({ value, label: `${t(x.label)} · ${t(x.blurb)}` })) },
+      { name: 'name', label: t('Your name'), autoComplete: 'name' },
+      { name: 'email', label: t('Work email'), type: 'email', autoComplete: 'email' },
+      { name: 'password', label: t('Password (8+ characters)'), type: 'password', autoComplete: 'new-password' },
     ]}
-    footer={<>Already have an account? <a href="/login">Sign in</a></>} />;
+    footer={<>{t('Already have an account?')} <a href="/login">{t('Sign in')}</a></>} />;
 }

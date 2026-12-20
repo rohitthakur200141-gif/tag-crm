@@ -42,6 +42,23 @@ export default function Billing() {
     setTimeout(() => window.location.reload(), 900);
   }
 
+  // The payment window closed. If money was taken anyway (a UPI app, a lost connection), the server finds out from
+  // Razorpay. Look a few times, as a payment can take a moment to settle.
+  async function settle() {
+    const before = access.expiresAt;
+    for (const wait of [1500, 6000, 10000]) {
+      await new Promise(r => setTimeout(r, wait));
+      const next = await api('/api/billing').catch(() => null);
+      if (!next) continue;
+      setInfo(next);
+      if (next.access.expiresAt !== before) {
+        toast('Payment received. Your plan is active.');
+        setTimeout(() => window.location.reload(), 900);
+        return;
+      }
+    }
+  }
+
   async function choose(plan, seats, period) {
     setError('');
     setBusy(plan);
@@ -59,8 +76,8 @@ export default function Billing() {
         prefill: order.prefill,
         theme: { color: '#9c7423' },
         handler: response => confirm({ orderId: response.razorpay_order_id, paymentId: response.razorpay_payment_id, signature: response.razorpay_signature })
-          .catch(e => setError(e.message)),
-        modal: { ondismiss: () => setBusy(null) },
+          .catch(e => { setError(`${e.message} If money was taken, your plan will start by itself in a few minutes. Please don’t pay again.`); settle(); }),
+        modal: { ondismiss: () => { setBusy(null); settle(); } },
       });
       checkout.on('payment.failed', r => setError(r.error?.description || 'The payment did not go through.'));
       checkout.open();

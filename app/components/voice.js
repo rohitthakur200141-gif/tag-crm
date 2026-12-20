@@ -5,6 +5,9 @@
 const KEY = 'tag.crm.voice';
 let custom = null; // null = unknown, true/false after asking the server
 let audio = null;
+// The language Ask TAG speaks and listens in (from the person's language setting, e.g. 'hi-IN').
+let speechLang = 'en-IN';
+export function setVoiceLanguage(code) { speechLang = code || 'en-IN'; }
 
 // style: 'normal' or 'robot' (deep robot: deeper, metallic, a slight echo; an original effect, not a copy of any voice).
 export function voiceSettings() {
@@ -19,7 +22,12 @@ export function saveVoiceSettings(next) {
 function rank(v) {
   const n = `${v.name} ${v.voiceURI}`.toLowerCase();
   let s = 0;
-  if (v.lang === 'en-IN') s += 40;
+  // Another language than English: only voices that speak it.
+  if (!speechLang.startsWith('en')) {
+    const want = speechLang.split('-')[0];
+    if (!v.lang?.toLowerCase().startsWith(want)) return -100;
+    s += v.lang === speechLang ? 40 : 30;
+  } else if (v.lang === 'en-IN') s += 40;
   else if (v.lang?.startsWith('en-GB')) s += 18;
   else if (v.lang?.startsWith('en')) s += 12;
   else return -100;
@@ -36,6 +44,7 @@ export function englishVoices() {
   return speechSynthesis.getVoices().filter(v => rank(v) > 0).sort((a, b) => rank(b) - rank(a));
 }
 
+// The saved voice if it speaks the current language, else the best one that does (englishVoices() follows the language).
 function pickVoice(name) {
   const voices = englishVoices();
   return voices.find(v => v.name === name) ?? voices[0] ?? null;
@@ -134,7 +143,7 @@ export async function speak(text, { onState, force = false } = {}) {
       if (!words) continue;
       await new Promise(resolve => {
         const u = new SpeechSynthesisUtterance(words);
-        if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-IN';
+        if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = speechLang;
         // Deep robot with a browser voice: the browser can't take effects, so it speaks deeper and a little slower.
         const robot = settings.style === 'robot';
         u.rate = (settings.rate || 1) * (robot ? .9 : 1);
@@ -165,7 +174,7 @@ export function listen({ onText, onEnd }) {
   const Recognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
   if (!Recognition) return null;
   const r = new Recognition();
-  r.lang = 'en-IN';
+  r.lang = speechLang;
   r.interimResults = true;
   r.onresult = e => onText([...e.results].map(x => x[0].transcript).join(' '), e.results[e.results.length - 1].isFinal);
   r.onend = onEnd;

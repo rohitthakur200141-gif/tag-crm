@@ -994,3 +994,19 @@ CREATE TABLE IF NOT EXISTS portal_sessions (
 -- Deal documents the team chose to show in the portal, and support requests the customer raised there.
 ALTER TABLE deal_files ADD COLUMN IF NOT EXISTS in_portal boolean NOT NULL DEFAULT false;
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'team';
+
+-- ===== v23: languages =====
+-- The language each person uses TAG CRM in (lib/i18n/languages.js). NULL = the one picked on the sign-in page, else English.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS language text;
+
+-- ===== v24: 7-day free trial =====
+-- New companies get 7 days (lib/plans.js TRIAL_DAYS). Companies already on a trial keep the end date they had.
+ALTER TABLE companies ALTER COLUMN plan_expires_at SET DEFAULT (now() + interval '7 days');
+
+-- ===== v25: payments that finish without the customer's browser =====
+-- via: how we learnt it was paid (browser, webhook, check). checked_at and checks: our own look-ups of unfinished
+-- orders at Razorpay, spaced further apart each time (lib/billing.js: catchUpPayments).
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS via text;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS checked_at timestamptz;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS checks integer NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS payments_open_idx ON payments (created_at) WHERE status = 'created' AND provider = 'razorpay';

@@ -1,5 +1,8 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { makeT } from '@/lib/i18n/translate';
+import { langInfo } from '@/lib/i18n/languages';
+import { setVoiceLanguage } from './voice';
 import { setupOf } from '@/lib/industries';
 import Icon from './icons';
 import { createPortal } from 'react-dom';
@@ -23,6 +26,20 @@ export async function api(path, { method = 'GET', body } = {}) {
 }
 
 export const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
+
+// ---------- language ----------
+// The words for the chosen language come from the server (lib/i18n/server.js: only that one language is sent).
+// const t = useT(); t('Call queue'), t('Hello, {name}', { name }). Unknown text stays in English.
+const I18n = createContext({ lang: 'en', t: makeT({}) });
+export function I18nProvider({ lang = 'en', dict, children }) {
+  const value = useMemo(() => ({ lang, t: makeT(dict) }), [lang, dict]);
+  // Set before any child speaks (children's effects run before this provider's).
+  if (typeof window !== 'undefined') setVoiceLanguage(langInfo(lang).speech);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  return <I18n.Provider value={value}>{children}</I18n.Provider>;
+}
+export const useT = () => useContext(I18n).t;
+export const useLang = () => useContext(I18n).lang;
 
 // ---------- session ----------
 const Session = createContext(null);

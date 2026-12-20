@@ -27,6 +27,7 @@ account in **your** name (they hold your customers' data and your bills).
    EMAIL_FROM        = TAG CRM <no-reply@yourdomain.com>
    ANTHROPIC_API_KEY = (optional, makes Ask TAG smarter)
    RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET = (live keys when you start charging)
+   RAZORPAY_WEBHOOK_SECRET = (a long random secret, see "Razorpay webhook" below)
    ```
    Tables are created automatically on first start.
 4. **Settings → Networking → Custom domain**: add `crm.yourdomain.com`. Railway shows a CNAME record; add it
@@ -70,6 +71,7 @@ storage (Cloudflare R2 or AWS S3) to keep the database small and fast.
 - [ ] `APP_URL` set, `/api/health` shows email and appUrl true
 - [ ] Sign up, verify email, forgot password: all three emails arrive
 - [ ] Razorpay live keys set, one real ₹ payment tested and refunded
+- [ ] Razorpay webhook set up, and tested by closing the page right after paying
 - [ ] Remove `public/samples` (demo files)
 - [ ] Backups on, one restore tested
 - [ ] Owner account uses two-step sign-in (Settings → Two-step sign-in)
@@ -88,3 +90,13 @@ DELETE FROM device_events WHERE event = 'switch'
 
 They can then sign in on the new device with an emailed code. Email sending (Resend) must work for this
 feature: without it, nobody can move to a new phone.
+
+## Razorpay webhook (starts the plan even if the customer closes the page)
+
+1. Make a long random secret and set it as `RAZORPAY_WEBHOOK_SECRET` on the server.
+2. In the Razorpay Dashboard open **Account & Settings → Webhooks → Add**. Address: `https://<your CRM address>/api/hooks/razorpay`.
+   Secret: the same one. Events: `payment.captured` and `order.paid`. Test mode and live mode each need their own webhook.
+3. Keep **automatic capture** on in Razorpay's payment settings. A payment that is only "authorised" is returned to the customer.
+4. Test: pay, and close the page before it returns. The plan should start within a minute and an email should arrive.
+
+As a second safety net, the scheduler (`/api/cron/tick`) and the Plan & billing page ask Razorpay about unfinished orders for 7 days.

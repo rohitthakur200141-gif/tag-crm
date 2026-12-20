@@ -8,6 +8,7 @@ import { route, json, fail, readBody, text } from '@/lib/api';
 import { sendVerifyEmail } from '@/lib/tokens';
 import { emailLinkBase } from '@/lib/site';
 import { INDUSTRIES } from '@/lib/industries';
+import { isLang } from '@/lib/i18n/languages';
 
 // Creates a company and its owner account, then signs the owner in.
 export const POST = route(async ({ request }) => {
@@ -30,8 +31,8 @@ export const POST = route(async ({ request }) => {
     const { rows: [c] } = await q('INSERT INTO companies (name, industry, stages, fields) VALUES ($1, $2, $3::jsonb, $4::jsonb) RETURNING id',
       [company, industry, JSON.stringify(t.stages), JSON.stringify(t.fields)]);
     const { rows: [u] } = await q(
-      `INSERT INTO users (company_id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, 'owner') RETURNING id, name, email, company_id AS "companyId"`,
-      [c.id, name, email, passwordHash],
+      `INSERT INTO users (company_id, name, email, password_hash, role, language) VALUES ($1, $2, $3, $4, 'owner', $5) RETURNING id, name, email, company_id AS "companyId"`,
+      [c.id, name, email, passwordHash, isLang(body?.language) ? body.language : null],
     );
     return u;
   });
