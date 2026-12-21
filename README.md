@@ -121,7 +121,7 @@ Without a key everything runs on built-in rules. To let Claude (model `claude-op
 
 ### Lead sources: leads come in by themselves (`/sources`, owners and admins)
 
-Every source gets a secret address `/api/in/<token>`; leads posted there land in the call queue within seconds.
+Every source gets a secret address `/api/in/<token>`; leads posted there land in the call queue within seconds. Tools that ask for an API key (Make, Pabbly) can instead post to `/api/in` with the same token in an `X-API-Key` header (or `Authorization: Bearer <token>`).
 - **Website form**: a hosted form page `/f/<token>` (shareable link, QR, `?embed=1` for an iframe) or your own HTML form. Spam trap field `_hp`. UTM tags are kept.
 - **Facebook & Instagram lead ads** (Meta webhook + Page access token; checks `X-Hub-Signature-256` with the app secret), **Google Ads lead forms** (webhook + key), **IndiaMART** (push, or pull with CRM key via "Fetch now"), **JustDial**, **portals** (99acres, MagicBricks, Housing…), **Zapier / Make / Pabbly**, **Google Sheets & Forms** (Apps Script shown in the app), and a plain **API** (JSON or form fields, one lead or `{"leads":[…]}` up to 500).
 - Fields are recognised by name (name / first+last, phone / mobile, email, company, job title); everything else is kept as lead details and fills custom fields with the same name.

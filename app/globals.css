@@ -1170,8 +1170,9 @@ button.day-row:hover { background: var(--brand-50); }
 .source-body { margin-top: 16px; min-height: 160px; }
 .guide-step { display: flex; gap: 12px; }
 .guide-step > span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-grad); color: var(--on-gold); font-weight: 800; font-size: 13px; }
-.guide-step > div { flex: 1; min-width: 0; display: grid; gap: 8px; line-height: 1.5; justify-items: start; }
-.guide-step > div > .copy-line, .guide-step > div > .copy-block, .guide-step > div > .field, .guide-step details { justify-self: stretch; }
+.guide-step > div { flex: 1; min-width: 0; line-height: 1.5; padding-top: 2px; }
+.guide-step > div > :is(.copy-line, .copy-block, .field, details, .hint, .btn) { margin-top: 8px; }
+.guide-step > div > .hint { display: block; }
 .copy-line { display: flex; gap: 8px; width: 100%; }
 .copy-line .input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
 .copy-block { position: relative; }

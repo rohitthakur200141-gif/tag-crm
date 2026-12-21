@@ -243,11 +243,14 @@ function Guide({ s, save }) {
     );
     case 'zapier': return (
       <div className="stack">
-        <p className="hint">Connect almost any app: Typeform, Wix, Shopify, Calendly, Facebook Lead Ads, Instagram, LinkedIn Lead Gen Forms, Tally, Jotform…</p>
-        <Step n="1">In Zapier, pick your app as the trigger (for example “New lead in Facebook Lead Ads”).</Step>
-        <Step n="2">For the action, choose <b>Webhooks by Zapier → POST</b> (in Make or Pabbly: <b>HTTP → Make a request</b>, method POST, JSON). URL:
+        <p className="hint">Connect almost any app: Typeform, Wix, Shopify, Calendly, Facebook Lead Ads, Instagram, LinkedIn Lead Gen Forms, Tally, Jotform… Keep the API key private, like a password.</p>
+        <span className="hint">URL:</span><Copy value={s.keyUrl} label="Copy URL" />
+        <span className="hint">API key:</span><Copy value={s.apiKey} label="Copy key" />
+        <Step n="1"><b>Make:</b> after your trigger (for example “Facebook Lead Ads → Watch leads”), add <b>HTTP → Make an API Key Auth request</b>. Create a keychain: paste the <b>API key</b>, placement <b>In the header</b>, name <code>X-API-Key</code>. Then URL as above, method <b>POST</b>, body type <b>Raw</b>, content type <b>JSON</b>.</Step>
+        <Step n="2"><b>Zapier or Pabbly:</b> use <b>Webhooks → POST</b> (Pabbly: <b>API by Pabbly</b>) to the URL above, with a header <code>X-API-Key</code> set to the key. If a tool has no place for headers, use this address instead, which has the key built in:
           <Copy value={url} /></Step>
-        <Step n="3">Map fields named <code>name</code>, <code>phone</code> and <code>email</code>. Any other field you add (city, budget, course…) is kept on the lead, and fills your custom fields when the name matches.</Step>
+        <Step n="3">Send fields named <code>name</code>, <code>phone</code> and <code>email</code>, for example <code>{'{"name": "…", "phone": "…", "email": "…"}'}</code>. Any other field you add (city, budget, course…) is kept on the lead, and fills your custom fields when the name matches.</Step>
+        <Step n="4">Run it once. The lead shows under <b>Recent</b> within seconds. If the key leaks, use <b>Options → New address and API key</b>: it makes a new key and the old one stops working.</Step>
       </div>
     );
     case 'sheets': return (
@@ -261,8 +264,9 @@ function Guide({ s, save }) {
     );
     default: return (
       <div className="stack">
-        <p className="hint">For your developer. The address itself is the key: keep it private, and use <b>Options → New address</b> if it leaks.</p>
+        <p className="hint">For your developer. The address itself is the key: keep it private, and use <b>Options → New address and API key</b> if it leaks. Or send to <code>{s.keyUrl}</code> with the key in an <code>X-API-Key</code> header (or <code>Authorization: Bearer</code>).</p>
         <Copy value={url} />
+        <span className="hint">API key:</span><Copy value={s.apiKey} label="Copy key" />
         <Copy block label="Copy example" value={`curl -X POST '${url}' \\
   -H 'Content-Type: application/json' \\
   -d '{"name":"Priya Sharma","phone":"+91 98765 43210","email":"priya@example.com","City":"Pune","Budget":"80 lakh"}'`} />
@@ -353,7 +357,7 @@ function Options({ s, team, teamOn, save }) {
       <div className="row-gap"><span className="grow" />
         <button className="btn btn-primary btn-sm" onClick={() => save({ name: form.name, source: form.source, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean), ...(teamOn ? { assignTo: form.assignTo || null } : {}) })}>Save</button></div>
       <div className="notice warn">
-        <div className="grow"><b>New address</b><br /><span className="hint">If the address got into the wrong hands, make a new one. The old one stops working at once, so update it everywhere you pasted it.</span></div>
+        <div className="grow"><b>New address and API key</b><br /><span className="hint">If the address or key got into the wrong hands, make new ones. The old ones stop working at once, so update them everywhere you pasted them.</span></div>
         {rotate ? <><button className="btn btn-sm btn-ghost" onClick={() => setRotate(false)}>Cancel</button><button className="btn btn-sm btn-danger" onClick={async () => { await save({ newAddress: true }, 'New address made'); setRotate(false); }}>Make new address</button></>
           : <button className="btn btn-sm" onClick={() => setRotate(true)}>New address…</button>}
       </div>
