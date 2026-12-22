@@ -37,6 +37,46 @@ account in **your** name (they hold your customers' data and your bills).
 6. Open `https://crm.yourdomain.com/api/health`. You should see `"ok": true, "email": true, "appUrl": true`.
 7. **UptimeRobot**: add a monitor for that `/api/health` address so you get an alert if the site goes down.
 
+## thetagcrm.com: website and CRM on one server
+
+**Each needs its own address.** Both projects use `/` as their front page (the website's industry chooser, the CRM's
+call queue). On one shared address, one always hides the other: after sign-in the CRM sends people to `/` and they get
+the website, and pointing `/` at the CRM makes the website disappear.
+
+| Address | Shows |
+|---|---|
+| `thetagcrm.com` | The website (`out/` of `tag-crm-website`) |
+| `app.thetagcrm.com` | The CRM (this project) |
+
+Do it in this order. The website keeps working throughout.
+
+1. **DNS (Hostinger → Domains → thetagcrm.com → DNS):** add type `A`, name `app`, pointing to the same server IP as
+   `thetagcrm.com`. Wait until `dig +short app.thetagcrm.com` shows the IP.
+2. **nginx, the CRM:** back up the current config. Save PART 1 of `deploy/nginx-thetagcrm.conf` as
+   `/etc/nginx/sites-available/app.thetagcrm.com` and link it in `sites-enabled`. Then:
+   `sudo nginx -t && sudo systemctl reload nginx && sudo certbot --nginx -d app.thetagcrm.com`
+3. **CRM settings:** set `APP_URL=https://app.thetagcrm.com` and restart the CRM.
+4. **Check:** `https://app.thetagcrm.com/api/health` shows `"ok":true`, and signing in opens the call queue.
+5. **Website:** in its `.env.production.local` set `NEXT_PUBLIC_SITE_URL=https://thetagcrm.com`,
+   `NEXT_PUBLIC_APP_URL=https://app.thetagcrm.com` and `NEXT_PUBLIC_LEAD_URL` (a "Website form" lead source address from
+   the CRM). Then `npm ci && npm run build && npm run check`, and publish the new `out/`.
+6. **nginx, the website:** put PART 2 in the existing `thetagcrm.com` block, then `sudo nginx -t && sudo systemctl reload nginx`.
+
+**Do not skip: the one-time device reset.** Each login remembers its phone and computer, and a new address looks like a
+new device, which needs an emailed code. If email (Resend) isn't working yet (`"email":false` in `/api/health`), that
+locks **everyone** out, owner included. So right after step 4's health check and before anyone signs in, take a database
+backup and run this once. It removes only the remembered devices; users, leads and passwords stay:
+
+```sql
+BEGIN;
+DELETE FROM device_events;
+DELETE FROM user_devices;
+COMMIT;
+```
+
+Everyone then signs in once more on the new address, and their device is remembered again. Phones that installed the app
+should install it again from the new address.
+
 ## Backups
 
 - Turn on the database's own daily backups (Railway: Postgres → Backups; Neon keeps history automatically).
