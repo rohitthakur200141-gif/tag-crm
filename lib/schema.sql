@@ -1014,3 +1014,8 @@ CREATE INDEX IF NOT EXISTS payments_open_idx ON payments (created_at) WHERE stat
 -- ===== v26: 5-day free trial =====
 -- New companies get 5 days (lib/plans.js TRIAL_DAYS). Companies already on a trial keep the end date they had.
 ALTER TABLE companies ALTER COLUMN plan_expires_at SET DEFAULT (now() + interval '5 days');
+
+-- ===== v27: automation is a paid add-on =====
+-- Off for every company until our team switches it on after payment (DEPLOY.md, "Switching on automation").
+-- Rules and drips made earlier are kept, but nothing runs while this is off.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS automations_on boolean NOT NULL DEFAULT false;

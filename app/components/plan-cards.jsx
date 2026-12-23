@@ -4,9 +4,10 @@ import Link from 'next/link';
 import Icon from './icons';
 import { BULK, PLANS, TRIAL_DAYS, quote } from '@/lib/plans';
 import { rupees } from './ui';
+import AutomationAddon from './automation-addon';
 
 // Plan picker. In the app, onChoose(plan, seats, period) starts checkout; on the public page, buttons link to sign-up.
-export default function PlanCards({ onChoose, current, minSeats = 2, busy }) {
+export default function PlanCards({ onChoose, current, minSeats = 2, busy, company }) {
   const [period, setPeriod] = useState('month');
   const [seats, setSeats] = useState(Math.max(minSeats, 3));
   useEffect(() => { setSeats(s => Math.max(s, minSeats)); }, [minSeats]); // never offer fewer seats than current users
@@ -83,6 +84,7 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy }) {
           <button className="btn btn-lg btn-block" disabled>Join the waitlist soon</button>
         </div>
       </div>
+      <AutomationAddon company={company} />
     </>
   );
 }

@@ -115,7 +115,7 @@ export default function Billing() {
 
       {error && <div className="notice danger" style={{ marginBottom: 18 }}><Icon name="alert" /><div className="grow">{error}</div></div>}
 
-      <PlanCards onChoose={choose} current={access} minSeats={Math.max(2, info?.users ?? 2)} busy={busy} />
+      <PlanCards onChoose={choose} current={access} company={user.companyName} minSeats={Math.max(2, info?.users ?? 2)} busy={busy} />
 
       {info?.payments?.length > 0 && (
         <div className="card" style={{ marginTop: 26 }}>

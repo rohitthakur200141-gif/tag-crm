@@ -29,4 +29,4 @@ export const POST = route(async ({ request, user }) => {
     `INSERT INTO automations (company_id, name, trigger, actions, created_by) VALUES ($1, $2, $3::jsonb, $4::jsonb, $5) RETURNING id`,
     [user.companyId, name, JSON.stringify(r.trigger), JSON.stringify(r.actions), user.id]);
   return json({ id: a.id }, 201);
-}, { auth: 'admin', requires: 'active' });
+}, { auth: 'admin', requires: 'automation' });

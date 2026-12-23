@@ -5,6 +5,7 @@ import { Empty, Modal, api, relativeTime, useSession, useStages, useToast } from
 import { ACTIONS, DUE_CHOICES, TASK_KINDS, TRIGGERS, triggerLabel } from '@/lib/automation-kinds';
 import { CHANNELS } from '@/lib/placeholders';
 import { forgetMessaging } from '../lead-messages';
+import AutomationAddon from '../../components/automation-addon';
 
 // Ready-made rules to start from.
 const RECIPES = [
@@ -17,7 +18,7 @@ const RECIPES = [
 export default function Automations() {
   const user = useSession();
   const toast = useToast();
-  const canWork = user.access.active;
+  const canWork = user.access.features.automation;
   const [data, setData] = useState(null);
   const [templates, setTemplates] = useState([]);
   const [team, setTeam] = useState([]);
@@ -35,6 +36,22 @@ export default function Automations() {
   async function toggle(kind, item) {
     try { await api(`/api/${kind}/${item.id}`, { method: 'PATCH', body: { enabled: !item.enabled } }); toast(item.enabled ? 'Switched off' : 'Switched on'); reload(); }
     catch (e) { toast(e.message, true); }
+  }
+
+  // The paid add-on isn't switched on for this company: prices and a quote request instead of the editor.
+  if (!canWork) {
+    const saved = (data?.rules.length ?? 0) + (data?.sequences.length ?? 0);
+    return (
+      <>
+        <div className="page-head"><div>
+          <div className="eyebrow">Messaging</div>
+          <h1>Automations</h1>
+          <p>Messages, tasks and alerts that happen by themselves. Our team sets it up for you, then switches it on here.</p>
+        </div></div>
+        {saved > 0 && <div className="notice info" style={{ marginBottom: 16 }}><Icon name="info" /><div className="grow">You have {saved} saved automation{saved === 1 ? '' : 's'}. {saved === 1 ? 'It is' : 'They are'} kept, but not running.</div></div>}
+        <AutomationAddon company={user.companyName} />
+      </>
+    );
   }
 
   const names = { templates: Object.fromEntries(templates.map(t => [t.id, t])), team: Object.fromEntries(team.map(t => [t.id, t.name])), seqs: Object.fromEntries((data?.sequences ?? []).map(s => [s.id, s.name])) };

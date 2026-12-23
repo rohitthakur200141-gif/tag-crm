@@ -28,7 +28,7 @@ export const PATCH = route(async ({ request, user, params }) => {
   await query('UPDATE sequences SET name = $3, steps = $4::jsonb, enabled = $5, stop_on_reply = $6, stop_on_stage = $7 WHERE id = $1 AND company_id = $2',
     [old.id, user.companyId, name, JSON.stringify(steps), flag('enabled', old.enabled), flag('stopOnReply', old.stopOnReply), flag('stopOnStage', old.stopOnStage)]);
   return json({ ok: true });
-}, { auth: 'admin', requires: 'active' });
+}, { auth: 'admin', requires: 'automation' });
 
 export const DELETE = route(async ({ user, params }) => {
   const old = await find(user, params.id);

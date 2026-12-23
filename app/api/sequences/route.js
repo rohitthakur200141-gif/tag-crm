@@ -5,6 +5,7 @@ import { findTemplate } from '@/lib/messaging';
 
 // Everyone can list drips (to start one from a lead); admins make them.
 export const GET = route(async ({ user }) => {
+  if (!user.access.features.automation) return json({ sequences: [] }); // the add-on is off: nothing to start
   const { rows } = await query('SELECT id, name, enabled, steps FROM sequences WHERE company_id = $1 ORDER BY lower(name)', [user.companyId]);
   return json({ sequences: rows });
 }, { anyPlan: true });
@@ -21,4 +22,4 @@ export const POST = route(async ({ request, user }) => {
     `INSERT INTO sequences (company_id, name, steps, stop_on_reply, stop_on_stage) VALUES ($1, $2, $3::jsonb, $4, $5) RETURNING id`,
     [user.companyId, name, JSON.stringify(steps), body.stopOnReply !== false, body.stopOnStage !== false]);
   return json({ id: s.id }, 201);
-}, { auth: 'admin', requires: 'active' });
+}, { auth: 'admin', requires: 'automation' });

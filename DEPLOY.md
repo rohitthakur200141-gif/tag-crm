@@ -117,6 +117,21 @@ storage (Cloudflare R2 or AWS S3) to keep the database small and fast.
 - [ ] Owner account uses two-step sign-in (Settings → Two-step sign-in)
 - [ ] Privacy policy page live, with a contact for data requests
 
+## Switching on automation (paid add-on)
+
+Automation isn't part of any plan. A company sees prices and a "Get a quote" button (it opens an email to
+`NEXT_PUBLIC_SUPPORT_EMAIL`) until it's switched on. After they have paid, run this in a database console with the
+owner's email. Use `false` to switch it off again; their rules are kept.
+
+```sql
+UPDATE companies SET automations_on = true
+ WHERE id = (SELECT company_id FROM users WHERE email = 'owner@example.com');
+```
+
+What the CRM runs by itself: WhatsApp (needs their WhatsApp Business connection and templates approved by Meta), email,
+SMS, tasks, tags and alerts. **Instagram replies are not built into the CRM**: set them up with an outside tool such as
+Make, and send the leads in through Lead sources.
+
 ## Device limit (one phone and one computer per login)
 
 Each login works on one phone and one computer. A new device needs a code emailed to the person, and each

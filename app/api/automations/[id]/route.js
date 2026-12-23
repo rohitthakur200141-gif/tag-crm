@@ -26,7 +26,7 @@ export const PATCH = route(async ({ request, user, params }) => {
   await query('UPDATE automations SET name = $3, trigger = $4::jsonb, actions = $5::jsonb, enabled = $6 WHERE id = $1 AND company_id = $2',
     [old.id, user.companyId, name, JSON.stringify(trigger), JSON.stringify(actions), enabled]);
   return json({ ok: true });
-}, { auth: 'admin', requires: 'active' });
+}, { auth: 'admin', requires: 'automation' });
 
 export const DELETE = route(async ({ user, params }) => {
   const old = await find(user, params.id);

@@ -12,7 +12,7 @@ export const POST = route(async ({ request, user, params }) => {
   if (!isId(body?.sequenceId)) return fail('Choose a drip sequence.');
   const r = await enroll(user.companyId, body.sequenceId, lead.id);
   return r.ok ? json({ ok: true, name: r.name }, 201) : fail(r.error);
-}, { requires: 'active' });
+}, { requires: 'automation' });
 
 // DELETE ?sequenceId=: stop a running drip for this lead.
 export const DELETE = route(async ({ request, user, params }) => {

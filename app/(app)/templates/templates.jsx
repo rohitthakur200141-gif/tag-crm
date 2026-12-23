@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../../components/icons';
 import { Empty, Modal, api, isAdmin, useSession, useToast } from '../../components/ui';
 import { CHANNELS, PLACEHOLDERS, fillTemplate, usedPlaceholders } from '@/lib/placeholders';
+import { STARTER_TEMPLATES } from '@/lib/starter-templates';
 import { forgetMessaging } from '../lead-messages';
 
 const SAMPLE = { lead: { name: 'Priya Sharma', phone: '+91 98765 43210', email: 'priya@example.com', status: 'Interested', source: 'Website', details: { Project: 'Sunrise Heights', Budget: '80 lakh', City: 'Pune' } } };
@@ -19,6 +20,7 @@ export default function Templates() {
   const load = useCallback(() => api('/api/templates').then(d => setList(d.templates)).catch(e => { toast(e.message, true); setList([]); }), [toast]);
   useEffect(() => { load(); }, [load]);
   const shown = (list ?? []).filter(t => t.channel === tab);
+  const ideas = canEdit && list ? STARTER_TEMPLATES[tab].filter(s => !shown.some(t => t.name === s.name)) : [];
   const sample = { ...SAMPLE, agent: { name: user.name, phone: user.phone }, company: user.companyName };
 
   return (
@@ -59,6 +61,21 @@ export default function Templates() {
           </div>
         )}
       {list && shown.length > 0 && <p className="hint" style={{ marginTop: 12 }}>Shown with a sample lead, Priya Sharma.</p>}
+      {ideas.length > 0 && (
+        <section style={{ marginTop: 22 }} aria-labelledby="ideas-title">
+          <h2 id="ideas-title" style={{ fontSize: 18 }}>Ready-made messages</h2>
+          <p className="hint" style={{ margin: '4px 0 12px' }}>Click one, change the words if you like, and save it.{tab === 'sms' && ' Register the same text on your DLT portal first.'}</p>
+          <div className="tpl-grid">
+            {ideas.map(s => (
+              <button key={s.name} className="card tpl-card" onClick={() => setEditing({ channel: tab, ...s })}>
+                <span className="tpl-top"><strong>{s.name}</strong><span className="badge">Ready-made</span></span>
+                {s.subject && <small className="tpl-subject">{fillTemplate(s.subject, sample)}</small>}
+                <span className="tpl-body">{fillTemplate(s.body, sample)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       {editing && <TemplateForm template={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); forgetMessaging(); load(); }} />}
     </>
   );
