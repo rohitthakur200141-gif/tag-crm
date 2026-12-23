@@ -249,5 +249,6 @@
 "send a new code": "नया कोड भेजें",
 "{n} day left": "{n} दिन बाकी",
 "{n} days left": "{n} दिन बाकी",
-"“Call Priya first!”": "“पहले प्रिया को कॉल करें!”"
+"“Call Priya first!”": "“पहले प्रिया को कॉल करें!”",
+"We couldn’t email your sign-in code right now. Use your usual phone or computer, or contact TAG CRM support.": "हम अभी आपका साइन-इन कोड ईमेल नहीं कर पाए। अपना रोज़ वाला फ़ोन या कंप्यूटर इस्तेमाल करें, या TAG CRM सपोर्ट से संपर्क करें।"
 }

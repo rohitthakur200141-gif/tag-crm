@@ -249,5 +249,6 @@
 "send a new code": "புதிய குறியீட்டை அனுப்பு",
 "{n} day left": "{n} நாள் மீதம்",
 "{n} days left": "{n} நாட்கள் மீதம்",
-"“Call Priya first!”": "“முதலில் பிரியாவை அழையுங்கள்!”"
+"“Call Priya first!”": "“முதலில் பிரியாவை அழையுங்கள்!”",
+"We couldn’t email your sign-in code right now. Use your usual phone or computer, or contact TAG CRM support.": "உங்கள் உள்நுழைவு குறியீட்டை இப்போது மின்னஞ்சலில் அனுப்ப முடியவில்லை. உங்கள் வழக்கமான ஃபோன் அல்லது கணினியைப் பயன்படுத்துங்கள், அல்லது TAG CRM ஆதரவைத் தொடர்பு கொள்ளுங்கள்."
 }

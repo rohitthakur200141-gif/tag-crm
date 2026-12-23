@@ -1363,7 +1363,7 @@ button.day-row:hover { background: var(--brand-50); }
 .switch-mini input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
 .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .recipe { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--brand-100); background: var(--brand-50); font: inherit; color: inherit; cursor: pointer; }
-.recipe svg { color: var(--brand); flex: none; margin-top: 2px; }
+.recipe svg { color: var(--brand); flex: none; width: 18px; height: 18px; margin-top: 2px; }
 .recipe strong { display: block; font-size: 14px; }
 .recipe small { color: var(--muted); font-size: 12.5px; }
 .recipe-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; padding-bottom: 12px; }
@@ -2181,6 +2181,8 @@ body { background:
 .stat b, .tile b, .tile .v, .aa-stats b, .privacy-stats b, .cal-month { font-weight: 650; letter-spacing: -.03em; }
 .auth-art .aa-main h1 { font-size: clamp(30px, 2.8vw, 42px); line-height: 1.12; }
 
+/* An icon nobody gave a size would stretch to fill its box. :where() keeps this weaker than every other rule. */
+:where(svg.ic:not([width])) { width: 20px; height: 20px; flex: none; }
 /* Two-tone icons: the soft fill behind the outline. */
 .ic-fill { opacity: .16; }
 .sidebar .ic-fill, .mobile-bar .ic-fill, .btn-primary .ic-fill, .btn-call .ic-fill, .btn-dark .ic-fill, .btn-danger .ic-fill, .btn-won .ic-fill { opacity: .3; }
