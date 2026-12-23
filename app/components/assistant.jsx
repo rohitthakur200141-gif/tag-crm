@@ -9,7 +9,6 @@ import { VOICE_STYLES, englishVoices, hasCustomVoice, hasTagVoice, listen, maySp
 
 const CHAT_KEY = 'tag.crm.tagi';
 const BRIEFED_KEY = 'tag.crm.briefed'; // + user id: people sharing a computer each get their own plan
-const SIGNED_IN_KEY = 'tag.crm.signedin'; // set by the sign-in form
 const ALERTED_KEY = 'tag.crm.alerted';
 const MORNING_KEY = 'tag.crm.morning';
 const suggestions = meeting => ['Who do I call today?', 'Who did I miss?', 'Is anyone calling?', 'Remind me to call Rahul at 5 pm', `Book a ${meeting} with Aarav tomorrow 11 am`];
@@ -49,7 +48,6 @@ export default function Assistant() {
   const playBriefing = useCallback(p => {
     if (!p) return;
     localStorage.setItem(`${BRIEFED_KEY}.${user.id}`, todayKey());
-    sessionStorage.removeItem(SIGNED_IN_KEY);
     setMorning(false);
     // The company's recorded greeting first (if there is one), then the plan in the robot's voice.
     (async () => {
@@ -58,7 +56,7 @@ export default function Assistant() {
     })();
   }, [user.id]);
 
-  // Daily plan: after every sign-in, and on the first visit of each day, Today opens and the plan is read out. It starts
+  // Daily plan: the first time they open the CRM each day, Today opens and the plan is read out, once. It starts
   // by itself where the browser allows that; otherwise at the first tap or key press.
   useEffect(() => {
     try { setMessages(JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]')); } catch { /* fresh */ }
@@ -66,8 +64,7 @@ export default function Assistant() {
     const begin = () => loadPlan().then(p => {
       if (!p || gone) return;
       cleanup();
-      const signedIn = sessionStorage.getItem(SIGNED_IN_KEY) === '1';
-      if ((!signedIn && localStorage.getItem(`${BRIEFED_KEY}.${user.id}`) === todayKey()) || localStorage.getItem(MORNING_KEY) === 'off') return;
+      if (localStorage.getItem(`${BRIEFED_KEY}.${user.id}`) === todayKey() || localStorage.getItem(MORNING_KEY) === 'off') return;
       setOpen(true); setTab('today'); setMorning(true);
       let started = false;
       const go = () => { if (started) return; started = true; cleanup(); playBriefing(p); };
@@ -381,7 +378,7 @@ function VoiceSettings({ onClose }) {
       <div className="row"><strong>Voice and alerts</strong><button className="icon-btn dark" onClick={onClose} aria-label="Close settings"><Icon name="x" /></button></div>
       <label className="switch"><input type="checkbox" checked={s.on} onChange={e => update({ on: e.target.checked })} /> Speak reminders and alerts</label>
       <label className="switch"><input type="checkbox" checked={Boolean(s.replies)} onChange={e => update({ replies: e.target.checked })} /> Read every answer aloud</label>
-      <label className="switch"><input type="checkbox" checked={morningOn} onChange={e => { setMorningOn(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Read out my plan when I sign in and each new day</label>
+      <label className="switch"><input type="checkbox" checked={morningOn} onChange={e => { setMorningOn(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Read out my plan once a day, when I first open the CRM</label>
       {custom ? (
         <p className="hint">Using your own custom voice.</p>
       ) : (

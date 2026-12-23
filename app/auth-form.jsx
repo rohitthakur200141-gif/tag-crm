@@ -76,7 +76,6 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
       if (data.deviceCode) { setTicket(null); setDevice(data); setSent(''); setBusy(false); return; }
       if (data.signIn) { window.location.assign('/login?reset=1'); return; }
       if (message) { setDone(t(data.message || 'Done.')); setBusy(false); return; }
-      try { sessionStorage.setItem('tag.crm.signedin', '1'); } catch { /* private window */ } // Ask TAG reads the plan after a sign-in
       // Without loading a new page: the browser then lets Ask TAG speak by itself, because they just pressed the button.
       router.replace(after);
       router.refresh();
