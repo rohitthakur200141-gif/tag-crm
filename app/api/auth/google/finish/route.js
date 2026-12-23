@@ -13,7 +13,7 @@ const nobodyKnows = () => hashPassword(randomBytes(32).toString('base64url'));
 
 // The last step of "Continue with Google". Who it is comes only from the cookie set after Google vouched for them.
 // POST { company, industry, name }  a new company
-//      { password } or { forgot: true }  first time with Google on an account whose email was never confirmed
+//      { password } (keeps it working) or { onlyGoogle: true }  first time with Google on an account whose email was never confirmed
 //      { confirm: true }  yes, move my login to this phone or computer
 //      {}  sign in
 export const POST = route(async ({ request }) => {
@@ -36,7 +36,7 @@ export const POST = route(async ({ request }) => {
       return fail('Your account has been switched off. Ask your company’s admin to switch it back on.', 403);
     }
     if (person.step === 'link') {
-      if (body.forgot === true && person.googleMail) {
+      if (body.onlyGoogle === true && !body.password && person.googleMail) {
         // Google proves the mailbox is theirs, like a reset link would: the old password and every open login stop working.
         const hash = await nobodyKnows();
         await transaction(async q => {

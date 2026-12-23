@@ -25,6 +25,12 @@ export default function Shell({ user, lang = 'en', dict, children }) {
   const admin = isAdmin(user);
   const { terms } = setupOf(user);
   useEffect(() => { startPwa(); }, []);
+  // Browsers keep pages in memory: after signing out, Back would show the CRM as if still signed in.
+  useEffect(() => {
+    const back = e => { if (e.persisted) window.location.reload(); };
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
   // Phones and tablets: the menu slides in from the left when ≡ is tapped.
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { setMenuOpen(false); }, [path, view]);

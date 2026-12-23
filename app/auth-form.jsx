@@ -36,9 +36,9 @@ const GoogleMark = () => (
 // hidden: extra values to send. message: show the server's message instead of redirecting (e.g. "check your email").
 // aside: shown under the fields (e.g. a "Forgot password?" link).
 // google: address of the "Continue with Google" button. notice: an error to show at first. note: a hint above the fields.
-// auto: send the form by itself on arrival. other: { label, body } a second way to finish.
+// auto: send the form by itself on arrival.
 // title, subtitle, labels, submit and footer come already translated from the page (lib/i18n/server.js); dict translates the rest.
-export default function AuthForm({ title, subtitle, endpoint, fields, submit, footer, hidden, message = false, aside, after = '/', lang = 'en', dict, google, notice = '', note, auto = false, other }) {
+export default function AuthForm({ title, subtitle, endpoint, fields, submit, footer, hidden, message = false, aside, after = '/', lang = 'en', dict, google, notice = '', note, auto = false }) {
   const t = useMemo(() => makeT(dict), [dict]);
   const [error, setError] = useState(notice);
   const [done, setDone] = useState('');
@@ -188,15 +188,15 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
                   {f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               ) : (
-                <input id={'f-' + f.name} className="input" name={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} placeholder={f.placeholder} defaultValue={f.options ? undefined : f.value} required
+                <input id={'f-' + f.name} className="input" name={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} placeholder={f.placeholder} defaultValue={f.options ? undefined : f.value} required={!f.optional}
                   minLength={f.autoComplete === 'new-password' ? 8 : undefined} />
               )}
+              {f.hint && <p className="hint" style={{ margin: '6px 0 0' }}>{f.hint}</p>}
             </div>
           ))}
           {!done && !ticket && !device && aside}
           <p role="alert" className="error-text" style={{ marginBottom: 10 }}>{error}</p>
           {!done && <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? <span className="spinner" /> : null}{busy ? t('Please wait…') : device || move ? t(kind === 'phone' ? 'Use this phone' : 'Use this computer') : ticket ? t('Verify and sign in') : submit}</button>}
-          {other && !ticket && !move && <p className="forgot-link" style={{ marginTop: 12, textAlign: 'center' }}><button type="button" className="link-btn" disabled={busy} onClick={() => send(other.body)}>{other.label}</button></p>}
           {(ticket || device) && <p className="forgot-link"><button type="button" className="link-btn" onClick={back}>{t('Back')}</button></p>}
           <p className="foot">{footer}</p>
         </form>

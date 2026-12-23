@@ -254,15 +254,12 @@
 "We couldn’t email your sign-in code right now. Use your usual phone or computer, or contact TAG CRM support.": "ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡਾ ਸਾਈਨ-ਇਨ ਕੋਡ ਈਮੇਲ ਨਹੀਂ ਕਰ ਸਕੇ। ਆਪਣਾ ਰੋਜ਼ ਵਾਲਾ ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ ਵਰਤੋ, ਜਾਂ TAG CRM ਸਪੋਰਟ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
 "Continue with Google": "Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ",
 "or": "ਜਾਂ",
-"Use another account": "ਹੋਰ ਖਾਤਾ ਵਰਤੋ",
 "Connect Google": "Google ਜੋੜੋ",
 "Connect and sign in": "ਜੋੜੋ ਅਤੇ ਸਾਈਨ ਇਨ ਕਰੋ",
-"I don’t remember my password": "ਮੈਨੂੰ ਪਾਸਵਰਡ ਯਾਦ ਨਹੀਂ",
 "Signing you in…": "ਸਾਈਨ ਇਨ ਹੋ ਰਿਹਾ ਹੈ…",
 "Use this phone?": "ਇਹ ਫ਼ੋਨ ਵਰਤਣਾ ਹੈ?",
 "Use this computer?": "ਇਹ ਕੰਪਿਊਟਰ ਵਰਤਣਾ ਹੈ?",
 "Each login works on one phone and one computer.": "ਹਰ ਲੌਗਇਨ ਇੱਕ ਫ਼ੋਨ ਅਤੇ ਇੱਕ ਕੰਪਿਊਟਰ 'ਤੇ ਚੱਲਦਾ ਹੈ।",
-"You’re using {email}. Tell us about your company.": "ਤੁਸੀਂ {email} ਵਰਤ ਰਹੇ ਹੋ। ਆਪਣੀ ਕੰਪਨੀ ਬਾਰੇ ਦੱਸੋ।",
 "Is your team already on TAG CRM? Don’t create a company here. Ask your admin to add this email on the Team page.": "ਕੀ ਤੁਹਾਡੀ ਟੀਮ ਪਹਿਲਾਂ ਹੀ TAG CRM 'ਤੇ ਹੈ? ਇੱਥੇ ਨਵੀਂ ਕੰਪਨੀ ਨਾ ਬਣਾਓ। ਐਡਮਿਨ ਨੂੰ ਟੀਮ ਪੇਜ 'ਤੇ ਇਹ ਈਮੇਲ ਜੋੜਨ ਲਈ ਕਹੋ।",
 "Type your TAG CRM password for {email} one time. After this, Google is enough.": "{email} ਦਾ TAG CRM ਪਾਸਵਰਡ ਇੱਕ ਵਾਰ ਲਿਖੋ। ਇਸ ਤੋਂ ਬਾਅਦ ਸਿਰਫ਼ Google ਕਾਫ਼ੀ ਹੈ।",
 "Google sign-in was cancelled.": "Google ਸਾਈਨ-ਇਨ ਰੱਦ ਹੋ ਗਿਆ।",
@@ -271,5 +268,11 @@
 "Your password is not right.": "ਤੁਹਾਡਾ ਪਾਸਵਰਡ ਸਹੀ ਨਹੀਂ ਹੈ।",
 "That took too long. Please continue with Google again.": "ਬਹੁਤ ਦੇਰ ਹੋ ਗਈ। Google ਨਾਲ ਫਿਰ ਜਾਰੀ ਰੱਖੋ।",
 "You sign in with Google. Add a password if you also want to sign in without it.": "ਤੁਸੀਂ Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰਦੇ ਹੋ। ਇਸ ਤੋਂ ਬਿਨਾਂ ਵੀ ਸਾਈਨ ਇਨ ਕਰਨਾ ਹੋਵੇ ਤਾਂ ਪਾਸਵਰਡ ਜੋੜੋ।",
-"Add password": "ਪਾਸਵਰਡ ਜੋੜੋ"
+"Add password": "ਪਾਸਵਰਡ ਜੋੜੋ",
+"Choose another Google account": "ਹੋਰ Google ਖਾਤਾ ਚੁਣੋ",
+"You’re new here": "ਤੁਸੀਂ ਇੱਥੇ ਨਵੇਂ ਹੋ",
+"{email} has no TAG CRM account yet. Create your company below, or choose another Google account.": "{email} ਦਾ ਅਜੇ TAG CRM ਖਾਤਾ ਨਹੀਂ ਹੈ। ਹੇਠਾਂ ਆਪਣੀ ਕੰਪਨੀ ਬਣਾਓ, ਜਾਂ ਹੋਰ Google ਖਾਤਾ ਚੁਣੋ।",
+"We found your account: {email}. Press the button to sign in.": "ਤੁਹਾਡਾ ਖਾਤਾ ਮਿਲ ਗਿਆ: {email}। ਸਾਈਨ ਇਨ ਲਈ ਬਟਨ ਦਬਾਓ।",
+"Old password (optional)": "ਪੁਰਾਣਾ ਪਾਸਵਰਡ (ਜ਼ਰੂਰੀ ਨਹੀਂ)",
+"Leave it empty to use only Google; your old password then stops working. Type it to keep both.": "ਸਿਰਫ਼ Google ਵਰਤਣਾ ਹੋਵੇ ਤਾਂ ਖਾਲੀ ਛੱਡੋ; ਪੁਰਾਣਾ ਪਾਸਵਰਡ ਫਿਰ ਨਹੀਂ ਚੱਲੇਗਾ। ਦੋਵੇਂ ਰੱਖਣੇ ਹੋਣ ਤਾਂ ਪਾਸਵਰਡ ਲਿਖੋ।"
 }

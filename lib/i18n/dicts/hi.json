@@ -254,15 +254,12 @@
 "We couldn’t email your sign-in code right now. Use your usual phone or computer, or contact TAG CRM support.": "हम अभी आपका साइन-इन कोड ईमेल नहीं कर पाए। अपना रोज़ वाला फ़ोन या कंप्यूटर इस्तेमाल करें, या TAG CRM सपोर्ट से संपर्क करें।",
 "Continue with Google": "Google से जारी रखें",
 "or": "या",
-"Use another account": "दूसरा अकाउंट इस्तेमाल करें",
 "Connect Google": "Google जोड़ें",
 "Connect and sign in": "जोड़ें और साइन इन करें",
-"I don’t remember my password": "मुझे पासवर्ड याद नहीं है",
 "Signing you in…": "साइन इन हो रहा है…",
 "Use this phone?": "यह फ़ोन इस्तेमाल करें?",
 "Use this computer?": "यह कंप्यूटर इस्तेमाल करें?",
 "Each login works on one phone and one computer.": "हर लॉगिन एक फ़ोन और एक कंप्यूटर पर चलता है।",
-"You’re using {email}. Tell us about your company.": "आप {email} इस्तेमाल कर रहे हैं। अपनी कंपनी के बारे में बताएँ।",
 "Is your team already on TAG CRM? Don’t create a company here. Ask your admin to add this email on the Team page.": "क्या आपकी टीम पहले से TAG CRM पर है? यहाँ नई कंपनी न बनाएँ। अपने एडमिन से टीम पेज पर यह ईमेल जोड़ने को कहें।",
 "Type your TAG CRM password for {email} one time. After this, Google is enough.": "{email} का TAG CRM पासवर्ड एक बार लिखें। इसके बाद सिर्फ़ Google काफ़ी है।",
 "Google sign-in was cancelled.": "Google साइन-इन रद्द हो गया।",
@@ -271,5 +268,11 @@
 "Your password is not right.": "आपका पासवर्ड सही नहीं है।",
 "That took too long. Please continue with Google again.": "बहुत देर हो गई। Google से फिर जारी रखें।",
 "You sign in with Google. Add a password if you also want to sign in without it.": "आप Google से साइन इन करते हैं। उसके बिना भी साइन इन करना हो तो पासवर्ड जोड़ें।",
-"Add password": "पासवर्ड जोड़ें"
+"Add password": "पासवर्ड जोड़ें",
+"Choose another Google account": "दूसरा Google अकाउंट चुनें",
+"You’re new here": "आप यहाँ नए हैं",
+"{email} has no TAG CRM account yet. Create your company below, or choose another Google account.": "{email} का अभी TAG CRM अकाउंट नहीं है। नीचे अपनी कंपनी बनाएँ, या दूसरा Google अकाउंट चुनें।",
+"We found your account: {email}. Press the button to sign in.": "आपका अकाउंट मिल गया: {email}। साइन इन के लिए बटन दबाएँ।",
+"Old password (optional)": "पुराना पासवर्ड (ज़रूरी नहीं)",
+"Leave it empty to use only Google; your old password then stops working. Type it to keep both.": "सिर्फ़ Google इस्तेमाल करना हो तो खाली छोड़ें; पुराना पासवर्ड फिर नहीं चलेगा। दोनों रखने हों तो पासवर्ड लिखें।"
 }

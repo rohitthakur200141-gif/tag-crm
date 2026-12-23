@@ -168,4 +168,4 @@ Free. Without both keys the button is hidden and everything else works as before
 
 People who come through Google need no emailed code on a new phone or computer, but the limit (one phone, one computer,
 3 changes in 30 days) still counts. An authenticator code is still asked for if they use two-step sign-in. An owner whose
-email was never confirmed types their password once the first time (or chooses "I don't remember my password").
+email was never confirmed presses one button the first time; their old password then stops working unless they type it there.

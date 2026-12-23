@@ -254,15 +254,12 @@
 "We couldn’t email your sign-in code right now. Use your usual phone or computer, or contact TAG CRM support.": "നിങ്ങളുടെ സൈൻ-ഇൻ കോഡ് ഇപ്പോൾ ഇമെയിൽ ചെയ്യാൻ കഴിഞ്ഞില്ല. നിങ്ങൾ പതിവായി ഉപയോഗിക്കുന്ന ഫോണോ കമ്പ്യൂട്ടറോ ഉപയോഗിക്കുക, അല്ലെങ്കിൽ TAG CRM സപ്പോർട്ടുമായി ബന്ധപ്പെടുക.",
 "Continue with Google": "Google ഉപയോഗിച്ച് തുടരുക",
 "or": "അല്ലെങ്കിൽ",
-"Use another account": "മറ്റൊരു അക്കൗണ്ട് ഉപയോഗിക്കുക",
 "Connect Google": "Google ബന്ധിപ്പിക്കുക",
 "Connect and sign in": "ബന്ധിപ്പിച്ച് സൈൻ ഇൻ ചെയ്യുക",
-"I don’t remember my password": "എനിക്ക് പാസ്‌വേഡ് ഓർമ്മയില്ല",
 "Signing you in…": "സൈൻ ഇൻ ചെയ്യുന്നു…",
 "Use this phone?": "ഈ ഫോൺ ഉപയോഗിക്കണോ?",
 "Use this computer?": "ഈ കമ്പ്യൂട്ടർ ഉപയോഗിക്കണോ?",
 "Each login works on one phone and one computer.": "ഓരോ ലോഗിനും ഒരു ഫോണിലും ഒരു കമ്പ്യൂട്ടറിലും പ്രവർത്തിക്കും.",
-"You’re using {email}. Tell us about your company.": "നിങ്ങൾ {email} ഉപയോഗിക്കുന്നു. നിങ്ങളുടെ കമ്പനിയെക്കുറിച്ച് പറയൂ.",
 "Is your team already on TAG CRM? Don’t create a company here. Ask your admin to add this email on the Team page.": "നിങ്ങളുടെ ടീം ഇതിനകം TAG CRM-ൽ ഉണ്ടോ? ഇവിടെ പുതിയ കമ്പനി ഉണ്ടാക്കരുത്. ടീം പേജിൽ ഈ ഇമെയിൽ ചേർക്കാൻ അഡ്മിനോട് പറയുക.",
 "Type your TAG CRM password for {email} one time. After this, Google is enough.": "{email}-ന്റെ TAG CRM പാസ്‌വേഡ് ഒരു തവണ നൽകുക. അതിനുശേഷം Google മതി.",
 "Google sign-in was cancelled.": "Google സൈൻ-ഇൻ റദ്ദാക്കി.",
@@ -271,5 +268,11 @@
 "Your password is not right.": "നിങ്ങളുടെ പാസ്‌വേഡ് ശരിയല്ല.",
 "That took too long. Please continue with Google again.": "ഏറെ സമയമെടുത്തു. Google ഉപയോഗിച്ച് വീണ്ടും തുടരുക.",
 "You sign in with Google. Add a password if you also want to sign in without it.": "നിങ്ങൾ Google ഉപയോഗിച്ചാണ് സൈൻ ഇൻ ചെയ്യുന്നത്. അതില്ലാതെയും സൈൻ ഇൻ ചെയ്യാൻ പാസ്‌വേഡ് ചേർക്കുക.",
-"Add password": "പാസ്‌വേഡ് ചേർക്കുക"
+"Add password": "പാസ്‌വേഡ് ചേർക്കുക",
+"Choose another Google account": "മറ്റൊരു Google അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക",
+"You’re new here": "നിങ്ങൾ ഇവിടെ പുതിയതാണ്",
+"{email} has no TAG CRM account yet. Create your company below, or choose another Google account.": "{email}-ന് ഇതുവരെ TAG CRM അക്കൗണ്ട് ഇല്ല. താഴെ നിങ്ങളുടെ കമ്പനി ഉണ്ടാക്കുക, അല്ലെങ്കിൽ മറ്റൊരു Google അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക.",
+"We found your account: {email}. Press the button to sign in.": "നിങ്ങളുടെ അക്കൗണ്ട് കണ്ടെത്തി: {email}. സൈൻ ഇൻ ചെയ്യാൻ ബട്ടൺ അമർത്തുക.",
+"Old password (optional)": "പഴയ പാസ്‌വേഡ് (നിർബന്ധമില്ല)",
+"Leave it empty to use only Google; your old password then stops working. Type it to keep both.": "Google മാത്രം ഉപയോഗിക്കാൻ ഒഴിച്ചിടുക; പഴയ പാസ്‌വേഡ് പിന്നെ പ്രവർത്തിക്കില്ല. രണ്ടും വേണമെങ്കിൽ പാസ്‌വേഡ് നൽകുക."
 }

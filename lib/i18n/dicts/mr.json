@@ -254,15 +254,12 @@
 "We couldn’t email your sign-in code right now. Use your usual phone or computer, or contact TAG CRM support.": "आम्ही आत्ता तुमचा साइन-इन कोड ईमेल करू शकलो नाही. तुमचा नेहमीचा फोन किंवा कॉम्प्युटर वापरा, किंवा TAG CRM सपोर्टशी संपर्क साधा.",
 "Continue with Google": "Google ने पुढे जा",
 "or": "किंवा",
-"Use another account": "दुसरे खाते वापरा",
 "Connect Google": "Google जोडा",
 "Connect and sign in": "जोडा आणि साइन इन करा",
-"I don’t remember my password": "मला पासवर्ड आठवत नाही",
 "Signing you in…": "साइन इन होत आहे…",
 "Use this phone?": "हा फोन वापरायचा?",
 "Use this computer?": "हा संगणक वापरायचा?",
 "Each login works on one phone and one computer.": "प्रत्येक लॉगिन एका फोनवर आणि एका संगणकावर चालते.",
-"You’re using {email}. Tell us about your company.": "तुम्ही {email} वापरत आहात. तुमच्या कंपनीबद्दल सांगा.",
 "Is your team already on TAG CRM? Don’t create a company here. Ask your admin to add this email on the Team page.": "तुमची टीम आधीच TAG CRM वर आहे का? इथे नवी कंपनी तयार करू नका. ॲडमिनला टीम पेजवर हा ईमेल जोडायला सांगा.",
 "Type your TAG CRM password for {email} one time. After this, Google is enough.": "{email} चा TAG CRM पासवर्ड एकदा टाका. त्यानंतर फक्त Google पुरेसे आहे.",
 "Google sign-in was cancelled.": "Google साइन-इन रद्द झाले.",
@@ -271,5 +268,11 @@
 "Your password is not right.": "तुमचा पासवर्ड बरोबर नाही.",
 "That took too long. Please continue with Google again.": "खूप वेळ झाला. Google ने पुन्हा पुढे जा.",
 "You sign in with Google. Add a password if you also want to sign in without it.": "तुम्ही Google ने साइन इन करता. त्याशिवायही साइन इन करायचे असेल तर पासवर्ड जोडा.",
-"Add password": "पासवर्ड जोडा"
+"Add password": "पासवर्ड जोडा",
+"Choose another Google account": "दुसरे Google खाते निवडा",
+"You’re new here": "तुम्ही इथे नवीन आहात",
+"{email} has no TAG CRM account yet. Create your company below, or choose another Google account.": "{email} चे अजून TAG CRM खाते नाही. खाली तुमची कंपनी तयार करा, किंवा दुसरे Google खाते निवडा.",
+"We found your account: {email}. Press the button to sign in.": "तुमचे खाते सापडले: {email}. साइन इनसाठी बटण दाबा.",
+"Old password (optional)": "जुना पासवर्ड (ऐच्छिक)",
+"Leave it empty to use only Google; your old password then stops working. Type it to keep both.": "फक्त Google वापरायचे असेल तर रिकामे ठेवा; जुना पासवर्ड मग चालणार नाही. दोन्ही ठेवायचे असतील तर पासवर्ड टाका."
 }
