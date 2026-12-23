@@ -53,7 +53,7 @@ export default function Assistant() {
     setMorning(false);
     // The company's recorded greeting first (if there is one), then the plan in the robot's voice.
     (async () => {
-      if (p.greetingClip) await playClip(p.greetingClip.url, { onState: setTalking });
+      if (p.greetingClip && await playClip(p.greetingClip.url, { onState: setTalking }) === 'stopped') return;
       await speak(p.briefing, { onState: setTalking, force: true });
     })();
   }, [user.id]);
@@ -63,8 +63,9 @@ export default function Assistant() {
   useEffect(() => {
     try { setMessages(JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]')); } catch { /* fresh */ }
     let cleanup = () => {}, gone = false;
-    loadPlan().then(p => {
+    const begin = () => loadPlan().then(p => {
       if (!p || gone) return;
+      cleanup();
       const signedIn = sessionStorage.getItem(SIGNED_IN_KEY) === '1';
       if ((!signedIn && localStorage.getItem(`${BRIEFED_KEY}.${user.id}`) === todayKey()) || localStorage.getItem(MORNING_KEY) === 'off') return;
       setOpen(true); setTab('today'); setMorning(true);
@@ -75,7 +76,13 @@ export default function Assistant() {
       cleanup = () => { window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); };
       maySpeakNow().then(ok => { if (ok && !gone) go(); });
     });
-    return () => { gone = true; cleanup(); };
+    begin();
+    // Left open overnight: the new day's plan is read when they come back to it.
+    let day = todayKey();
+    const back = () => { if (document.visibilityState === 'visible' && todayKey() !== day) { day = todayKey(); begin(); } };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => { gone = true; cleanup(); stopSpeaking(); document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back); };
   }, [loadPlan, playBriefing, user.id]);
 
   // Alerts: every minute, anything that just became due pops up and is spoken.
@@ -200,6 +207,8 @@ export default function Assistant() {
         {!open && urgent > 0 && <span className="fab-count" aria-label={`${urgent} need attention`}>{urgent}</span>}
       </button>
 
+      {!open && talking && <button className="btn btn-sm voice-stop" onClick={stopSpeaking}><Icon name="stop" size={14} />Stop voice</button>}
+
       {open && (
         <section className="tagi-panel" role="dialog" aria-label="Ask TAG, AI assistant">
           <header>
@@ -208,9 +217,6 @@ export default function Assistant() {
               <strong>Ask TAG <span className="ai-badge">AI</span></strong>
               <small>{hearing ? 'Listening…' : busy ? 'Thinking…' : talking ? 'Speaking…' : 'Your calling assistant'}</small>
             </div>
-            {talking
-              ? <button className="icon-btn" onClick={() => { stopSpeaking(); setTalking(false); }} title="Stop speaking" aria-label="Stop speaking"><Icon name="mute" /></button>
-              : <button className="icon-btn" onClick={() => playBriefing(plan)} title="Speak today's plan" aria-label="Speak today's plan"><Icon name="speaker" /></button>}
             <button className={'icon-btn' + (settingsOpen ? ' on' : '')} onClick={() => setSettingsOpen(s => !s)} title="Voice and alerts" aria-label="Voice and alert settings"><Icon name="settings" /></button>
             <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close"><Icon name="x" /></button>
           </header>
@@ -220,17 +226,17 @@ export default function Assistant() {
             <button role="tab" aria-selected={tab === 'chat'} className={tab === 'chat' ? 'on' : ''} onClick={() => setTab('chat')}><Icon name="chat" size={15} />Ask</button>
           </div>
 
+          <div className={'voice-bar' + (talking ? ' on' : '')}>
+            <span>{talking ? 'Speaking…' : morning ? `Good ${greeting()}, ${first}! Press Start to hear today’s plan.` : 'Hear today’s plan'}</span>
+            {talking
+              ? <button className="btn btn-sm stop" onClick={stopSpeaking}><Icon name="stop" size={14} />Stop voice</button>
+              : <button className="btn btn-primary btn-sm" disabled={!plan} onClick={() => playBriefing(plan)}><Icon name="play" size={14} />Start voice</button>}
+          </div>
+
           {settingsOpen && <VoiceSettings onClose={() => setSettingsOpen(false)} />}
 
           {tab === 'today' ? (
             <div className="tagi-body today">
-              {morning && plan && (
-                <div className="morning rise">
-                  <Icon name="speaker" />
-                  <div className="grow"><strong>Good {greeting()}, {first}!</strong><small>Tap anywhere and I’ll read out today’s plan.</small></div>
-                  <button className="btn btn-primary btn-sm" onClick={() => playBriefing(plan)}>Play</button>
-                </div>
-              )}
               {!plan ? <span className="spinner" style={{ color: 'var(--brand)', margin: '30px auto' }} /> : <Today plan={plan} admin={admin} openLead={openLead} finishReminder={finishReminder} finishTask={finishTask} ask={send} />}
             </div>
           ) : (

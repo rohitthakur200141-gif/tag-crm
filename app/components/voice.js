@@ -4,6 +4,7 @@
 
 const KEY = 'tag.crm.voice';
 let server = null; // which voice the server has: { cloned, tag }, once asked
+let onEnd = null; // tells the screen that speaking ended
 let turn = 0; // goes up whenever speaking starts or stops, so an older speech knows to end
 // The language Ask TAG speaks and listens in (from the person's language setting, e.g. 'hi-IN').
 let speechLang = 'en-IN';
@@ -65,7 +66,8 @@ const chosen = s => (s.picked ? s.voice : '');
 const SILENCE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
 let player = null, playing = null; // playing: ends the current sound (true = finished)
 function getPlayer() { return player ??= new Audio(); }
-function unlock() {
+// Call it in a tap or a form being sent: Ask TAG may then speak by itself a moment later on the same page.
+export function unlock() {
   if (playing) return Promise.resolve(true);
   const p = getPlayer();
   p.src = SILENCE;
@@ -75,6 +77,7 @@ if (typeof window !== 'undefined') for (const e of ['pointerup', 'keydown']) win
 
 export function stopSpeaking() {
   turn++;
+  onEnd?.(false); onEnd = null;
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
   if (playing) { player.pause(); playing(false); }
   if (effect) { effect.stop(); effect = null; }
@@ -196,6 +199,7 @@ export async function speak(text, { onState, force = false } = {}) {
   if (!text || (!settings.on && !force)) return;
   stopSpeaking();
   const mine = turn;
+  onEnd = onState;
   onState?.(true);
   try {
     if (await hasCustomVoice()) {
@@ -232,16 +236,19 @@ export async function speak(text, { onState, force = false } = {}) {
   }
 }
 
-// Plays a recorded clip (the company's greeting). Resolves when it ends, or right away if it can't play.
+// Plays a recorded clip (the company's greeting). Resolves when it ends, or right away if it can't play
+// ('stopped' if someone stopped it, so that nothing follows).
 // Fetched as a file first, so every browser (Safari included) can play it.
 export async function playClip(url, { onState, style = voiceSettings().style } = {}) {
   stopSpeaking();
   const mine = turn;
+  onEnd = onState;
   onState?.(true);
   try {
     const r = await fetch(url);
-    if (!r.ok || mine !== turn) return false;
-    return await playBlob(await r.blob(), style);
+    const sound = r.ok && mine === turn ? await r.blob() : null;
+    const played = sound && mine === turn ? await playBlob(sound, style) : false;
+    return mine === turn ? played : 'stopped';
   } catch { return false; } finally { if (mine === turn) onState?.(false); }
 }
 

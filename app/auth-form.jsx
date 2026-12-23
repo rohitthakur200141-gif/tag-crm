@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Icon from './components/icons';
 import { BrandMark } from './components/shell';
 import Robot from './components/robot';
 import BlueBall from './components/blue-ball';
+import { unlock } from './components/voice';
 import { makeT } from '@/lib/i18n/translate';
 import { LANGUAGES, LANG_COOKIE } from '@/lib/i18n/languages';
 
@@ -40,6 +42,7 @@ const GoogleMark = () => (
 // title, subtitle, labels, submit and footer come already translated from the page (lib/i18n/server.js); dict translates the rest.
 export default function AuthForm({ title, subtitle, endpoint, fields, submit, footer, hidden, message = false, aside, after = '/', lang = 'en', dict, google, notice = '', note, auto = false }) {
   const t = useMemo(() => makeT(dict), [dict]);
+  const router = useRouter();
   const [error, setError] = useState(notice);
   const [done, setDone] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,6 +53,7 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
 
   function onSubmit(event) {
     event.preventDefault();
+    unlock();
     return send(Object.fromEntries(new FormData(event.target)));
   }
 
@@ -73,7 +77,9 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
       if (data.signIn) { window.location.assign('/login?reset=1'); return; }
       if (message) { setDone(t(data.message || 'Done.')); setBusy(false); return; }
       try { sessionStorage.setItem('tag.crm.signedin', '1'); } catch { /* private window */ } // Ask TAG reads the plan after a sign-in
-      window.location.assign(after);
+      // Without loading a new page: the browser then lets Ask TAG speak by itself, because they just pressed the button.
+      router.replace(after);
+      router.refresh();
     } catch (err) {
       setError(err.message); setBusy(false);
     }
