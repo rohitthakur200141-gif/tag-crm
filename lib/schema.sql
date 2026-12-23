@@ -1019,3 +1019,15 @@ ALTER TABLE companies ALTER COLUMN plan_expires_at SET DEFAULT (now() + interval
 -- Off for every company until our team switches it on after payment (DEPLOY.md, "Switching on automation").
 -- Rules and drips made earlier are kept, but nothing runs while this is off.
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS automations_on boolean NOT NULL DEFAULT false;
+
+-- ===== v28: chance of converting =====
+-- The caller's own guess, 0 to 100 (%), of the lead becoming a customer. NULL = not judged yet.
+-- leads.chance is the latest guess; call_logs.chance is what it was after each call.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS chance smallint CHECK (chance BETWEEN 0 AND 100);
+ALTER TABLE call_logs ADD COLUMN IF NOT EXISTS chance smallint CHECK (chance BETWEEN 0 AND 100);
+
+-- ===== v29: second try when a call isn't picked up =====
+-- next_call_at holds the first reminder (this evening), retry_at the one after it (tomorrow, same time).
+-- When retry_at comes and nobody has logged a call since, it becomes next_call_at (lib/retry.js). Logging a call replaces both.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS retry_at timestamptz;
+CREATE INDEX IF NOT EXISTS leads_retry_idx ON leads (retry_at) WHERE retry_at IS NOT NULL;

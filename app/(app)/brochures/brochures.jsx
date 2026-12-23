@@ -31,6 +31,8 @@ export default function Brochures() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null); // property, or {} for a new one
   const [sharing, setSharing] = useState(null);
+  const [linking, setLinking] = useState(null);
+  const [adding, setAdding] = useState(false); // the "Add brochure" dialog
   const [removing, setRemoving] = useState(null);
   const [queue, setQueue] = useState([]); // bulk upload progress
   const [dragging, setDragging] = useState(false);
@@ -76,6 +78,23 @@ export default function Brochures() {
     setTimeout(() => setQueue(q => q.filter(j => j.state !== 'done')), 4000);
   }
 
+  // Brochures for a property that's already in the library.
+  async function attach(property, files) {
+    const pdfs = [...files].filter(isPdf);
+    if (!pdfs.length) { toast('Brochures must be PDF files.', true); return false; }
+    let done = 0;
+    for (const f of pdfs) {
+      try {
+        await uploadFile(property.id, f, 'brochure');
+        done++;
+        if (!property.images.length && done === 1) { const { cover } = await readBrochure(f).catch(() => ({})); if (cover) await uploadFile(property.id, cover, 'image').catch(() => {}); }
+      } catch (e) { toast(e.message, true); }
+    }
+    await load();
+    if (done) toast(`${done} brochure${done === 1 ? '' : 's'} added to ${property.name}`);
+    return done > 0;
+  }
+
   async function remove(p) {
     try {
       await api(`/api/properties/${p.id}`, { method: 'DELETE' });
@@ -94,10 +113,10 @@ export default function Brochures() {
         <div>
           <div className="eyebrow">{T.Item} library</div>
           <h1>{T.catalog}</h1>
-          <p className="sub">Keep every {T.item}’s brochures, photos, highlights{T.places ? ' and location' : ' and price'} in one place, and send them on WhatsApp in one tap.</p>
+          <p className="sub">Keep every {T.item}’s brochures, photos, highlights{T.places ? ' and location' : ' and price'} in one place, and send it all in one link.</p>
         </div>
         <div className="head-actions">
-          <button className="btn btn-lg" disabled={!canWork} onClick={() => bulkInput.current?.click()}><Icon name="upload" />Upload many brochures</button>
+          <button className="btn btn-lg" disabled={!canWork || items === null} onClick={() => setAdding(true)}><Icon name="file" />Add brochure</button>
           <button className="btn btn-primary btn-lg" disabled={!canWork} onClick={() => setEditing({})}><Icon name="plus" />Add {T.item}</button>
           <input ref={bulkInput} type="file" accept="application/pdf,.pdf" multiple hidden onChange={e => { bulk(e.target.files); e.target.value = ''; }} />
         </div>
@@ -159,7 +178,8 @@ export default function Brochures() {
                 </div>
                 <div className="prop-actions">
                   <button className="btn btn-wa" disabled={p.expired || !canWork} onClick={() => setSharing(p)} title={p.expired ? 'This listing has ended. Edit it to extend the date.' : ''}><Icon name="chat" />Share</button>
-                  {p.brochures[0] && <a className="btn" href={`/api/files/${p.brochures[0].id}`} target="_blank" rel="noopener noreferrer"><Icon name="eye" />Brochure</a>}
+                  <button className="btn" disabled={p.expired || !canWork} onClick={() => setLinking(p)} title={p.expired ? 'This listing has ended. Edit it to extend the date.' : 'A link you can send to anyone'}><Icon name="share" />Get link</button>
+                  {p.brochures[0] && <a className="icon-btn dark" href={`/api/files/${p.brochures[0].id}`} target="_blank" rel="noopener noreferrer" aria-label={'Open the brochure of ' + p.name} title="Open brochure"><Icon name="eye" /></a>}
                   <span className="grow" />
                   {mine(p) && <button className="icon-btn dark" onClick={() => setEditing(p)} aria-label={'Edit ' + p.name} title="Edit"><Icon name="edit" /></button>}
                   {mine(p) && <button className="icon-btn dark danger" onClick={() => setRemoving(p)} aria-label={'Delete ' + p.name} title="Delete"><Icon name="trash" /></button>}
@@ -172,6 +192,8 @@ export default function Brochures() {
       {dragging && !editing && <div className="drop-overlay"><div><Icon name="upload" /><strong>Drop brochures to add them</strong><span>One {T.item} per PDF</span></div></div>}
 
       {editing && <Editor property={editing.id ? editing : null} onClose={() => setEditing(null)} onSaved={() => load()} />}
+      {linking && <LinkDialog property={linking} onClose={() => setLinking(null)} />}
+      {adding && <AddBrochure items={items.filter(mine)} onClose={() => setAdding(false)} onNew={files => { setAdding(false); bulk(files); }} onAttach={attach} />}
       {sharing && <ShareDialog property={sharing} onClose={() => setSharing(null)} onSent={() => load()} />}
       {removing && (
         <Modal title={`Delete ${removing.name}?`} onClose={() => setRemoving(null)}>
@@ -183,6 +205,76 @@ export default function Brochures() {
         </Modal>
       )}
     </div>
+  );
+}
+
+// Add brochure: to a property already in the library, or a new one made from each PDF.
+function AddBrochure({ items, onClose, onNew, onAttach }) {
+  const T = setupOf(useSession()).terms;
+  const [target, setTarget] = useState('');
+  const [busy, setBusy] = useState(false);
+  const input = useRef(null);
+  async function chosen(list) {
+    const files = [...list];
+    if (!files.length) return;
+    const property = items.find(p => p.id === target);
+    if (!property) { onNew(files); return; }
+    setBusy(true);
+    if (await onAttach(property, files)) onClose(); else setBusy(false);
+  }
+  return (
+    <Modal title="Add brochure" onClose={busy ? undefined : onClose}>
+      <label className="label" htmlFor="ab-target">Which {T.item} is it for?</label>
+      <select id="ab-target" className="select" value={target} disabled={busy} onChange={e => setTarget(e.target.value)}>
+        <option value="">New {T.item} (read from the brochure)</option>
+        {items.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+      <p className="hint" style={{ marginTop: 8 }}>{target ? `The brochure goes with this ${T.item}, so one link shows both.` : `Choose one or more PDFs. Ask TAG reads each one and makes a ${T.item} from it.`}</p>
+      <input ref={input} type="file" accept="application/pdf,.pdf" multiple hidden onChange={e => { chosen(e.target.files); e.target.value = ''; }} />
+      <div className="row">
+        <button type="button" className="btn" disabled={busy} onClick={onClose}>Cancel</button>
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => input.current?.click()}>{busy ? <span className="spinner" /> : <Icon name="upload" />}{busy ? 'Uploading…' : 'Choose PDF'}</button>
+      </div>
+    </Modal>
+  );
+}
+
+// Links to send anywhere: the page with everything, or only the PDF. Not tied to a lead.
+function LinkDialog({ property, onClose }) {
+  const toast = useToast();
+  const T = setupOf(useSession()).terms;
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    let live = true;
+    api(`/api/properties/${property.id}/share`, { method: 'POST', body: {} }).then(d => live && setUrl(d.share.url)).catch(e => { if (live) { toast(e.message, true); onClose(); } });
+    return () => { live = false; };
+  }, [property.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const has = property.brochures.length > 0;
+  const links = [
+    { key: 'page', title: has ? `${T.Item} and brochure together` : `${T.Item} page`, hint: `Details, photos${has ? ', brochure' : ''}${property.location || property.mapUrl ? ' and map' : ''} on one page.`, url },
+    ...property.brochures.map(b => ({ key: b.id, title: 'Only the brochure', hint: b.name, url: url && `${url}/f/${b.id}` })),
+  ];
+  const copy = link => {
+    const failed = () => toast('This browser didn’t allow copying. Press and hold the link to copy it.', true);
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast('Link copied'), failed); else failed();
+  };
+  return (
+    <Modal title={`Link for ${property.name}`} onClose={onClose}>
+      <p className="hint" style={{ margin: 0 }}>Anyone with the link can open it. No sign-in needed.</p>
+      <ul className="link-list">
+        {links.map(l => (
+          <li key={l.key}>
+            <strong>{l.title}</strong><small>{l.hint}</small>
+            <div className="link-line">
+              <input className="input" readOnly value={l.url || 'Making the link…'} onFocus={e => e.target.select()} aria-label={l.title} />
+              <button type="button" className="btn btn-primary" disabled={!l.url} onClick={() => copy(l.url)}><Icon name="copy" />Copy</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!has && <p className="hint">No brochure on this {T.item} yet. Use “Add brochure” to put one with it.</p>}
+      <div className="row"><button type="button" className="btn" onClick={onClose}>Done</button></div>
+    </Modal>
   );
 }
 

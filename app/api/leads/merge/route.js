@@ -17,7 +17,7 @@ export const POST = route(async ({ request, user }) => {
 
   const merged = await transaction(async q => {
     const { rows } = await q(
-      `SELECT id, name, phone, phone_key, email, status, source, tags, details, next_call_at, assigned_to, alt_keys, created_at
+      `SELECT id, name, phone, phone_key, email, status, chance, source, tags, details, next_call_at, assigned_to, alt_keys, created_at
          FROM leads WHERE id = ANY($1::uuid[]) AND company_id = $2 AND ($3 OR assigned_to = ANY($4::uuid[])) FOR UPDATE`,
       [[keepId, ...others], user.companyId, seesAll(user), visibleIds(user)]);
     const keep = rows.find(r => r.id === keepId);
@@ -50,10 +50,11 @@ export const POST = route(async ({ request, user }) => {
     await q('DELETE FROM leads WHERE id = ANY($1::uuid[])', [ids]);
     await q(
       `UPDATE leads SET email = $2, details = $3::jsonb, tags = $4::jsonb, next_call_at = $5, source = $6, alt_keys = $7::text[],
-              assigned_to = COALESCE(assigned_to, $8::uuid), created_at = $9, updated_at = now()
+              assigned_to = COALESCE(assigned_to, $8::uuid), created_at = $9, chance = $10, retry_at = NULL, updated_at = now()
         WHERE id = $1`,
       [keep.id, email, JSON.stringify(details), JSON.stringify(tags), next, source, altKeys,
-        rest.find(r => r.assigned_to)?.assigned_to ?? null, created]);
+        rest.find(r => r.assigned_to)?.assigned_to ?? null, created,
+        keep.chance ?? rest.find(r => r.chance !== null)?.chance ?? null]);
     return { id: keep.id, count: ids.length };
   });
   if (!merged) return fail('Some of these leads were not found. Refresh and try again.', 404);

@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 // Works even when the plan has ended: people can always take their data out.
 async function exportLeads(user, format, ids) {
   let { rows } = await query(
-    `SELECT l.name, l.phone, l.email, l.status, l.source, l.tags, l.details, l.next_call_at, l.created_at,
+    `SELECT l.name, l.phone, l.email, l.status, l.chance, l.source, l.tags, l.details, l.next_call_at, l.created_at,
             u.name AS assigned, c.calls, c.last_at, c.last_note, l.job_title,
             (SELECT a.name FROM accounts a WHERE a.id = l.account_id) AS account
        FROM leads l LEFT JOIN users u ON u.id = l.assigned_to
@@ -34,7 +34,7 @@ async function exportLeads(user, format, ids) {
   const detailKeys = [...new Set([...setupOf(user).fields.map(f => f.label), ...rows.flatMap(r => Object.keys(r.details ?? {}))])];
   const table = rows.map(r => {
     const row = {
-      Name: r.name, Phone: r.phone, Email: r.email ?? '', Stage: r.status, 'Works at': r.account ?? '', 'Job title': r.job_title ?? '',
+      Name: r.name, Phone: r.phone, Email: r.email ?? '', Stage: r.status, 'Chance %': r.chance ?? '', 'Works at': r.account ?? '', 'Job title': r.job_title ?? '',
       Source: r.source === 'import' ? '' : r.source ?? '', Tags: (r.tags ?? []).join(', '),
       'Assigned to': r.assigned ?? '', 'Next callback': when(r.next_call_at),
       Calls: r.calls ?? 0, 'Last call': when(r.last_at), 'Last note': r.last_note ?? '', 'Added on': when(r.created_at),

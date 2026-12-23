@@ -1,4 +1,5 @@
 'use client';
+import { ChancePill, ChanceSlider } from '@/app/components/chance';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -13,7 +14,7 @@ import LeadRealty from './lead-realty';
 import LeadMeetings from './lead-meetings';
 import LeadPrivacy, { ContactBanner, ContactCheck } from './lead-privacy';
 import { contactWarning } from '@/lib/security-rules';
-import { setupOf } from '@/lib/industries';
+import { setupOf, typeOf } from '@/lib/industries';
 import { CallBar, DialFromPhone, PhoneLinkGuide, clock, forgetPendingCall, minutesText, pendingCall, useCallWatch, useDesktop } from './dialing';
 import { useInstall } from '../components/pwa';
 import { Avatar, Empty, Modal, StatusPill, useStages, api, leadsOthers, relativeTime, startOfToday, useSession, useToast } from '../components/ui';
@@ -39,6 +40,17 @@ const PRESETS = [
   { label: 'In 3 days', make: () => at(3, 11) },
   { label: 'Next week', make: () => at(7, 11) },
 ];
+
+// Not picked up: remind this evening (6 PM) and tomorrow at this same time. After 5 PM, only tomorrow.
+// If a second try from an earlier call is still to come, that one is kept instead of adding another day.
+function retryPlan(lead) {
+  const now = new Date();
+  const evening = at(0, 18) - now >= 36e5 ? at(0, 18) : null;
+  let later = lead.retryAt ? new Date(lead.retryAt) : null;
+  if (!later || later - now < 18e5 || (evening && Math.abs(later - evening) < 36e5)) later = at(1, now.getHours(), now.getMinutes());
+  const [first, second] = [evening, later].filter(Boolean).sort((a, b) => a - b);
+  return { when: toInput(first.toISOString()), retry: second?.toISOString() ?? null };
+}
 
 const drafts = {
   all() { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '{}'); } catch { return {}; } },
@@ -230,6 +242,7 @@ export default function Calling({ view }) {
                     {l.tags?.length > 0 && <span className="row-tags">{l.tags.slice(0, 2).map(t => <TagChip key={t} tag={t} />)}{l.tags.length > 2 && <em>+{l.tags.length - 2}</em>}</span>}</span>
                   <span className="right">
                     <span className="right-top">{l.ai && <Score value={l.ai.score} title={l.ai.reason} />}<StatusPill status={l.status} /></span>
+                    {l.chance != null && <ChancePill value={l.chance} />}
                     {l.nextCallAt && <span className="when">{relativeTime(l.nextCallAt)}</span>}
                   </span>
                 </button>
@@ -246,6 +259,19 @@ export default function Calling({ view }) {
         </div>
       )}
     </>
+  );
+}
+
+function RetryBox({ on, when, retry, onPlan, onDrop, disabled }) {
+  if (!on) return (
+    <div className="retry-box off"><Icon name="clock" size={16} /><span className="grow">Call not picked up?</span>
+      <button type="button" className="link-btn" disabled={disabled} onClick={onPlan}>Remind me to try again</button></div>
+  );
+  return (
+    <div className="retry-box" role="status"><Icon name="clock" size={16} />
+      <span className="grow"><strong>Call not picked up. We’ll remind you:</strong>
+        <span>1. {fullTime(fromInput(when))}</span>{retry && <span>2. {fullTime(retry)}, if you haven’t called by then</span>}</span>
+      <button type="button" className="link-btn" disabled={disabled} onClick={onDrop}>Don’t remind</button></div>
   );
 }
 
@@ -280,6 +306,18 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
   useEffect(() => { if (lead.status !== firstStatus.current) { firstStatus.current = lead.status; setStatus(lead.status); } }, [lead.status]);
   const [notes, setNotes] = useState(saved?.notes ?? '');
   const [when, setWhen] = useState(saved?.when ?? toInput(lead.nextCallAt));
+  const [chance, setChance] = useState(saved?.chance !== undefined ? saved.chance : lead.chance ?? null);
+  const [retry, setRetry] = useState(saved?.retry !== undefined ? saved.retry : lead.retryAt ?? null); // second reminder
+  const planned = useRef(retry ? when : null); // the callback time the plan filled in
+  const missed = typeOf(STATUSES, status) === 'noanswer';
+  const planOn = missed && planned.current !== null && planned.current === when;
+  function planRetry() { const p = retryPlan(lead); planned.current = p.when; setWhen(p.when); setRetry(p.retry); }
+  function dropRetry() { if (planned.current !== null && planned.current === when) setWhen(''); planned.current = null; setRetry(null); }
+  function pickWhen(value) { planned.current = null; setRetry(null); setWhen(value); }
+  function pickStatus(name) {
+    setStatus(name);
+    if (typeOf(STATUSES, name) === 'noanswer') planRetry(); else dropRetry();
+  }
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState(null);
   const [afterCall, setAfterCall] = useState(null); // seconds, while the "How did it go?" form is open
@@ -347,15 +385,15 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
   useEffect(() => { loadSent(); }, [loadSent]);
 
   useEffect(() => {
-    const changed = status !== lead.status || notes || when !== toInput(lead.nextCallAt);
-    drafts.set(lead.id, changed ? { status, notes, when } : null);
-  }, [status, notes, when, lead]);
+    const changed = status !== lead.status || notes || when !== toInput(lead.nextCallAt) || chance !== (lead.chance ?? null) || retry !== (lead.retryAt ?? null);
+    drafts.set(lead.id, changed ? { status, notes, when, chance, retry } : null);
+  }, [status, notes, when, chance, retry, lead]);
 
   const save = useCallback(async advance => {
     if (busy || !canWork) return;
     setBusy(true);
     try {
-      await api(`/api/leads/${lead.id}/calls`, { method: 'POST', body: { status, notes, nextCallAt: fromInput(when), durationSec: duration ?? undefined } });
+      await api(`/api/leads/${lead.id}/calls`, { method: 'POST', body: { status, notes, nextCallAt: fromInput(when), retryAt: retry, chance, durationSec: duration ?? undefined } });
       drafts.set(lead.id, null);
       setAfterCall(null);
       setDuration(null);
@@ -368,7 +406,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
       toast(e.message, true);
       setBusy(false);
     }
-  }, [busy, canWork, lead, status, notes, when, duration, onSaved, toast, loadHistory]);
+  }, [busy, canWork, lead, status, notes, when, chance, retry, duration, onSaved, toast, loadHistory]);
 
   useEffect(() => {
     const key = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); save(true); } };
@@ -384,6 +422,14 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
     } catch (e) { toast(e.message, true); }
   }
 
+  // The box opened after a call with "No answer" already chosen (they didn't pick up last time either): plan it straight away.
+  const askedFor = useRef(false);
+  useEffect(() => {
+    if (afterCall == null) { askedFor.current = false; return; }
+    if (!askedFor.current && missed) planRetry();
+    askedFor.current = true;
+  }, [afterCall]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const firstName = lead.name.split(' ')[0];
 
   return (
@@ -395,8 +441,9 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
           <div className="phone">{lead.phone}</div>
           <div className="meta">
             <StatusPill status={lead.status} />
+            {lead.chance != null && <><ChancePill value={lead.chance} /><span>chance</span></>}
             {lead.email && <span>{lead.email}</span>}
-            {lead.nextCallAt && <span>· Callback {fullTime(lead.nextCallAt)}</span>}
+            {lead.nextCallAt && <span>· Callback {fullTime(lead.nextCallAt)}{lead.retryAt ? `, then ${fullTime(lead.retryAt)}` : ''}</span>}
             {lead.assignedName && <span>· {lead.assignedName}</span>}
           </div>
         </div>
@@ -433,21 +480,23 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
           <div className="outcomes compact" role="radiogroup" aria-label="Call outcome">
             {STATUSES.map(s => (
               <button key={s.id} role="radio" aria-checked={status === s.id} className={'outcome' + (status === s.id ? ' on' : '')}
-                style={status === s.id ? { color: s.color } : undefined} onClick={() => setStatus(s.id)}>
+                style={status === s.id ? { color: s.color } : undefined} onClick={() => pickStatus(s.id)}>
                 <span className="dot" style={{ background: s.color }} />{s.id}
               </button>
             ))}
           </div>
+          {missed && <RetryBox on={planOn} when={when} retry={retry} onPlan={planRetry} onDrop={dropRetry} disabled={!canWork} />}
+          <ChanceSlider value={chance} onChange={setChance} disabled={!canWork} />
           <textarea className="textarea" rows={3} value={notes} onChange={e => setNotes(e.target.value)} aria-label="Conversation notes"
             placeholder="What did they say? Budget, location, next step…" style={{ marginTop: 12 }} autoFocus />
           <div className="presets" style={{ marginTop: 10 }}>
             <span className="hint">Call back:</span>
             {PRESETS.map(p => {
               const v = toInput(p.make().toISOString());
-              return <button key={p.label} className={'chip' + (when === v ? ' on' : '')} onClick={() => setWhen(v)}>{p.label}</button>;
+              return <button key={p.label} className={'chip' + (when === v ? ' on' : '')} onClick={() => pickWhen(v)}>{p.label}</button>;
             })}
           </div>
-          {when && <p className="hint" style={{ margin: '6px 0 0' }}>Callback set for {fullTime(fromInput(when))}. <button className="link-btn" onClick={() => setWhen('')}>Clear</button></p>}
+          {when && !planOn && <p className="hint" style={{ margin: '6px 0 0' }}>Callback set for {fullTime(fromInput(when))}. <button className="link-btn" onClick={() => pickWhen('')}>Clear</button></p>}
           <div className="row">
             <button className="btn" onClick={() => { setAfterCall(null); setTimeout(() => notesRef.current?.focus(), 100); }}>More details</button>
             <button className="btn btn-primary" disabled={busy} onClick={() => save(true)}>{busy ? <span className="spinner" /> : <Icon name="arrow" />}Save &amp; next lead</button>
@@ -458,7 +507,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
       <LeadLabels lead={lead} known={knownTags} canEdit={canWork} onChange={onReassigned} />
 
       <Copilot lead={lead} canWork={canWork} notes={notes} getPhone={getPhone}
-        onTidy={r => { setNotes(r.summary); if (r.status) setStatus(r.status); if (r.nextCallAt) setWhen(toInput(r.nextCallAt)); }} />
+        onTidy={r => { setNotes(r.summary); if (r.status) setStatus(r.status); if (r.nextCallAt) pickWhen(toInput(r.nextCallAt)); }} />
 
       <LeadFields lead={lead} canEdit={canWork} onChange={onReassigned} />
       <LeadDeals lead={lead} canWork={canWork} onLeadChanged={() => window.dispatchEvent(new Event('tag:changed'))} />
@@ -471,11 +520,13 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
         <div className="outcomes" role="radiogroup" aria-label="Call outcome">
           {STATUSES.map(s => (
             <button key={s.id} role="radio" aria-checked={status === s.id} className={'outcome' + (status === s.id ? ' on' : '')}
-              style={status === s.id ? { color: s.color } : undefined} onClick={() => setStatus(s.id)}>
+              style={status === s.id ? { color: s.color } : undefined} onClick={() => pickStatus(s.id)}>
               <span className="dot" style={{ background: s.color }} />{s.id}
             </button>
           ))}
         </div>
+        {missed && <RetryBox on={planOn} when={when} retry={retry} onPlan={planRetry} onDrop={dropRetry} disabled={!canWork} />}
+        <ChanceSlider value={chance} onChange={setChance} disabled={!canWork} />
       </div>
 
       <div className="section">
@@ -487,11 +538,11 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
       <div className="section">
         <div className="section-title"><Icon name="calendar" size={14} />Next callback</div>
         <div className="presets">
-          {PRESETS.map(p => <button key={p.label} className="chip" onClick={() => setWhen(toInput(p.make().toISOString()))}>{p.label}</button>)}
+          {PRESETS.map(p => <button key={p.label} className="chip" onClick={() => pickWhen(toInput(p.make().toISOString()))}>{p.label}</button>)}
         </div>
         <div className="when-row">
-          <input type="datetime-local" className="input" value={when} onChange={e => setWhen(e.target.value)} aria-label="Next callback date and time" />
-          {when && <button className="btn btn-ghost btn-sm" onClick={() => setWhen('')}>Clear</button>}
+          <input type="datetime-local" className="input" value={when} onChange={e => pickWhen(e.target.value)} aria-label="Next callback date and time" />
+          {when && <button className="btn btn-ghost btn-sm" onClick={() => pickWhen('')}>Clear</button>}
         </div>
         {admin && team.length > 0 && (
           <div style={{ marginTop: 16, maxWidth: 260 }}>
@@ -537,7 +588,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
           <ul className="timeline">
             {history.map(h => (
               <li key={h.id}>
-                <div className="top"><StatusPill status={h.status} /><span>{fullTime(h.createdAt)}</span>{h.by && <span>· {h.by}</span>}</div>
+                <div className="top"><StatusPill status={h.status} /><ChancePill value={h.chance} /><span>{fullTime(h.createdAt)}</span>{h.by && <span>· {h.by}</span>}</div>
                 {h.durationSec ? <p className="hint">Call time {minutesText(h.durationSec)}</p> : null}
                 {h.notes && <p>{h.notes}</p>}
                 {h.nextCallAt && <p className="hint">Callback set for {fullTime(h.nextCallAt)}</p>}

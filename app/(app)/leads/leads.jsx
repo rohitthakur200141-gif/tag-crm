@@ -1,4 +1,5 @@
 'use client';
+import { ChancePill } from '@/app/components/chance';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Icon from '../../components/icons';
@@ -15,6 +16,15 @@ const CALLBACK = [
   { id: 'later', label: 'Upcoming' },
   { id: 'none', label: 'No callback set' },
 ];
+
+const CHANCE = [
+  { id: '', label: 'Any chance' },
+  { id: 'high', label: 'High (70% or more)' },
+  { id: 'mid', label: 'Medium (40–69%)' },
+  { id: 'low', label: 'Low (under 40%)' },
+  { id: 'none', label: 'Chance not set' },
+];
+const chanceBand = v => (v == null ? 'none' : v >= 70 ? 'high' : v >= 40 ? 'mid' : 'low');
 
 function waNumber(phone) {
   let d = String(phone).replace(/\D/g, '');
@@ -52,6 +62,7 @@ export default function Leads() {
   const [tag, setTag] = useState('');
   const [owner, setOwner] = useState('');
   const [callback, setCallback] = useState('');
+  const [chance, setChance] = useState('');
   const [shown, setShown] = useState(PAGE);
   const [picked, setPicked] = useState(new Set());
   const [dialog, setDialog] = useState(null); // { kind }
@@ -78,6 +89,7 @@ export default function Leads() {
       if (source && (source === '—' ? showSource(l.source) : showSource(l.source) !== source)) return false;
       if (tag && !(tag === '—' ? !(l.tags?.length) : (l.tags ?? []).includes(tag))) return false;
       if (owner && (owner === '—' ? l.assignedTo : l.assignedTo !== owner)) return false;
+      if (chance && chanceBand(l.chance) !== chance) return false;
       if (callback) {
         const t = l.nextCallAt ? new Date(l.nextCallAt).getTime() : null;
         if (callback === 'none' && t) return false;
@@ -91,14 +103,14 @@ export default function Leads() {
         || (l.source ?? '').toLowerCase().includes(text)
         || Object.values(l.details ?? {}).some(v => String(v).toLowerCase().includes(text));
     });
-  }, [leads, q, status, source, tag, owner, callback]);
+  }, [leads, q, status, source, tag, owner, callback, chance]);
 
-  useEffect(() => { setShown(PAGE); }, [q, status, source, tag, owner, callback]);
+  useEffect(() => { setShown(PAGE); }, [q, status, source, tag, owner, callback, chance]);
   // Drop selections that no longer exist (after delete or merge).
   useEffect(() => { if (leads) setPicked(p => new Set([...p].filter(id => leads.some(l => l.id === id)))); }, [leads]);
 
-  const filtersOn = Boolean(q || status || source || tag || owner || callback);
-  const clear = () => { setQ(''); setStatus(''); setSource(''); setTag(''); setOwner(''); setCallback(''); };
+  const filtersOn = Boolean(q || status || source || tag || owner || callback || chance);
+  const clear = () => { setQ(''); setStatus(''); setSource(''); setTag(''); setOwner(''); setCallback(''); setChance(''); };
   const allPicked = filtered.length > 0 && filtered.every(l => picked.has(l.id));
   const toggleAll = () => setPicked(allPicked ? new Set() : new Set(filtered.map(l => l.id)));
   const toggle = id => setPicked(p => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -165,6 +177,9 @@ export default function Leads() {
           <select className="select" value={callback} onChange={e => setCallback(e.target.value)} aria-label="Callback">
             {CALLBACK.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
+          <select className="select" value={chance} onChange={e => setChance(e.target.value)} aria-label="Chance of converting">
+            {CHANCE.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
           {filtersOn && <button className="btn btn-ghost btn-sm" onClick={clear}><Icon name="x" />Clear</button>}
         </div>
 
@@ -194,7 +209,7 @@ export default function Leads() {
               <thead>
                 <tr>
                   <th className="check"><input type="checkbox" checked={allPicked} onChange={toggleAll} aria-label="Select all shown leads" /></th>
-                  <th>Name</th><th>Phone</th><th>Stage</th><th className="hide-sm">Source</th><th>Tags</th>{fieldCols.map(f => <th key={f.label} className="hide-sm">{f.label}</th>)}
+                  <th>Name</th><th>Phone</th><th>Stage</th><th>Chance</th><th className="hide-sm">Source</th><th>Tags</th>{fieldCols.map(f => <th key={f.label} className="hide-sm">{f.label}</th>)}
                   {admin && <th className="hide-sm">Assigned</th>}
                   <th>Callback</th><th className="hide-sm num">Calls</th><th className="hide-sm">Added</th>
                 </tr>
@@ -206,6 +221,7 @@ export default function Leads() {
                     <td><Link className="lead-cell" href={`/?lead=${l.id}`}><Avatar name={l.name} size="sm" /><span><strong>{l.name}</strong>{l.email && <small>{l.email}</small>}</span></Link></td>
                     <td className="num nowrap">{l.phone}{(l.dnd || l.consent === 'withdrawn') && <span className="dnd-tag" title={l.dnd ? 'On DND' : 'Asked not to be contacted'}>{l.dnd ? 'DND' : 'STOP'}</span>}</td>
                     <td><StatusPill status={l.status} /></td>
+                    <td>{l.chance != null ? <ChancePill value={l.chance} /> : <span className="hint">—</span>}</td>
                     <td className="hide-sm">{showSource(l.source) || <span className="hint">—</span>}</td>
                     <td><span className="cell-tags">{(l.tags ?? []).slice(0, 3).map(t => <TagChip key={t} tag={t} />)}{(l.tags?.length ?? 0) > 3 && <em>+{l.tags.length - 3}</em>}</span></td>
                     {fieldCols.map(f => <td key={f.label} className="hide-sm">{l.details?.[f.label] || <span className="hint">—</span>}</td>)}
