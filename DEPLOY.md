@@ -169,3 +169,16 @@ Free. Without both keys the button is hidden and everything else works as before
 People who come through Google need no emailed code on a new phone or computer, but the limit (one phone, one computer,
 3 changes in 30 days) still counts. An authenticator code is still asked for if they use two-step sign-in. An owner whose
 email was never confirmed presses one button the first time; their old password then stops working unless they type it there.
+
+## Ask TAG's voice
+
+Ask TAG speaks English with the same voice as the website's Listen button (Kokoro-82M, free, Apache 2.0). It runs
+inside the CRM, so there is no monthly cost and nothing spoken is sent to another company.
+
+1. After pulling the new code: `ONNXRUNTIME_NODE_INSTALL=skip npm ci` (skips a large download for graphics cards).
+2. Once per server: `npm run get-voice` (93 MB, into `models/voice`, which is not in git).
+3. `npm run build`, restart, and check that `/api/health` shows `"voice":true`.
+
+It needs about 500 MB of free memory while in use, and a normal Linux such as Ubuntu or Debian (not Alpine). One
+sentence is made at a time; when many people are waiting, or if the voice can't start, browsers use their own voice.
+On a server with less memory set `TAG_VOICE=off`. Hindi and the other languages use the browser's voice.

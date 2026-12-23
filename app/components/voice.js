@@ -1,10 +1,10 @@
 'use client';
-// Ask TAG's voice. Uses the owner's custom voice from the server when one is set up,
-// otherwise the most natural voice this browser has (Indian English first).
+// Ask TAG's voice. Uses the owner's custom voice from the server when one is set up, then TAG's own voice
+// (also made by the server, English only), otherwise the most natural voice this browser has (Indian English first).
 
 const KEY = 'tag.crm.voice';
-let custom = null; // null = unknown, true/false after asking the server
-let audio = null;
+let server = null; // which voice the server has: { cloned, tag }, once asked
+let turn = 0; // goes up whenever speaking starts or stops, so an older speech knows to end
 // The language Ask TAG speaks and listens in (from the person's language setting, e.g. 'hi-IN').
 let speechLang = 'en-IN';
 export function setVoiceLanguage(code) { speechLang = code || 'en-IN'; }
@@ -51,15 +51,32 @@ function pickVoice(name) {
 }
 
 export async function hasCustomVoice() {
-  if (custom === null) {
-    custom = await fetch('/api/ai/voice').then(r => (r.ok ? r.json() : {})).then(d => Boolean(d.cloned)).catch(() => false);
-  }
-  return custom;
+  return Boolean((await serverVoice()).cloned);
 }
+function serverVoice() {
+  return server ??= fetch('/api/ai/voice').then(r => (r.ok ? r.json() : Promise.reject())).catch(() => { server = null; return {}; });
+}
+// TAG's own voice speaks English. A browser voice the person picked (in the list that offers both) comes first.
+export async function hasTagVoice() { return speechLang.startsWith('en') && Boolean((await serverVoice()).tag); }
+const chosen = s => (s.picked ? s.voice : '');
+
+// One player for everything. Safari only lets a page play sound later if the same player was started by a tap,
+// so the first tap or key press plays a moment of silence in it.
+const SILENCE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
+let player = null, playing = null; // playing: ends the current sound (true = finished)
+function getPlayer() { return player ??= new Audio(); }
+function unlock() {
+  if (playing) return Promise.resolve(true);
+  const p = getPlayer();
+  p.src = SILENCE;
+  return p.play().then(() => true, () => false);
+}
+if (typeof window !== 'undefined') for (const e of ['pointerup', 'keydown']) window.addEventListener(e, () => { unlock(); }, { once: true, capture: true });
 
 export function stopSpeaking() {
+  turn++;
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
-  if (audio) { audio.pause(); audio = null; }
+  if (playing) { player.pause(); playing(false); }
   if (effect) { effect.stop(); effect = null; }
 }
 
@@ -110,20 +127,58 @@ async function playRobot(blob) {
 }
 
 // Plays an audio file (a greeting or the custom voice) in the chosen style.
-async function playBlob(blob, style = voiceSettings().style) {
+async function playBlob(blob, style = voiceSettings().style, rate = 1) {
   if (style === 'robot') {
     const played = await playRobot(blob);
     if (played !== 'unsupported') return played;
   }
   const url = URL.createObjectURL(blob);
-  audio = new Audio(url);
-  const ok = await new Promise(resolve => { audio.onended = () => resolve(true); audio.onerror = () => resolve(false); audio.play().catch(() => resolve(false)); });
+  const p = getPlayer();
+  const ok = await new Promise(resolve => {
+    playing = resolve;
+    p.onended = () => resolve(true); p.onerror = () => resolve(false);
+    p.src = url; p.playbackRate = rate;
+    p.play().catch(() => resolve(false));
+  });
+  playing = null; p.onended = p.onerror = null;
   URL.revokeObjectURL(url);
   return ok;
 }
 
+// Two short sentences together, a long one alone: quick to start, and natural to listen to.
+const sentencesOf = text => (text.replace(/\b(Dr|Mr|Mrs|Ms|Rs)\./g, '$1').replace(/\n+/g, '. ').match(/(?:[^.!?]|\.(?=\d))+[.!?]*/g) ?? [text]).map(s => s.trim()).filter(s => /[\p{L}\d]/u.test(s));
+function pieces(text) {
+  const out = [];
+  for (const s of sentencesOf(text)) {
+    if (out.length > 1 && out.at(-1).length + s.length < 180) out[out.length - 1] += ' ' + s;
+    // Too long for one go: split at a comma or a space.
+    else out.push(...(s.length <= 300 ? [s] : s.match(/.{1,280}(?:[,;]\s|\s|$)/g) ?? [s]));
+  }
+  return out;
+}
+
+// Speaks with TAG's voice, getting the next piece while one plays. Returns what is left to say if the server
+// can't keep up or this browser refuses, so the browser's own voice can finish it.
+async function tagSpeak(text, settings, mine) {
+  const list = pieces(text);
+  const get = i => (i < list.length ? fetch('/api/ai/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: list[i] }), signal: AbortSignal.timeout(i ? 20000 : 9000) })
+    .then(r => (r.ok ? r.blob() : null)).catch(() => null) : null);
+  let next = get(0);
+  for (let i = 0; i < list.length; i++) {
+    const sound = await next;
+    if (mine !== turn) return '';
+    if (!sound) return list.slice(i).join(' ');
+    next = get(i + 1);
+    const ok = await playBlob(sound, settings.style, settings.rate || 1);
+    if (mine !== turn) return '';
+    if (!ok) return list.slice(i).join(' ');
+  }
+  return '';
+}
+
 // Whether the browser lets this page speak before the person taps anything (after a sign-in, some do).
-export function maySpeakNow() {
+export async function maySpeakNow() {
+  if (!chosen(voiceSettings()) && (await hasCustomVoice() || await hasTagVoice())) return unlock();
   if (typeof speechSynthesis === 'undefined') return Promise.resolve(false);
   return new Promise(resolve => {
     const u = new SpeechSynthesisUtterance('a');
@@ -140,20 +195,27 @@ export async function speak(text, { onState, force = false } = {}) {
   const settings = voiceSettings();
   if (!text || (!settings.on && !force)) return;
   stopSpeaking();
+  const mine = turn;
   onState?.(true);
   try {
     if (await hasCustomVoice()) {
       const r = await fetch('/api/ai/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+      if (mine !== turn) return;
       if (r.ok) { await playBlob(await r.blob(), settings.style); return; }
     }
-    if (typeof speechSynthesis === 'undefined') return;
+    // Names or words in another script are left to the browser's voice.
+    if (!chosen(settings) && !/[\u0900-\u0DFF]/.test(text) && await hasTagVoice()) {
+      text = await tagSpeak(text, settings, mine);
+      if (!text) return;
+    }
+    if (typeof speechSynthesis === 'undefined' || mine !== turn) return;
     if (!speechSynthesis.getVoices().length) await new Promise(r => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 800); });
     // Long text is spoken sentence by sentence: sounds more natural and avoids browser cut-offs.
-    const sentences = text.replace(/\n+/g, '. ').match(/[^.!?]+[.!?]*/g) ?? [text];
-    const voice = pickVoice(settings.voice);
+    const sentences = sentencesOf(text);
+    const voice = pickVoice(chosen(settings));
     for (const sentence of sentences) {
-      const words = sentence.trim();
-      if (!words) continue;
+      const words = sentence;
+      if (mine !== turn) return;
       await new Promise(resolve => {
         const u = new SpeechSynthesisUtterance(words);
         if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = speechLang;
@@ -166,7 +228,7 @@ export async function speak(text, { onState, force = false } = {}) {
       });
     }
   } finally {
-    onState?.(false);
+    if (mine === turn) onState?.(false);
   }
 }
 
@@ -174,12 +236,13 @@ export async function speak(text, { onState, force = false } = {}) {
 // Fetched as a file first, so every browser (Safari included) can play it.
 export async function playClip(url, { onState, style = voiceSettings().style } = {}) {
   stopSpeaking();
+  const mine = turn;
   onState?.(true);
   try {
     const r = await fetch(url);
-    if (!r.ok) return false;
+    if (!r.ok || mine !== turn) return false;
     return await playBlob(await r.blob(), style);
-  } catch { return false; } finally { onState?.(false); }
+  } catch { return false; } finally { if (mine === turn) onState?.(false); }
 }
 
 // Speech to text (Chrome, Edge, Safari). Returns a stop function, or null if not supported.

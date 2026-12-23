@@ -71,7 +71,7 @@ Without a key everything runs on built-in rules. To let Claude (model `claude-op
   When two leads share a name, add the last digits of the number ("Aarav 0100").
 - **Morning briefing**: the first time you open the CRM each day, Ask TAG reads out your plan (after your first click, since browsers need that before a page can speak). You can switch it off in the panel's settings.
 - **Alerts**: reminders and callbacks pop up and are spoken when they're due. Desktop alerts can be turned on in settings.
-- **Voice**: by default it uses the most natural English (India) voice your browser has. To use your own voice, clone it in ElevenLabs and set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`. Spoken text is then sent to ElevenLabs.
+- **Voice**: run `npm run get-voice` once and Ask TAG speaks English with its own voice (Kokoro-82M, free, made on your server, nothing is sent out). Without it, or in other languages, it uses the most natural voice the browser has. To use your own voice, clone it in ElevenLabs and set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`. Spoken text is then sent to ElevenLabs.
 
 ### Brochures (property library and WhatsApp sharing)
 

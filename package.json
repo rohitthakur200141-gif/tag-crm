@@ -4,13 +4,16 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "get-voice": "node scripts/get-voice.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "@electric-sql/pglite": "^0.6.3",
     "next": "^16.5.0",
+    "onnxruntime-node": "^1.31.1",
     "pg": "^8.23.1",
+    "phonemizer": "^1.2.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

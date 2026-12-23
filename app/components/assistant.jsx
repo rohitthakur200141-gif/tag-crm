@@ -5,7 +5,7 @@ import Icon from './icons';
 import Robot from './robot';
 import { api, leadsOthers, useSession } from './ui';
 import { setupOf } from '@/lib/industries';
-import { VOICE_STYLES, englishVoices, hasCustomVoice, listen, maySpeakNow, playClip, saveVoiceSettings, speak, stopSpeaking, voiceSettings } from './voice';
+import { VOICE_STYLES, englishVoices, hasCustomVoice, hasTagVoice, listen, maySpeakNow, playClip, saveVoiceSettings, speak, stopSpeaking, voiceSettings } from './voice';
 
 const CHAT_KEY = 'tag.crm.tagi';
 const BRIEFED_KEY = 'tag.crm.briefed'; // + user id: people sharing a computer each get their own plan
@@ -356,6 +356,7 @@ function VoiceSettings({ onClose }) {
   const [s, setS] = useState(voiceSettings);
   const [voices, setVoices] = useState([]);
   const [custom, setCustom] = useState(false);
+  const [tag, setTag] = useState(false);
   const [perm, setPerm] = useState('unsupported');
   const [morningOn, setMorningOn] = useState(true);
   useEffect(() => {
@@ -363,6 +364,7 @@ function VoiceSettings({ onClose }) {
     load();
     if (typeof speechSynthesis !== 'undefined') speechSynthesis.onvoiceschanged = load;
     hasCustomVoice().then(setCustom);
+    hasTagVoice().then(setTag);
     setMorningOn(localStorage.getItem(MORNING_KEY) !== 'off');
     if (typeof Notification !== 'undefined') setPerm(Notification.permission);
   }, []);
@@ -379,8 +381,8 @@ function VoiceSettings({ onClose }) {
       ) : (
         <>
           <label className="label" htmlFor="voice-pick">Voice</label>
-          <select id="voice-pick" className="select" value={s.voice} onChange={e => update({ voice: e.target.value })}>
-            <option value="">Best available ({voices[0]?.name ?? 'browser default'})</option>
+          <select id="voice-pick" className="select" value={s.picked ? s.voice : ''} onChange={e => update({ voice: e.target.value, picked: true })}>
+            <option value="">{tag ? 'TAG’s own voice' : `Best available (${voices[0]?.name ?? 'browser default'})`}</option>
             {voices.map(v => <option key={v.voiceURI} value={v.name}>{v.name} · {v.lang}</option>)}
           </select>
         </>
@@ -394,7 +396,7 @@ function VoiceSettings({ onClose }) {
           </button>
         ))}
       </div>
-      {s.style === 'robot' && <p className="hint" style={{ margin: 0 }}>{custom ? 'Your custom voice and recorded greetings get the full robot effect.' : 'Recorded greetings get the full robot effect (deep, metallic, echo). The built-in voice speaks deeper and slower.'}</p>}
+      {s.style === 'robot' && <p className="hint" style={{ margin: 0 }}>{custom || (tag && !(s.picked && s.voice)) ? 'This voice and recorded greetings get the full robot effect.' : 'Recorded greetings get the full robot effect (deep, metallic, echo). The built-in voice speaks deeper and slower.'}</p>}
       <label className="label" htmlFor="voice-rate">Speed</label>
       <input id="voice-rate" type="range" min="0.8" max="1.3" step="0.05" value={s.rate} onChange={e => update({ rate: Number(e.target.value) })} />
       <div className="row">
