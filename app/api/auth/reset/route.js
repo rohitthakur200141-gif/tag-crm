@@ -23,7 +23,7 @@ export const POST = route(async ({ request }) => {
   const userId = await consumeToken(token, 'reset');
   if (!userId) return fail('This reset link has expired or was already used. Ask for a new one.', 410);
   const u = await transaction(async q => {
-    const { rows: [row] } = await q(`UPDATE users SET password_hash = $2, email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1
+    const { rows: [row] } = await q(`UPDATE users SET password_hash = $2, password_set = true, email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1
       RETURNING id, name, email, company_id AS "companyId", totp_enabled_at`, [userId, hash]);
     await q('DELETE FROM sessions WHERE user_id = $1', [userId]);
     return row;

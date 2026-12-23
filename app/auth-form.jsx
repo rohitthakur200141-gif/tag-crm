@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from './components/icons';
 import { BrandMark } from './components/shell';
@@ -27,33 +27,48 @@ export function LanguagePick({ lang, label = 'Language' }) {
   );
 }
 
+// Google's own four-colour mark (their branding rules ask for it unchanged).
+const GoogleMark = () => (
+  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" /><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" /><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>
+);
+
 // Shared sign-in / sign-up page. fields: [{ name, label, type?, autoComplete?, placeholder?, options?, value? (the option chosen at first) }]
 // hidden: extra values to send. message: show the server's message instead of redirecting (e.g. "check your email").
 // aside: shown under the fields (e.g. a "Forgot password?" link).
+// google: address of the "Continue with Google" button. notice: an error to show at first. note: a hint above the fields.
+// auto: send the form by itself on arrival. other: { label, body } a second way to finish.
 // title, subtitle, labels, submit and footer come already translated from the page (lib/i18n/server.js); dict translates the rest.
-export default function AuthForm({ title, subtitle, endpoint, fields, submit, footer, hidden, message = false, aside, after = '/', lang = 'en', dict }) {
+export default function AuthForm({ title, subtitle, endpoint, fields, submit, footer, hidden, message = false, aside, after = '/', lang = 'en', dict, google, notice = '', note, auto = false, other }) {
   const t = useMemo(() => makeT(dict), [dict]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(notice);
   const [done, setDone] = useState('');
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState(null); // two-step sign-in: the password was right, now the authenticator code
   const [device, setDevice] = useState(null); // a new phone or computer: the code emailed to them (lib/devices.js)
   const [sent, setSent] = useState('');
+  const [move, setMove] = useState(null); // after Google, on a new phone or computer: confirm moving to it
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
+    return send(Object.fromEntries(new FormData(event.target)));
+  }
+
+  const sentOnce = useRef(false);
+  useEffect(() => { if (auto && !sentOnce.current) { sentOnce.current = true; send({}); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function send(values) {
     setBusy(true); setError('');
-    const values = Object.fromEntries(new FormData(event.target));
     try {
-      const response = await fetch(device ? '/api/auth/login/device' : ticket ? '/api/auth/login/code' : endpoint, {
+      const response = await fetch(move ? '/api/auth/google/finish' : device ? '/api/auth/login/device' : ticket ? '/api/auth/login/code' : endpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(device ? { ticket: device.ticket, code: values.code } : ticket ? { ticket, code: values.code } : { ...values, ...hidden }),
+        body: JSON.stringify(move ? { confirm: true } : device ? { ticket: device.ticket, code: values.code } : ticket ? { ticket, code: values.code } : { ...values, ...hidden }),
       });
       const data = await response.json().catch(() => ({}));
       if ((ticket || device) && response.status === 401) { setTicket(null); setDevice(null); throw new Error(t(data.error || 'Please sign in again.')); }
       if (!response.ok) throw new Error(t(data.error || 'Something went wrong.'));
       if (data.twoFactor) { setTicket(data.ticket); setBusy(false); return; }
+      if (data.deviceSwitch) { setTicket(null); setMove(data); setBusy(false); return; }
       if (data.deviceCode) { setTicket(null); setDevice(data); setSent(''); setBusy(false); return; }
       if (data.signIn) { window.location.assign('/login?reset=1'); return; }
       if (message) { setDone(t(data.message || 'Done.')); setBusy(false); return; }
@@ -74,7 +89,7 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
     } catch (err) { setError(err.message); }
   }
   const back = () => { setTicket(null); setDevice(null); setError(''); };
-  const kind = device?.kind === 'phone' ? 'phone' : 'computer';
+  const kind = (device ?? move)?.kind === 'phone' ? 'phone' : 'computer';
 
   return (
     <div className="auth-page">
@@ -136,9 +151,17 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
         <form method="post" className="auth-form" onSubmit={onSubmit}>
           <LanguagePick lang={lang} label={t('Language')} />
           <img className="auth-logo" src="/brand/logo-full.png" alt="TAG · Taskaura Global" width={720} height={427} />
-          <h2>{device ? t(kind === 'phone' ? 'New phone? Enter the code' : 'New computer? Enter the code') : ticket ? t('Enter your code') : title}</h2>
-          <p>{device ? t('Each login works on one phone and one computer. We emailed a 6-digit code to {email}.', { email: device.emailHint }) : ticket ? t('Open your authenticator app and type the 6-digit code for TAG CRM.') : subtitle}</p>
-          {device ? (
+          <h2>{move ? t(kind === 'phone' ? 'Use this phone?' : 'Use this computer?') : device ? t(kind === 'phone' ? 'New phone? Enter the code' : 'New computer? Enter the code') : ticket ? t('Enter your code') : title}</h2>
+          <p>{move ? t('Each login works on one phone and one computer.') : device ? t('Each login works on one phone and one computer. We emailed a 6-digit code to {email}.', { email: device.emailHint }) : ticket ? t('Open your authenticator app and type the 6-digit code for TAG CRM.') : subtitle}</p>
+          {google && !ticket && !device && !done && <>
+            <a className="btn btn-lg btn-block google-btn" href={google}><GoogleMark />{t('Continue with Google')}</a>
+            <div className="or-line"><span>{t('or')}</span></div>
+          </>}
+          {note && !ticket && !device && !move && <div className="notice" style={{ marginBottom: 14 }}><Icon name="users" /><span>{note}</span></div>}
+          {move ? (
+            <div className="notice" style={{ marginBottom: 14 }}><Icon name={kind === 'phone' ? 'phone' : 'globe'} />
+              <span>{move.other && t(kind === 'phone' ? 'This signs out your other phone ({device}).' : 'This signs out your other computer ({device}).', { device: move.other.label })} {t(kind === 'phone' ? 'Phone changes left in 30 days: {n}' : 'Computer changes left in 30 days: {n}', { n: move.left })}</span></div>
+          ) : device ? (
             <div className="field" key="device-code">
               {device.other && <div className="notice" style={{ marginBottom: 12 }}><Icon name={kind === 'phone' ? 'phone' : 'globe'} />
                 <span>{t(kind === 'phone' ? 'This signs out your other phone ({device}).' : 'This signs out your other computer ({device}).', { device: device.other.label })} {t(kind === 'phone' ? 'Phone changes left in 30 days: {n}' : 'Computer changes left in 30 days: {n}', { n: device.left })}</span></div>}
@@ -165,14 +188,15 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
                   {f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               ) : (
-                <input id={'f-' + f.name} className="input" name={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} placeholder={f.placeholder} required
+                <input id={'f-' + f.name} className="input" name={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} placeholder={f.placeholder} defaultValue={f.options ? undefined : f.value} required
                   minLength={f.autoComplete === 'new-password' ? 8 : undefined} />
               )}
             </div>
           ))}
           {!done && !ticket && !device && aside}
           <p role="alert" className="error-text" style={{ marginBottom: 10 }}>{error}</p>
-          {!done && <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? <span className="spinner" /> : null}{busy ? t('Please wait…') : device ? t(kind === 'phone' ? 'Use this phone' : 'Use this computer') : ticket ? t('Verify and sign in') : submit}</button>}
+          {!done && <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? <span className="spinner" /> : null}{busy ? t('Please wait…') : device || move ? t(kind === 'phone' ? 'Use this phone' : 'Use this computer') : ticket ? t('Verify and sign in') : submit}</button>}
+          {other && !ticket && !move && <p className="forgot-link" style={{ marginTop: 12, textAlign: 'center' }}><button type="button" className="link-btn" disabled={busy} onClick={() => send(other.body)}>{other.label}</button></p>}
           {(ticket || device) && <p className="forgot-link"><button type="button" className="link-btn" onClick={back}>{t('Back')}</button></p>}
           <p className="foot">{footer}</p>
         </form>

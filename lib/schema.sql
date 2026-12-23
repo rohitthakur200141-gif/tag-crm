@@ -1031,3 +1031,21 @@ ALTER TABLE call_logs ADD COLUMN IF NOT EXISTS chance smallint CHECK (chance BET
 -- When retry_at comes and nobody has logged a call since, it becomes next_call_at (lib/retry.js). Logging a call replaces both.
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS retry_at timestamptz;
 CREATE INDEX IF NOT EXISTS leads_retry_idx ON leads (retry_at) WHERE retry_at IS NOT NULL;
+
+-- ===== v30: Continue with Google =====
+-- google_sub: Google's own fixed id for the person (emails can change). password_set: false for people who joined with
+-- Google and never chose a password. google_pending: someone Google has just vouched for, while they finish signing in.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_set boolean NOT NULL DEFAULT true;
+CREATE UNIQUE INDEX IF NOT EXISTS users_google_idx ON users (google_sub) WHERE google_sub IS NOT NULL;
+CREATE TABLE IF NOT EXISTS google_pending (
+  token_hash  text PRIMARY KEY,
+  sub         text NOT NULL,
+  email       text NOT NULL,
+  name        text NOT NULL DEFAULT '',
+  google_mail boolean NOT NULL DEFAULT false,
+  industry    text,
+  language    text,
+  passed_2fa  boolean NOT NULL DEFAULT false,
+  expires_at  timestamptz NOT NULL
+);

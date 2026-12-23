@@ -155,3 +155,17 @@ feature: without it, nobody can move to a new phone.
 4. Test: pay, and close the page before it returns. The plan should start within a minute and an email should arrive.
 
 As a second safety net, the scheduler (`/api/cron/tick`) and the Plan & billing page ask Razorpay about unfinished orders for 7 days.
+
+## Continue with Google
+
+Free. Without both keys the button is hidden and everything else works as before.
+
+1. In [Google Cloud](https://console.cloud.google.com/auth/clients) create a client of type **Web application**. Under
+   "Authorised redirect URIs" add `https://app.thetagcrm.com/api/auth/google/callback` (your `APP_URL` + that path) and,
+   for testing, `http://localhost:3000/api/auth/google/callback`. They must match exactly.
+2. Under **Audience**, click **Publish app**, or only listed test users can sign in.
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `APP_URL`, then restart. `/api/health` shows `"google": true`.
+
+People who come through Google need no emailed code on a new phone or computer, but the limit (one phone, one computer,
+3 changes in 30 days) still counts. An authenticator code is still asked for if they use two-step sign-in. An owner whose
+email was never confirmed types their password once the first time (or chooses "I don't remember my password").

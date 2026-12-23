@@ -136,6 +136,7 @@ function Password() {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [hasOne, setHasOne] = useState(user.passwordSet !== false); // joined with Google: no password yet
   async function save(e) {
     e.preventDefault(); setBusy(true); setError('');
     const form = e.target;
@@ -143,26 +144,26 @@ function Password() {
     if (password !== again) { setError(t('The two new passwords don’t match.')); setBusy(false); return; }
     try {
       const r = await api('/api/profile/password', { method: 'POST', body: { current, password } });
-      form.reset();
+      form.reset(); setHasOne(true);
       toast(r.signedOut ? t('Password changed. Other devices were signed out.') : t('Password changed'));
     } catch (err) { setError(t(err.message)); }
     setBusy(false);
   }
   return (
-    <Section icon="key" title={t('Password')} hint={t('Changing it signs you out on your other devices.')}>
+    <Section icon="key" title={t('Password')} hint={t(hasOne ? 'Changing it signs you out on your other devices.' : 'You sign in with Google. Add a password if you also want to sign in without it.')}>
       <form method="post" className="stack" onSubmit={save}>
-        <div className="field"><label className="label" htmlFor="pw-now">{t('Current password')}</label>
-          <input id="pw-now" name="current" type="password" className="input" required autoComplete="current-password" /></div>
+        {hasOne && <div className="field"><label className="label" htmlFor="pw-now">{t('Current password')}</label>
+          <input id="pw-now" name="current" type="password" className="input" required autoComplete="current-password" /></div>}
         <div className="field"><label className="label" htmlFor="pw-new">{t('New password')}</label>
           <input id="pw-new" name="password" type="password" className="input" required minLength={8} autoComplete="new-password" /></div>
         <div className="field"><label className="label" htmlFor="pw-again">{t('New password again')}</label>
           <input id="pw-again" name="again" type="password" className="input" required minLength={8} autoComplete="new-password" /></div>
         {error && <p className="error-text" role="alert">{error}</p>}
-        <div><button className="btn btn-primary" disabled={busy}>{t(busy ? 'Saving…' : 'Change password')}</button>
-          <button type="button" className="btn btn-ghost" onClick={async () => {
+        <div><button className="btn btn-primary" disabled={busy}>{t(busy ? 'Saving…' : hasOne ? 'Change password' : 'Add password')}</button>
+          {hasOne && <button type="button" className="btn btn-ghost" onClick={async () => {
             try { await api('/api/auth/forgot', { method: 'POST', body: { email: user.email } }); toast(t('Reset link sent to {email}', { email: user.email })); }
             catch (err) { toast(t(err.message), true); }
-          }}>{t('Forgot it? Email me a link')}</button></div>
+          }}>{t('Forgot it? Email me a link')}</button>}</div>
       </form>
     </Section>
   );

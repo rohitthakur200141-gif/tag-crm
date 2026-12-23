@@ -10,7 +10,7 @@ import { mustUse2fa } from '@/lib/security-rules';
 // Your own two-step sign-in (authenticator app).
 async function mine(userId) {
   const { rows: [u] } = await query(
-    `SELECT totp_secret AS secret, totp_enabled_at AS "enabledAt", totp_last_step AS "lastStep", recovery_codes AS recovery, password_hash AS hash
+    `SELECT totp_secret AS secret, totp_enabled_at AS "enabledAt", totp_last_step AS "lastStep", recovery_codes AS recovery, password_hash AS hash, password_set AS "passwordSet"
        FROM users WHERE id = $1`, [userId]);
   return u;
 }
@@ -63,6 +63,7 @@ export const DELETE = route(async ({ request, user }) => {
   if (limited('2fa:' + user.id, 20, 15)) return fail('Too many tries. Wait 15 minutes.', 429);
   if (mustUse2fa(await companySecurity(user.companyId), user.role)) return fail('Your company requires two-step sign-in, so it can’t be switched off.', 403);
   const u = await mine(user.id);
+  if (!u.passwordSet) return fail('Choose a password first: Settings, then Password.', 403);
   if (!(await verifyPassword(String(body.password ?? ''), u.hash))) return fail('Your password is not right.', 403);
   await query('UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL, recovery_codes = \'[]\'::jsonb WHERE id = $1', [user.id]);
   audit(user, 'auth.2fa_off', user.email);

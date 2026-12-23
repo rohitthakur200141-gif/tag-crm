@@ -2696,3 +2696,9 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
 .link-line { display: flex; gap: 8px; margin-top: 6px; }
 .link-line .input { flex: 1; min-width: 0; font-size: 14px; }
 @media (max-width: 480px) { .head-actions .btn { padding-inline: 12px; white-space: nowrap; } }
+
+/* Continue with Google */
+.google-btn, .google-btn:hover { background: #fff; color: #1f1f1f; border: 1px solid #747775; box-shadow: none; gap: 10px; }
+.google-btn:hover { background: #f6f8fc; }
+.or-line { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: 13px; }
+.or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }

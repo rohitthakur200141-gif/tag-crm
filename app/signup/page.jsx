@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { dictFor, pageLang, serverT } from '@/lib/i18n/server';
+import { googleReady } from '@/lib/google';
 import AuthForm from '../auth-form';
 import { INDUSTRIES } from '@/lib/industries';
 
@@ -16,6 +17,7 @@ export default async function Signup({ searchParams }) {
   const t = serverT(lang);
   return <AuthForm lang={lang} dict={dictFor(lang)} title={t('Start your free trial')} subtitle={t('5 days free with all Team features. No card needed.')} endpoint="/api/auth/signup" submit={t('Create my account')}
     hidden={{ language: lang }}
+    google={googleReady() ? `/api/auth/google?lang=${lang}${industry ? `&industry=${industry}` : ''}` : null}
     fields={[
       { name: 'company', label: t('Company name'), autoComplete: 'organization', placeholder: t('e.g. Sharma Dental Clinic') },
       { name: 'industry', label: t('What do you sell?'), value: industry, options: Object.entries(INDUSTRIES).map(([value, x]) => ({ value, label: `${t(x.label)} · ${t(x.blurb)}` })) },

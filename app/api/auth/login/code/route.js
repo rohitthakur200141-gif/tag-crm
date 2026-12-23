@@ -6,6 +6,7 @@ import { audit } from '@/lib/audit';
 import { consumeToken, limited } from '@/lib/tokens';
 import { clientIp } from '@/lib/client-ip';
 import { matchCode, useRecoveryCode } from '@/lib/totp';
+import { clearGoogle, googlePerson, passed2fa } from '@/lib/google';
 
 // POST { ticket, code }: the second step of signing in. code is the 6-digit authenticator code,
 // or one of the recovery codes. The ticket (from the password step) lasts 15 minutes; 5 wrong codes use it up.
@@ -18,7 +19,7 @@ export const POST = route(async ({ request }) => {
   if (!ticket || ticket.length > 100) return fail('Please sign in again.', 401);
   const key = createHash('sha256').update(ticket).digest('hex');
   const { rows: [row] } = await query(
-    `SELECT u.id, u.name, u.email, u.company_id AS "companyId", u.active, u.totp_secret AS secret, u.totp_last_step AS "lastStep", u.recovery_codes AS recovery
+    `SELECT u.id, u.name, u.email, u.role, u.company_id AS "companyId", u.active, u.totp_secret AS secret, u.totp_last_step AS "lastStep", u.recovery_codes AS recovery
        FROM auth_tokens t JOIN users u ON u.id = t.user_id
       WHERE t.token_hash = $1 AND t.kind = 'login2fa' AND t.used_at IS NULL AND t.expires_at > now() AND u.totp_enabled_at IS NOT NULL`, [key]);
   if (!row) return fail('That sign-in took too long. Please enter your password again.', 401);
@@ -45,7 +46,12 @@ export const POST = route(async ({ request }) => {
   }
   tries.delete(key);
   if (!(await consumeToken(ticket, 'login2fa'))) return fail('Please sign in again.', 401);
-  const result = await finishSignIn(row, request);
+  // They came through Google: a new phone or computer then needs no emailed code either.
+  const person = await googlePerson();
+  const google = Boolean(person?.user?.googleSub && person.user.id === row.id);
+  if (google) await passed2fa(person);
+  const result = await finishSignIn(row, request, { google });
+  if (result.ok && google) await clearGoogle(person);
   if (result.error) return fail(result.error, result.status);
   if (result.ok) audit(row, 'auth.login', `${row.email}${usedRecovery !== false ? ` (recovery code, ${usedRecovery} left)` : ' (with authenticator)'}`);
   return json({ ...result, recoveryLeft: usedRecovery === false ? undefined : usedRecovery });
