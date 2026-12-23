@@ -313,7 +313,6 @@ function Today({ plan, admin, openLead, finishReminder, finishTask, ask }) {
           <button className="tick" onClick={() => finishTask(t.id)} aria-label={'Mark done: ' + t.title} title="Done"><Icon name="check" size={14} /></button>
         </div>
       ))}</Section>}
-      {plan.tickets?.open > 0 && <Section title="Support" icon="chat">{[<a key="tickets" className="day-row" href="/tickets"><span className="t">{plan.tickets.open}</span><span className="nm">{plan.tickets.open === 1 ? 'Ticket' : 'Tickets'} waiting for you{plan.tickets.urgent ? <small>{plan.tickets.urgent} urgent</small> : null}</span><Icon name="arrow" size={14} /></a>]}</Section>}
       <Section title="Reminders" icon="clock" empty="No reminders. Ask me: “Remind me to call Rahul at 5 pm”.">
         {plan.reminders.map(r => (
           <div key={r.id} className={'day-row rem' + (r.late ? ' bad' : '')}>
@@ -338,6 +337,7 @@ function Today({ plan, admin, openLead, finishReminder, finishTask, ask }) {
       <div className="day-ask">
         {['Who did I miss?', 'Is anyone calling?', 'Remind me to call back in 1 hour'].map(s => <button key={s} className="chip" onClick={() => ask(s)}>{s}</button>)}
       </div>
+      {plan.tickets?.open > 0 && <Section title="Support" icon="chat">{[<a key="tickets" className="day-row" href="/tickets"><span className="t">{plan.tickets.open}</span><span className="nm">{plan.tickets.open === 1 ? 'Ticket' : 'Tickets'} waiting for you{plan.tickets.urgent ? <small>{plan.tickets.urgent} urgent</small> : null}</span><Icon name="arrow" size={14} /></a>]}</Section>}
     </>
   );
 }

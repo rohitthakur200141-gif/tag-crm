@@ -15,7 +15,7 @@ export default function Tickets() {
   return (
     <>
       <div className="page-head">
-        <div><div className="eyebrow">Sales</div><h1>Support</h1><p>Complaints and service requests from customers, most urgent first. Raise one from a deal’s Support tab.</p></div>
+        <div><div className="eyebrow">Manage</div><h1>Support</h1><p>Complaints and service requests from customers, most urgent first. Raise one from a deal’s Support tab.</p></div>
         <div className="segmented" role="tablist" aria-label="Which tickets">
           {[['open', 'Open'], ['closed', 'Closed'], ['all', 'All']].map(([id, l]) => <button key={id} role="tab" aria-selected={status === id} className={status === id ? 'on' : ''} onClick={() => setStatus(id)}>{l}</button>)}
         </div>

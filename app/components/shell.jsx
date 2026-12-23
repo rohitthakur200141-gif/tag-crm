@@ -50,7 +50,6 @@ export default function Shell({ user, lang = 'en', dict, children }) {
   const sales = [
     { href: '/deals', label: t('Deals'), icon: 'pipeline', on: path.startsWith('/deals') },
     { href: '/accounts', label: t('Accounts'), icon: 'briefcase', on: path.startsWith('/accounts') },
-    { href: '/tickets', label: t('Support'), icon: 'chat', on: path === '/tickets' },
     { href: '/analytics', label: t('Analytics'), icon: 'spark', on: path === '/analytics' },
     { href: '/reports', label: t('Reports'), icon: 'chart', on: path === '/reports' },
   ];
@@ -72,6 +71,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
     leadsOthers(user) && { href: '/team', label: t('Team'), icon: 'users', on: path === '/team', locked: !access.features.team },
     admin && { href: '/billing', label: t('Plan & billing'), icon: 'card', on: path === '/billing' },
     { href: '/settings', label: t('Settings'), icon: 'settings', on: path === '/settings' },
+    { href: '/tickets', label: t('Support'), icon: 'chat', on: path === '/tickets' }, // always last: the everyday screens come first
   ].filter(Boolean);
 
   const trialPercent = access.plan === 'trial' ? Math.max(4, Math.min(100, (access.daysLeft / TRIAL_DAYS) * 100)) : 100;
