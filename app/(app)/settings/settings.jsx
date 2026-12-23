@@ -291,7 +291,7 @@ function Alerts() {
   return (
     <Section icon="bell" title="Alerts and motion on this device" hint="Saved in this browser, so each laptop or phone can be different.">
       <label className="toggle"><input type="checkbox" checked={s.on} onChange={e => update({ on: e.target.checked })} /> Ask TAG speaks reminders and callback alerts</label>
-      <label className="toggle"><input type="checkbox" checked={morning} onChange={e => { setMorning(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Morning briefing when I open the CRM</label>
+      <label className="toggle"><input type="checkbox" checked={morning} onChange={e => { setMorning(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Ask TAG reads out my plan when I sign in and each new day</label>
       <label className="toggle"><input type="checkbox" checked={Boolean(s.replies)} onChange={e => update({ replies: e.target.checked })} /> Read every Ask TAG answer aloud</label>
       <label className="toggle"><input type="checkbox" checked={!still} onChange={e => { setStill(!e.target.checked); setBallStill(!e.target.checked); }} /> Moving blue ball in the background</label>
       <div className="row-gap">

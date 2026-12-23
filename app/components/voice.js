@@ -122,6 +122,19 @@ async function playBlob(blob, style = voiceSettings().style) {
   return ok;
 }
 
+// Whether the browser lets this page speak before the person taps anything (after a sign-in, some do).
+export function maySpeakNow() {
+  if (typeof speechSynthesis === 'undefined') return Promise.resolve(false);
+  return new Promise(resolve => {
+    const u = new SpeechSynthesisUtterance('a');
+    u.volume = 0; u.rate = 2;
+    const end = ok => { clearTimeout(timer); u.onstart = u.onerror = u.onend = null; if (!ok) speechSynthesis.cancel(); resolve(ok); };
+    const timer = setTimeout(() => end(false), 1500);
+    u.onend = () => end(true); u.onerror = () => end(false);
+    speechSynthesis.speak(u);
+  });
+}
+
 // Speak text. Resolves when finished (or right away if voice is off). onState(true/false) for animations.
 export async function speak(text, { onState, force = false } = {}) {
   const settings = voiceSettings();

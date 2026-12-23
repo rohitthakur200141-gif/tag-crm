@@ -27,7 +27,7 @@ Rules:
 - Replies are read aloud too: keep them short and natural, no markdown, no tables. Use short lists only when listing people.${replyLanguageRule(lang)}`;
 
 const TOOLS = [
-  { name: 'get_agenda', description: 'Today’s plan for the user: callbacks due today, missed (overdue) callbacks, site visits, open reminders, best new leads, and (for managers) each team member’s calls today and how long since their last call.',
+  { name: 'get_agenda', description: 'Today’s plan for the user (their own work): who to start with, callbacks due today, missed (overdue) callbacks, site visits, tasks, open reminders, support tickets, best new leads, and (for managers) each team member’s calls today and how long since their last call.',
     input_schema: { type: 'object', properties: {}, additionalProperties: false, required: [] } },
   { name: 'find_leads', description: 'Find the user’s leads by name or phone number. Returns ids to use with the other tools.',
     input_schema: { type: 'object', properties: { query: { type: 'string', description: 'Name, part of a name, or phone digits.' } }, additionalProperties: false, required: ['query'] } },
@@ -62,6 +62,8 @@ async function runTool(name, input, ctx) {
       const slim = l => ({ id: l.id, name: l.name, status: l.status, when: l.when, score: l.score, lastNote: l.lastNote, assignedTo: l.assignedTo });
       return { callsDoneToday: a.callsDoneToday, today: a.today.map(slim), missed: a.missed.map(slim), visits: a.visits.map(slim),
         reminders: a.reminders.map(r => ({ id: r.id, text: r.text, when: r.when, late: r.late, lead: r.leadName })),
+        startWith: a.focus.map(f => ({ ...slim(f), why: f.reason })),
+        tasks: a.tasks.map(t => ({ title: t.title, when: t.when, late: t.late, lead: t.leadName })), supportTickets: a.tickets,
         newLeadsWaiting: a.freshCount, bestNewLeads: a.fresh.slice(0, 5).map(slim),
         team: a.team?.map(m => ({ name: m.name, callsToday: m.calls, connected: m.connected, minutesSinceLastCall: m.idleMinutes, missedCallbacks: m.missed })) ?? 'Only managers see the team.' };
     }
@@ -221,11 +223,14 @@ async function withRules(question, ctx) {
   }
   if (/\b(today|agenda|plan|schedule|whom|who (do|should|to|must)|call list|my calls|briefing)\b/.test(q)) {
     const list = [...a.missed, ...a.today];
+    const tasks = a.tasks.length ? `\nTasks: ${a.tasks.slice(0, 5).map(t => `${t.title} (${t.late ? 'overdue' : t.when})`).join(', ')}` : '';
+    if (!list.length && tasks) return { reply: `No callbacks today.${tasks}`, leads: listOf(a.fresh) };
     if (!list.length) return { reply: a.freshCount ? `No callbacks today. Start with your best new leads:` : 'Nothing is scheduled today.', leads: listOf(a.fresh) };
-    return { reply: `${a.today.length} call${a.today.length === 1 ? '' : 's'} planned today${a.missed.length ? ` and ${a.missed.length} missed from earlier (shown first)` : ''}${a.visits.length ? `, including ${a.visits.length} ${a.visits.length === 1 ? meeting : terms.meetings}` : ''}:`, leads: listOf(list) };
+    return { reply: `${a.today.length} call${a.today.length === 1 ? '' : 's'} planned today${a.missed.length ? ` and ${a.missed.length} missed from earlier (shown first)` : ''}${a.visits.length ? `, including ${a.visits.length} ${a.visits.length === 1 ? meeting : terms.meetings}` : ''}.${tasks}`, leads: listOf(list) };
   }
   if (/\b(hot|interested|warm|closing)\b/.test(q)) {
-    const hot = [...a.today, ...a.fresh].filter(l => ['positive', 'meeting'].includes(typeOf(stages, l.status)));
+    const everyone = await agenda(user, { offset, zone, wide: true });
+    const hot = [...everyone.today, ...everyone.fresh].filter(l => ['positive', 'meeting'].includes(typeOf(stages, l.status)));
     return hot.length ? { reply: 'Your hottest leads:', leads: listOf(hot) } : { reply: 'No one is marked interested yet. Keep calling!', leads: [] };
   }
   if (/\b(how (am i|are we|did)|stats|numbers|report|performance)\b/.test(q)) {

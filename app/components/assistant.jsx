@@ -5,10 +5,11 @@ import Icon from './icons';
 import Robot from './robot';
 import { api, leadsOthers, useSession } from './ui';
 import { setupOf } from '@/lib/industries';
-import { VOICE_STYLES, englishVoices, hasCustomVoice, listen, playClip, saveVoiceSettings, speak, stopSpeaking, voiceSettings } from './voice';
+import { VOICE_STYLES, englishVoices, hasCustomVoice, listen, maySpeakNow, playClip, saveVoiceSettings, speak, stopSpeaking, voiceSettings } from './voice';
 
 const CHAT_KEY = 'tag.crm.tagi';
-const BRIEFED_KEY = 'tag.crm.briefed';
+const BRIEFED_KEY = 'tag.crm.briefed'; // + user id: people sharing a computer each get their own plan
+const SIGNED_IN_KEY = 'tag.crm.signedin'; // set by the sign-in form
 const ALERTED_KEY = 'tag.crm.alerted';
 const MORNING_KEY = 'tag.crm.morning';
 const suggestions = meeting => ['Who do I call today?', 'Who did I miss?', 'Is anyone calling?', 'Remind me to call Rahul at 5 pm', `Book a ${meeting} with Aarav tomorrow 11 am`];
@@ -47,30 +48,35 @@ export default function Assistant() {
 
   const playBriefing = useCallback(p => {
     if (!p) return;
-    localStorage.setItem(BRIEFED_KEY, todayKey());
+    localStorage.setItem(`${BRIEFED_KEY}.${user.id}`, todayKey());
+    sessionStorage.removeItem(SIGNED_IN_KEY);
     setMorning(false);
     // The company's recorded greeting first (if there is one), then the plan in the robot's voice.
     (async () => {
       if (p.greetingClip) await playClip(p.greetingClip.url, { onState: setTalking });
       await speak(p.briefing, { onState: setTalking, force: true });
     })();
-  }, []);
+  }, [user.id]);
 
-  // Morning briefing: the first visit of the day opens Today and speaks at the first tap or key press
-  // (browsers only allow a page to speak after the person interacts with it).
+  // Daily plan: after every sign-in, and on the first visit of each day, Today opens and the plan is read out. It starts
+  // by itself where the browser allows that; otherwise at the first tap or key press.
   useEffect(() => {
     try { setMessages(JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]')); } catch { /* fresh */ }
-    let cleanup = () => {};
+    let cleanup = () => {}, gone = false;
     loadPlan().then(p => {
-      if (!p || localStorage.getItem(BRIEFED_KEY) === todayKey() || localStorage.getItem(MORNING_KEY) === 'off') return;
+      if (!p || gone) return;
+      const signedIn = sessionStorage.getItem(SIGNED_IN_KEY) === '1';
+      if ((!signedIn && localStorage.getItem(`${BRIEFED_KEY}.${user.id}`) === todayKey()) || localStorage.getItem(MORNING_KEY) === 'off') return;
       setOpen(true); setTab('today'); setMorning(true);
-      const go = () => { cleanup(); playBriefing(p); };
+      let started = false;
+      const go = () => { if (started) return; started = true; cleanup(); playBriefing(p); };
       window.addEventListener('pointerdown', go, { once: true });
       window.addEventListener('keydown', go, { once: true });
       cleanup = () => { window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); };
+      maySpeakNow().then(ok => { if (ok && !gone) go(); });
     });
-    return () => cleanup();
-  }, [loadPlan, playBriefing]);
+    return () => { gone = true; cleanup(); };
+  }, [loadPlan, playBriefing, user.id]);
 
   // Alerts: every minute, anything that just became due pops up and is spoken.
   useEffect(() => {
@@ -162,9 +168,14 @@ export default function Assistant() {
     changed();
   }
 
+  async function finishTask(id) {
+    await api(`/api/tasks/${id}`, { method: 'PATCH', body: { done: true } }).catch(() => {});
+    changed();
+  }
+
   const mood = busy || hearing ? 'thinking' : talking || open ? 'happy' : 'idle';
   const first = user.name.split(' ')[0];
-  const urgent = plan ? plan.missed.length + plan.reminders.filter(r => r.late).length : 0;
+  const urgent = plan ? plan.missed.length + plan.tasks.filter(t => t.late).length + plan.reminders.filter(r => r.late).length : 0;
 
   return (
     <>
@@ -220,7 +231,7 @@ export default function Assistant() {
                   <button className="btn btn-primary btn-sm" onClick={() => playBriefing(plan)}>Play</button>
                 </div>
               )}
-              {!plan ? <span className="spinner" style={{ color: 'var(--brand)', margin: '30px auto' }} /> : <Today plan={plan} admin={admin} openLead={openLead} finishReminder={finishReminder} ask={send} />}
+              {!plan ? <span className="spinner" style={{ color: 'var(--brand)', margin: '30px auto' }} /> : <Today plan={plan} admin={admin} openLead={openLead} finishReminder={finishReminder} finishTask={finishTask} ask={send} />}
             </div>
           ) : (
             <>
@@ -275,7 +286,7 @@ function LeadLine({ l, openLead, tone }) {
   );
 }
 
-function Today({ plan, admin, openLead, finishReminder, ask }) {
+function Today({ plan, admin, openLead, finishReminder, finishTask, ask }) {
   const calls = plan.today.filter(l => !l.meeting);
   return (
     <>
@@ -283,12 +294,26 @@ function Today({ plan, admin, openLead, finishReminder, ask }) {
         <div><b>{calls.length}</b><small>To call</small></div>
         <div className={plan.missed.length ? 'bad' : ''}><b>{plan.missed.length}</b><small>Missed</small></div>
         <div><b>{plan.visits.length}</b><small>Visits</small></div>
+        <div className={plan.tasks.some(t => t.late) ? 'bad' : ''}><b>{plan.tasks.length}</b><small>Tasks</small></div>
         <div><b>{plan.callsDoneToday}</b><small>Done</small></div>
       </div>
 
+      {plan.focus.length > 0 && <Section title="Start here" hint="Picked by Ask TAG" icon="spark">{plan.focus.map((l, i) => (
+        <button key={l.id} className="day-row" onClick={() => openLead(l.id)}>
+          <span className="t">{i + 1}</span><span className="nm">{l.name}<small>{l.reason.charAt(0).toUpperCase() + l.reason.slice(1)}</small></span><Icon name="arrow" size={14} />
+        </button>
+      ))}</Section>}
       {plan.missed.length > 0 && <Section title="Missed callbacks" hint="Call these first" icon="alert" tone="bad">{plan.missed.slice(0, 8).map(l => <LeadLine key={l.id} l={l} openLead={openLead} tone="bad" />)}</Section>}
       <Section title="To call today" icon="phone" empty="No callbacks scheduled for the rest of today.">{calls.slice(0, 12).map(l => <LeadLine key={l.id} l={l} openLead={openLead} />)}</Section>
       {plan.visits.length > 0 && <Section title={plan.meetingsWord ? plan.meetingsWord.charAt(0).toUpperCase() + plan.meetingsWord.slice(1) : 'Site visits'} icon="calendar">{plan.visits.map(l => <LeadLine key={l.id} l={l} openLead={openLead} tone="visit" />)}</Section>}
+      {plan.tasks.length > 0 && <Section title="Tasks today" icon="check">{plan.tasks.slice(0, 12).map(t => (
+        <div key={t.id} className={'day-row rem' + (t.late ? ' bad' : '')}>
+          <span className="t">{t.late ? 'Overdue' : t.when.replace(/^today at /, '')}</span>
+          <span className="nm">{t.title}{t.leadName && <small>{t.leadName}</small>}</span>
+          <button className="tick" onClick={() => finishTask(t.id)} aria-label={'Mark done: ' + t.title} title="Done"><Icon name="check" size={14} /></button>
+        </div>
+      ))}</Section>}
+      {plan.tickets?.open > 0 && <Section title="Support" icon="chat">{[<a key="tickets" className="day-row" href="/tickets"><span className="t">{plan.tickets.open}</span><span className="nm">{plan.tickets.open === 1 ? 'Ticket' : 'Tickets'} waiting for you{plan.tickets.urgent ? <small>{plan.tickets.urgent} urgent</small> : null}</span><Icon name="arrow" size={14} /></a>]}</Section>}
       <Section title="Reminders" icon="clock" empty="No reminders. Ask me: “Remind me to call Rahul at 5 pm”.">
         {plan.reminders.map(r => (
           <div key={r.id} className={'day-row rem' + (r.late ? ' bad' : '')}>
@@ -348,7 +373,7 @@ function VoiceSettings({ onClose }) {
       <div className="row"><strong>Voice and alerts</strong><button className="icon-btn dark" onClick={onClose} aria-label="Close settings"><Icon name="x" /></button></div>
       <label className="switch"><input type="checkbox" checked={s.on} onChange={e => update({ on: e.target.checked })} /> Speak reminders and alerts</label>
       <label className="switch"><input type="checkbox" checked={Boolean(s.replies)} onChange={e => update({ replies: e.target.checked })} /> Read every answer aloud</label>
-      <label className="switch"><input type="checkbox" checked={morningOn} onChange={e => { setMorningOn(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Morning briefing when I open the CRM</label>
+      <label className="switch"><input type="checkbox" checked={morningOn} onChange={e => { setMorningOn(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Read out my plan when I sign in and each new day</label>
       {custom ? (
         <p className="hint">Using your own custom voice.</p>
       ) : (
