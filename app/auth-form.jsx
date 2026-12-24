@@ -9,6 +9,7 @@ import BlueBall from './components/blue-ball';
 import { unlock } from './components/voice';
 import { makeT } from '@/lib/i18n/translate';
 import { LANGUAGES, LANG_COOKIE } from '@/lib/i18n/languages';
+import { CHAT_BOT } from '@/lib/features';
 
 // The language picker on the sign-in pages: remembered in a cookie (and saved to the profile once signed in).
 export function LanguagePick({ lang, label = 'Language' }) {
@@ -102,11 +103,11 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
         <BlueBall className="ball-auth" points={5000} />
         <Link href="/pricing" className="brand"><BrandMark /><span><strong>CRM</strong><small>{t('Calling workspace for sales teams')}</small></span></Link>
         {/* Ask TAG, the 3D robot: floats beside the headline and talks in a hologram bubble. */}
-        <div className="aa-robot" aria-hidden="true">
+        {CHAT_BOT && <div className="aa-robot" aria-hidden="true">
           <div className="aa-robot-glow" />
           <Robot className="aa-robot-3d" label="" />
           <div className="aa-bubble"><span className="ai-dot" /><span>Ask TAG<b>{t('“Call Priya first!”')}</b></span></div>
-        </div>
+        </div>}
         <div className="aa-main">
           <span className="aa-eyebrow"><span className="aa-dot" />{t('The calling CRM for Indian sales teams')}</span>
           <h1>{t('Every lead called.')}<br /><em>{t('Every deal followed up.')}</em></h1>

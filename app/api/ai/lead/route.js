@@ -2,7 +2,7 @@ import { query } from '@/lib/db';
 import { findLead } from '@/lib/leads';
 import { route, json, fail, readBody, text } from '@/lib/api';
 import { setupOf, stageNames } from '@/lib/industries';
-import { aiConfigured, askClaude, ruleBrief, ruleMessage, ruleTidy, scoreLead } from '@/lib/ai';
+import { aiConfigured, aiName, askAI, ruleBrief, ruleMessage, ruleTidy, scoreLead } from '@/lib/ai';
 import { replyLanguageRule } from '@/lib/i18n/languages';
 
 const system = setup => `You are Ask TAG, the AI co-pilot inside TAG CRM, a calling CRM used by sales teams in India.
@@ -62,7 +62,8 @@ export const POST = route(async ({ request, user }) => {
     tidy: `Here are my rough notes from the call I just finished:\n"""${notes}"""\nTidy them into a summary, pick the right outcome status, and suggest when to call back (in my time zone).`,
   }[action];
 
-  const result = await askClaude({
+  const result = await askAI({
+    personal: true,
     // The brief and tidied notes come in the caller's language; the WhatsApp draft stays in English (it goes to the customer).
     system: system(setup) + (action === 'message' ? '' : replyLanguageRule(user.language).replace('\n- ', '\n')), schema: SCHEMAS[action], maxTokens: 1500,
     messages: [{ role: 'user', content: `Lead data:\n${JSON.stringify(context, null, 1)}\n\n${ask}` }],
@@ -73,7 +74,7 @@ export const POST = route(async ({ request, user }) => {
       const when = result.nextCallAt ? new Date(result.nextCallAt) : null;
       result.nextCallAt = when && !Number.isNaN(when.getTime()) ? when.toISOString() : null;
     }
-    return json({ ...result, by: 'claude' });
+    return json({ ...result, by: aiName() });
   }
 
   const fallback = action === 'brief' ? ruleBrief(lead, calls, setup)

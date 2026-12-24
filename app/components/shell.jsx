@@ -9,6 +9,7 @@ import { makeT, plural } from '@/lib/i18n/translate';
 import { TRIAL_DAYS } from '@/lib/plans';
 import { setupOf } from '@/lib/industries';
 import Assistant from './assistant';
+import { CHAT_BOT } from '@/lib/features';
 import BlueBall from './blue-ball';
 import { TwoFactorGate } from '../(app)/settings/security';
 
@@ -128,10 +129,10 @@ export default function Shell({ user, lang = 'en', dict, children }) {
                 {manage.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span>{l.locked && <span className="lock">{t('Team')}</span>}</Link>)}
               </nav>
             </>}
-            <div className="ai-card">
+            {CHAT_BOT && <div className="ai-card">
               <span className="ai-dot" />
               <div><strong>{t('Ask TAG is on')}</strong><small>{t('Ranking leads live')} · <kbd>⌘K</kbd></small></div>
-            </div>
+            </div>}
             <div className="side-foot">
               {admin && (
                 <div className="plan-box">

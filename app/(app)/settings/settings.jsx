@@ -18,6 +18,7 @@ import FieldSettings from './field';
 import { SignInRules, TwoFactor } from './security';
 import PrivacySettings from './privacy';
 import GreetingClips from './greetings';
+import { CHAT_BOT } from '@/lib/features';
 import { setupOf } from '@/lib/industries';
 
 const MORNING_KEY = 'tag.crm.morning';
@@ -50,7 +51,7 @@ export default function Settings() {
         {admin && <EmailSummary />}
         {admin && <SiteVisitSettings />}
         {admin && <FieldSettings />}
-        {admin && <GreetingClips />}
+        {CHAT_BOT && admin && <GreetingClips />}
         {admin && <Channels />}
         {admin && <PrivacySettings />}
         <PhoneApp />
@@ -294,17 +295,17 @@ function Alerts() {
   const update = next => { const all = { ...s, ...next }; setS(all); saveVoiceSettings(all); };
   return (
     <Section icon="bell" title="Alerts and motion on this device" hint="Saved in this browser, so each laptop or phone can be different.">
-      <label className="toggle"><input type="checkbox" checked={s.on} onChange={e => update({ on: e.target.checked })} /> Ask TAG speaks reminders and callback alerts</label>
-      <label className="toggle"><input type="checkbox" checked={morning} onChange={e => { setMorning(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Ask TAG reads out my plan once a day, when I first open the CRM</label>
-      <label className="toggle"><input type="checkbox" checked={Boolean(s.replies)} onChange={e => update({ replies: e.target.checked })} /> Read every Ask TAG answer aloud</label>
+      <label className="toggle"><input type="checkbox" checked={s.on} onChange={e => update({ on: e.target.checked })} /> {CHAT_BOT ? 'Ask TAG speaks' : 'Speak'} reminders and callback alerts</label>
+      {CHAT_BOT && <label className="toggle"><input type="checkbox" checked={morning} onChange={e => { setMorning(e.target.checked); localStorage.setItem(MORNING_KEY, e.target.checked ? 'on' : 'off'); }} /> Ask TAG reads out my plan once a day, when I first open the CRM</label>}
+      {CHAT_BOT && <label className="toggle"><input type="checkbox" checked={Boolean(s.replies)} onChange={e => update({ replies: e.target.checked })} /> Read every Ask TAG answer aloud</label>}
       <label className="toggle"><input type="checkbox" checked={!still} onChange={e => { setStill(!e.target.checked); setBallStill(!e.target.checked); }} /> Moving blue ball in the background</label>
       <div className="row-gap">
         {perm === 'default' && <button className="btn btn-sm" onClick={() => Notification.requestPermission().then(setPerm)}><Icon name="bell" />Allow pop-up alerts</button>}
         {perm === 'granted' && <span className="pill ok"><Icon name="check" size={13} />Pop-up alerts allowed</span>}
         {perm === 'denied' && <span className="hint">Pop-up alerts are blocked in this browser’s site settings.</span>}
-        <button className="btn btn-sm btn-ghost" onClick={() => speak('Hello! I am Ask TAG. Your first call today is at eleven.', { force: true })}><Icon name="speaker" />Test voice</button>
+        <button className="btn btn-sm btn-ghost" onClick={() => speak(CHAT_BOT ? 'Hello! I am Ask TAG. Your first call today is at eleven.' : 'Your first call today is at eleven.', { force: true })}><Icon name="speaker" />Test voice</button>
       </div>
-      <span className="hint">Pick the voice and speed from the settings button in Ask TAG.</span>
+      {CHAT_BOT && <span className="hint">Pick the voice and speed from the settings button in Ask TAG.</span>}
     </Section>
   );
 }
