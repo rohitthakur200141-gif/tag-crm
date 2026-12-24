@@ -112,9 +112,9 @@ function AddMember({ teams, full, onAdded }) {
     try {
       const body = Object.fromEntries(new FormData(form));
       if (!body.teamId) delete body.teamId;
-      const { member } = await api('/api/team', { method: 'POST', body });
+      const { member, emailed } = await api('/api/team', { method: 'POST', body });
       form.reset(); setRole('agent');
-      toast(`${member.name} added. Share their email and starting password with them.`);
+      toast(emailed ? `${member.name} added, and we emailed them. Share the starting password with them yourself.` : `${member.name} added. Share their email and starting password with them.`);
       onAdded();
     } catch (e) { setError(e.message); }
     setBusy(false);

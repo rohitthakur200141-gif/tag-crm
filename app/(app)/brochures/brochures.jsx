@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/icons';
 import { Empty, Modal, api, isAdmin, useSession, useToast } from '../../components/ui';
 import { nameFromFile, readBrochure, shrinkImage, sizeText, uploadFile } from '../../components/media';
-import ShareDialog from '../share';
+import ShareDialog, { MAX_TOGETHER } from '../share';
 import { setupOf } from '@/lib/industries';
 
 const dateText = iso => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -31,6 +31,8 @@ export default function Brochures() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null); // property, or {} for a new one
   const [sharing, setSharing] = useState(null);
+  const [chosen, setChosen] = useState([]); // ids ticked to send together
+  const [together, setTogether] = useState(false);
   const [linking, setLinking] = useState(null);
   const [adding, setAdding] = useState(false); // the "Add brochure" dialog
   const [removing, setRemoving] = useState(null);
@@ -40,6 +42,13 @@ export default function Brochures() {
 
   const load = useCallback(() => api('/api/properties').then(d => { setItems(d.properties); return d.properties; }).catch(e => { toast(e.message, true); setItems([]); }), [toast]);
   useEffect(() => { load(); }, [load]);
+
+  const picked = chosen.map(id => items?.find(p => p.id === id)).filter(p => p && !p.expired);
+  function tick(p) {
+    if (chosen.includes(p.id)) setChosen(chosen.filter(id => id !== p.id));
+    else if (picked.length >= MAX_TOGETHER) toast(`You can send up to ${MAX_TOGETHER} together.`, true);
+    else setChosen([...picked.map(x => x.id), p.id]);
+  }
 
   const mine = p => admin || p.createdBy === user.id;
   const counts = useMemo(() => ({ active: items?.filter(p => !p.expired).length ?? 0, expired: items?.filter(p => p.expired).length ?? 0 }), [items]);
@@ -144,6 +153,15 @@ export default function Brochures() {
         <div className="search lib-search"><Icon name="search" size={16} /><input className="input" value={search} onChange={e => setSearch(e.target.value)} placeholder={T.places ? 'Search name, location, BHK, price…' : 'Search name, type, price, highlights…'} aria-label={`Search ${T.items}`} /></div>
       </div>
 
+      {picked.length > 0 ? (
+        <div className="bulk-bar send-bar">
+          <strong aria-live="polite">{picked.length} {picked.length === 1 ? T.item : T.items} chosen</strong>
+          <span className="grow" />
+          <button className="btn btn-wa" onClick={() => setTogether(true)}><Icon name="chat" />{picked.length === 1 ? 'Send it' : 'Send together'}</button>
+          <button className="btn" onClick={() => setChosen([])}>Clear</button>
+        </div>
+      ) : canWork && counts.active > 1 && <p className="hint send-tip">Tick two or more {T.items} to send them together in one link.</p>}
+
       {items === null ? <div className="lib-grid">{[0, 1, 2].map(i => <div key={i} className="card prop-card skeleton" />)}</div>
         : shown.length === 0 ? (
           items.length === 0 ? (
@@ -157,11 +175,16 @@ export default function Brochures() {
         ) : (
           <div className="lib-grid">
             {shown.map(p => (
-              <article key={p.id} className={'card prop-card rise' + (p.expired ? ' ended' : '')}>
+              <article key={p.id} className={'card prop-card rise' + (p.expired ? ' ended' : '') + (chosen.includes(p.id) ? ' chosen-card' : '')}>
                 <div className="prop-cover">
                   {p.coverId ? <img src={`/api/files/${p.coverId}`} alt={'Cover of ' + p.name} loading="lazy" /> : <span className="ph"><Icon name="building" /></span>}
                   <span className={'keep-tag' + (p.expired ? ' ended' : '')}>{p.expired ? 'Ended' : p.keepUntil ? `Until ${dateText(p.keepUntil)}` : 'Long term'}</span>
                 </div>
+                {!p.expired && canWork && (
+                  <button type="button" className="tick-card" role="checkbox" aria-checked={chosen.includes(p.id)} aria-label={`Choose ${p.name} to send`} onClick={() => tick(p)}>
+                    <span className="tick">{chosen.includes(p.id) && <Icon name="check" size={16} />}</span>Select
+                  </button>
+                )}
                 <div className="prop-body">
                   <h3>{p.name}</h3>
                   {p.kind && <div className="prop-kind">{p.kind}</div>}
@@ -195,6 +218,7 @@ export default function Brochures() {
       {linking && <LinkDialog property={linking} onClose={() => setLinking(null)} />}
       {adding && <AddBrochure items={items.filter(mine)} onClose={() => setAdding(false)} onNew={files => { setAdding(false); bulk(files); }} onAttach={attach} />}
       {sharing && <ShareDialog property={sharing} onClose={() => setSharing(null)} onSent={() => load()} />}
+      {together && picked.length > 0 && <ShareDialog chosen={picked} onClose={() => setTogether(false)} onSent={() => { setChosen([]); load(); }} />}
       {removing && (
         <Modal title={`Delete ${removing.name}?`} onClose={() => setRemoving(null)}>
           <p className="hint">Its brochures and photos are deleted, and links already sent on WhatsApp will stop working. This can’t be undone.</p>

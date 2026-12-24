@@ -577,8 +577,8 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
           <ul className="sent-list">
             {sent.map(x => (
               <li key={x.id}>
-                <span className="grow"><strong>{x.propertyName}</strong><small>Sent {fullTime(x.sentAt)}{x.by ? ' by ' + x.by : ''}</small></span>
-                <span className={'opened' + (x.opens ? ' yes' : '')}>{x.opens ? <><Icon name="eye" size={13} />Opened {x.opens}×{x.lastOpenedAt ? ', last ' + relativeTime(x.lastOpenedAt) : ''}</> : 'Not opened yet'}</span>
+                <span className="grow"><strong>{x.propertyName}{x.recommended && <span className="rec-tag"><Icon name="star" size={12} />Recommended</span>}</strong><small>Sent {fullTime(x.sentAt)}{x.by ? ' by ' + x.by : ''}</small></span>
+                <span className={'opened' + (x.opens ? ' yes' : '')}>{x.opens ? <><Icon name="eye" size={13} />Opened {x.opens}×{x.lastOpenedAt ? ', last ' + relativeTime(x.lastOpenedAt) : ''}</> : x.listOpens ? 'List opened, not this one yet' : 'Not opened yet'}</span>
               </li>
             ))}
           </ul>

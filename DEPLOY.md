@@ -156,12 +156,20 @@ feature: without it, nobody can move to a new phone.
 
 As a second safety net, the scheduler (`/api/cron/tick`) and the Plan & billing page ask Razorpay about unfinished orders for 7 days.
 
+## Emails without Resend (an ordinary mailbox)
+
+Free if you already have a mailbox. On the server, in the CRM folder: `npm run set-mailbox`, then `pm2 restart tag-crm`.
+It asks for the address and password, tests them and saves them in `.env`. In Titan, first allow other apps to use the
+mailbox; for Gmail use an app password. `/api/health` then shows `"email": true`. Only our own emails (codes, resets,
+receipts) go this way. Mailboxes allow a limited number of emails an hour, so move to Resend as the CRM grows.
+
 ## Continue with Google
 
 Free. Without both keys the button is hidden and everything else works as before.
 
 1. In [Google Cloud](https://console.cloud.google.com/auth/clients) create a client of type **Web application**. Under
-   "Authorised redirect URIs" add `https://app.thetagcrm.com/api/auth/google/callback` (your `APP_URL` + that path) and,
+   "Authorised redirect URIs" add `https://thetagcrm.com/api/auth/google/callback` (the live `APP_URL` + that path; if the
+   CRM moves to `app.thetagcrm.com`, add that one as well, or Google shows `redirect_uri_mismatch`) and,
    for testing, `http://localhost:3000/api/auth/google/callback`. They must match exactly.
 2. Under **Audience**, click **Publish app**, or only listed test users can sign in.
 3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `APP_URL`, then restart. `/api/health` shows `"google": true`.

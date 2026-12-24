@@ -72,9 +72,12 @@ export default async function PropertyPage({ params }) {
         {share.agentPhone && <a className="pp-top-call" href={`tel:${share.agentPhone}`}><Icon name="phone" size={16} />Call</a>}
       </header>
 
+      {share.bundle && <a className="pp-back" href={`/picks/${share.bundle}`}><Icon name="arrow" size={16} />See all {setupOf({ industry: share.industry }).terms.items} shared with you</a>}
+
       <section className="pp-hero">
         {hero ? <img src={file(hero.id)} alt={p.name} /> : <div className="pp-hero-ph"><Icon name="building" /></div>}
         <div className="pp-hero-text">
+          {share.recommended && <span className="pp-rec"><Icon name="star" size={14} />Recommended for you</span>}
           {first && <span className="pp-for">Specially shared for {first}</span>}
           <h1>{p.name}</h1>
           {p.kind && <p>{p.kind}</p>}

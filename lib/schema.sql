@@ -1049,3 +1049,12 @@ CREATE TABLE IF NOT EXISTS google_pending (
   passed_2fa  boolean NOT NULL DEFAULT false,
   expires_at  timestamptz NOT NULL
 );
+
+-- ===== v31: several properties in one link =====
+-- One row per property as before, so opens are still counted for each. Rows sent together have the same bundle
+-- (the code in /picks/<bundle>). recommended: starred by the caller. list_opens: times the list itself was opened.
+ALTER TABLE property_shares ADD COLUMN IF NOT EXISTS bundle text;
+ALTER TABLE property_shares ADD COLUMN IF NOT EXISTS position smallint NOT NULL DEFAULT 0;
+ALTER TABLE property_shares ADD COLUMN IF NOT EXISTS recommended boolean NOT NULL DEFAULT false;
+ALTER TABLE property_shares ADD COLUMN IF NOT EXISTS list_opens integer NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS property_shares_bundle_idx ON property_shares (bundle) WHERE bundle IS NOT NULL;
