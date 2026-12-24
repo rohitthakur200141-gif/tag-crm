@@ -1,10 +1,58 @@
 # TAG CRM: handoff for the next Claude session
 
-> **How to use this file.** Unzip the project, open the folder in Claude Code (desktop app → Code, or `claude` in a terminal inside the folder), and send this as your first message:
+> **How to use this file on a new computer.** Follow "Set up on another computer" just below, open the CRM folder in Claude Code, and send this as your first message:
 >
-> *"Read HANDOFF.md, README.md and AGENTS.md in this folder fully before doing anything. Then run the project, confirm it works, and wait for me to say which group to start."*
+> *"Read HANDOFF.md, README.md and AGENTS.md in this folder fully before doing anything. Then run the project, confirm it works, and tell me what is pending."*
 >
-> Then say, for example, **"Start group 5"**. Everything Claude needs is below.
+> Chats stay on the computer where they were made. This file is what carries the work over.
+
+---
+
+## 0. Where we are now (24 December 2026)
+
+**All 11 groups are built and pushed.** There are two projects, both on GitHub, branch `main`. **Both repos are PUBLIC.**
+
+| Project | GitHub | Address |
+|---|---|---|
+| CRM (this one) | `rohitthakur200141-gif/tag-crm` | app.thetagcrm.com |
+| Marketing website | `rohitthakur200141-gif/tag-crm-website` | thetagcrm.com |
+
+### Set up on another computer
+1. Install Node.js 22+ and Git.
+2. Download both, side by side:
+   ```bash
+   git clone https://github.com/rohitthakur200141-gif/tag-crm.git
+   git clone https://github.com/rohitthakur200141-gif/tag-crm-website.git TAG-CRM-front
+   ```
+3. Run `npm install` in each folder.
+4. The owner copies the CRM's `.env.local` from the old computer by hand (USB or AirDrop). It is not on GitHub and must never be. Without it the CRM still runs, but Google sign-in and emailed codes don't.
+5. For Ask TAG's own voice run `npm run get-voice` in the CRM (see DEPLOY.md, "Ask TAG's voice").
+6. Start the CRM with `npm run dev` (port 3000). Start the website with `NEXT_PUBLIC_APP_URL=http://localhost:3000 npm run dev -- -p 3001`.
+
+**Not on GitHub, so not on the new computer:** `.env.local`, `.data` (the local database with the owner's real data), `models` (voice files) and `.claude/launch.json` (dev-server shortcuts; make a new one with the right folder paths).
+
+**Using two computers:** work on one at a time. `git pull` before starting, push when finished.
+
+### Latest work
+- **CRM:** Google sign-in, Ask TAG's own voice (Kokoro, Indian woman), Start/Stop voice, and the daily plan spoken by itself once a day.
+- **Website:** 30 industry pages in English and Hindi, "Why a CRM" sections and guide page, real CRM screens with example customers, an early-customer offer, search-engine work, the TaskAura Global footer, and shorter pages (`public/compact.css`, loaded last).
+- **Phone layout the owner chose:** business name on top, then the ball, then the heading, text and buttons.
+
+### Pending (owner or technician, not code)
+- Website: pull, keep `.env.production.local`, `npm ci`, `npm run build`, `npm run check`, upload everything in `out/`. Then submit the sitemap in Google Search Console.
+- CRM: update the live server, point `app.thetagcrm.com` to it, and set up Resend so sign-in codes arrive (DEPLOY.md).
+- Google sign-in: publish the app in Google Cloud and create a new client secret before going live.
+- Accountant to confirm that GST is not needed yet.
+- Check on a real phone: Listen button, free-setup form, sign-in, page scrolling. So far these were only tested in a browser at phone size.
+- Real customer reviews and logos: the website sections are ready but hidden until there are real ones (`content/proof.mjs`).
+
+### Decisions already made (don't ask again)
+- Domain is **thetagcrm.com**. The owner sometimes says "tagcrm.com"; that belongs to someone else.
+- Free trial is **5 days**. No GST for now. Automation is a paid add-on at a one-time price.
+- **No invented reviews, client numbers or company logos.** The owner agreed to the honest early-customer offer instead.
+- **Commit and push only when the owner says so.** A technician looks after the live server; don't change it unless asked.
+- Never test on the owner's data in `.data`. Use a throwaway `PGLITE_DIR` with `RESEND_API_KEY=` empty.
+- Before every push, check the changes for keys and passwords.
 
 ---
 
@@ -12,15 +60,13 @@
 
 **TAG CRM** ("TAG" = Taskaura Global; the assistant is the 3D robot **Ask TAG**) is a SaaS calling CRM for sales teams in India. It started for real estate and is now made for **any business that works leads**: SaaS, education, insurance, loans, agencies, real estate and others.
 
-The owner (not a developer) builds it feature by feature with Claude. Work is done in **numbered groups** from an agreed 48-item list. **Groups 1–4 are done. Groups 5–11 are left. Hosting on AWS is deliberately last.**
+The owner (not a developer) builds it feature by feature with Claude. Work is done in **numbered groups** from an agreed 48-item list. **All 11 groups are done.**
 
 ### How the owner likes to work (follow this)
 - Plain, simple English. No jargon in messages to them. Short summaries of what changed and what they can now do.
-- Do one group at a time. When a group is finished and tested, summarise it, then ask: *"Shall I start group N?"*
 - **Test everything yourself** (API with curl, screens in a browser on laptop **and** phone width) before saying it's done. Never ask the owner to test for you.
 - If something must happen outside the app (an account at Meta, a DLT registration, etc.), say so clearly and honestly. Never pretend an integration works live when it can only be tested after hosting.
 - Don't change the design language: white and sapphire glass, like the marketing website (see **Design: Porcelain & Sapphire** in section 4), and the existing CSS classes. The robot stays as it is.
-- Deployment (AWS + own domain) is to be done **at the very end**, only when the owner asks.
 
 ---
 
@@ -44,7 +90,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - **Next.js 16.5 App Router + React 19, plain JavaScript (`.js` / `.jsx`), no TypeScript, no Tailwind.** One CSS file, `app/globals.css`. Add new styles at the end, reusing existing classes (`card`, `card-head`, `card-pad`, `btn`, `btn-primary`, `btn-sm`, `btn-ghost`, `btn-danger`, `badge`, `segmented`, `filter-bar`, `table-wrap`, `grid`, `notice`, `hint`, `stack`, `row-gap`, `grow`, `form-grid`, `field`, `label`, `input`, `select`, `modal`…).
 - **This Next.js has breaking changes compared with older versions.** Read the docs in `node_modules/next/dist/docs/` before using any Next API. `params` and `searchParams` are **async** (`await params`). There is no `middleware.js` in use.
 - **Database:** `lib/db.js` exports `query(sql, params)` and `transaction(async q => …)`. It uses Postgres via `pg` when `DATABASE_URL` is set, otherwise PGlite (`PGLITE_DIR` overrides the folder).
-- **Schema:** `lib/schema.sql` runs **on every start** and must stay idempotent. Never edit old blocks. **Append** a new block (`-- v20: …`) using `CREATE TABLE IF NOT EXISTS` and `ALTER TABLE … ADD COLUMN IF NOT EXISTS`. The last block is **v19** (greeting_clips). v18 (leads consent/DND/anonymised_at, dnd_numbers, users totp_* and recovery_codes, companies.security/privacy, auth_tokens kind login2fa). v17: projects, towers, units, partners, site_visits, bookings, companies.realty. v16: push. v15: after-sale tables. v14: roles/teams/permissions/audit; v13: stage_changes, summary. The leads trigger `leads_stage_stamp` is redefined in v11, v12 and v13; the last one wins, so change it only by adding a new block. Every table has `company_id`, and every query must filter by the signed-in user's company.
+- **Schema:** `lib/schema.sql` runs **on every start** and must stay idempotent. Never edit old blocks. **Append** a new block (`-- vNN: …`, the next number) using `CREATE TABLE IF NOT EXISTS` and `ALTER TABLE … ADD COLUMN IF NOT EXISTS`. For the last block, look at the end of the file (v30 or later). v19: greeting_clips. v18 (leads consent/DND/anonymised_at, dnd_numbers, users totp_* and recovery_codes, companies.security/privacy, auth_tokens kind login2fa). v17: projects, towers, units, partners, site_visits, bookings, companies.realty. v16: push. v15: after-sale tables. v14: roles/teams/permissions/audit; v13: stage_changes, summary. The leads trigger `leads_stage_stamp` is redefined in v11, v12 and v13; the last one wins, so change it only by adding a new block. Every table has `company_id`, and every query must filter by the signed-in user's company.
 - **API routes:** wrap every handler in `route(handler, options)` from `lib/api.js`:
   - `auth: 'user' | 'admin' | 'owner' | 'none'`; `requires: 'active' | 'team'`; `anyPlan: true` for read-only routes that must still work after a plan ends; `upload: true` for multipart.
   - The handler receives `{ request, user, params }`, with `params` already awaited.
@@ -55,7 +101,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - **User object** (`lib/auth.js` → `currentUser()`): id, name, email, role (`owner` | `admin` | `agent`), companyId, companyName, industry, stages, fields, dealStages, lostReasons, timeZone, hasLogo, access `{ plan, active, daysLeft, features: { calling, team } }`.
 - **Industries** (`lib/industries.js`, shared by server and browser): `setupOf(user)` → `{ industry, label, stages, fields, terms }`. Each stage has a **type** (`new`, `positive`, `meeting`, `later`, `noanswer`, `won`, `lost`, `invalid`). Logic must use types, never stage names. `CLOSED_TYPES = won, lost, invalid`. **Closed leads stay in the call queue and drop to the bottom**; they do not leave it.
 - **Deals** (`lib/deals.js` shared, `lib/sales.js` server-only): `money(n, short)` and `parseMoney("2.5 lakh")`. Agents see deals they own, or whose lead is assigned to them.
-- **Leads in automatically** (`lib/capture.js`, `lib/assign.js`, `lib/webhooks.js`, `lib/sources.js`): `captureLeads(source, items)` saves leads from any source, and `pickAssignee(ctx, lead)` applies auto-assign rules. Call `fireWebhooks(companyId, event, data)` after something happens (it runs after the response through `after()` and never throws). **When you add new events (group 5+), add them to `WEBHOOK_EVENTS`.**
+- **Leads in automatically** (`lib/capture.js`, `lib/assign.js`, `lib/webhooks.js`, `lib/sources.js`): `captureLeads(source, items)` saves leads from any source, and `pickAssignee(ctx, lead)` applies auto-assign rules. Call `fireWebhooks(companyId, event, data)` after something happens (it runs after the response through `after()` and never throws). **When you add new events, add them to `WEBHOOK_EVENTS`.**
 - **Plans** (`lib/plans.js`): Trial (5 days, Team features; schema v26 sets the default), Calling (1 user), Team (per user). Gate team features with `user.access.features.team`.
 - **Icons:** `<Icon name="…" />` from `app/components/icons.jsx`. Add new ones there as small inline SVG paths.
 - **Navigation:** `app/components/shell.jsx` has these sections:
@@ -70,11 +116,11 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 
 ### Safety and privacy rules
 - Never test on the owner's real data (`./.data`). Use a throwaway database: `PGLITE_DIR=/tmp/tag-test npx next start -p 3123` after `npx next build`.
-- Never put API keys in code or in the zip. Keys go only in `.env.local` (git-ignored).
+- Never put API keys in code or on GitHub. Keys go only in `.env.local` (git-ignored).
 - Keep every query scoped to `company_id`. Check that another company gets 404, and an agent gets 403 where admins only are allowed.
 - Remove `public/samples` before launch.
 
-### How to test (this is how groups 1–4 were verified)
+### How to test (this is how every group was verified)
 1. Run `npx next build` (must pass with no errors).
 2. Start a test server:
    ```bash
@@ -86,7 +132,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 
 ---
 
-## 4. What is already built (groups 1–4 and earlier)
+## 4. What is already built
 
 **Core:**
 - Company sign-up and sign-in, with scrypt passwords, database sessions and an httpOnly cookie.
@@ -187,7 +233,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - Printable A4 pages: `/print/doc/[id]`, `/print/receipt/[id]` (signed in) and the customer link `/d/[token]` (quote accept/decline via `/api/d/[token]`). PDFs come from the browser's Print → Save as PDF; no PDF library.
 - Payments: instalment plans (split helper), payments with receipt numbers, Collections view on Deals (dues + renewals), "Money collected this month" on Reports. Reminders (3 days before / overdue; renewals 30/7/1/0 days) run in the scheduler tick (`processDuesAndRenewals`).
 - Billing details (GSTIN, PAN, address, state, bank, UPI, prefixes, terms): Settings → Billing details, `/api/company/billing`.
-- A backup of the original source is on the Desktop: `TAG-CRM-source-2026-12-12.zip`. The project is **not** in git; set that up before hosting.
+- A backup of the original source is on the Desktop: `TAG-CRM-source-2026-12-12.zip`. The project has been in git since 16 December 2026.
 
 **Group 9 (phone app), done:**
 - Installable PWA: `app/manifest.js`, icons `public/app-icon-*.png` (logo on navy; `app/apple-icon.png` is still the original white one), `public/sw.js` (offline screen `public/offline.html`, push display, tap opens the lead; it never caches pages or API answers). `next.config.mjs` sends `/sw.js` with no-cache.
@@ -281,7 +327,7 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 
 **Languages, batch 1 of several (in progress):** 10 languages (en, hi, mr, gu, ta, te, kn, bn, ml, pa) in `lib/i18n/languages.js`. English text is the key: `useT()` from `app/components/ui.jsx` (client) or `serverT(lang)` from `lib/i18n/server.js` (server); missing words stay English. Only the user's dictionary (`lib/i18n/dicts/<code>.json`) is sent to the browser. Choice: `users.language` (schema v23), Settings → Language, cookie `tag_lang` on sign-in pages (picker on the form). Done so far: menu/shell, sign-in, sign-up, forgot, reset, verify, Settings profile/password/sign-out/language, sign-in error messages, business types. Ask TAG (Claude) replies in the language (`replyLanguageRule`); browser voice and listening use the language. Not yet: every other screen, server error messages, rule-based Ask TAG answers and the spoken morning plan (still English), emails. To add words: put English text in `t('…')`, then add translations to each dict (the numbered-list helper used is in `lib/i18n/source/`). Tested: sign-in page in all 10 languages, saving/switching language, app menu in Tamil/Hindi.
 
-**Marketing website, connected:** a separate static Next.js project at `~/Desktop/TAG-CRM-front` (18 industry pages, English + Hindi; its README explains it). Domain: **thetagcrm.com** (Hostinger; tagcrm.com belongs to someone else). Website on www.thetagcrm.com, this CRM on app.thetagcrm.com, hosting planned on AWS Mumbai.
+**Marketing website, connected:** a separate static Next.js project at `~/Desktop/TAG-CRM-front` (30 industry pages, English + Hindi; its README explains it). Domain: **thetagcrm.com** (Hostinger; tagcrm.com belongs to someone else). Website on www.thetagcrm.com, this CRM on app.thetagcrm.com, hosting planned on AWS Mumbai.
 - Website → CRM: `NEXT_PUBLIC_APP_URL` links "Start free trial" to `/signup?industry=<key>&lang=<code>` and "Sign in" to `/login?lang=`. `app/signup/page.jsx` preselects the business type; `pageLang(user, asked)` takes the language; the language picker drops `?lang=`. Doctor and dermatology map to healthcare.
 - Demo requests: `NEXT_PUBLIC_LEAD_URL` = a "Website form" lead source (`/api/in/<token>`) in the owner's own CRM account; consent is recorded.
 - Prices live in both `lib/plans.js` and the website's `pricing.mjs`: change both. Round-robin sharing is listed under Team (it already works there), no longer Business.
@@ -295,88 +341,9 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 
 ---
 
-## 5. What is left: groups 5–11 (in this order, one at a time)
+## 5. What is left
 
-These are the planned scopes. Confirm details with the owner if anything is unclear, then build, test and summarise.
-
-### Group 5: Messaging and automations
-- **WhatsApp:**
-  - Keep today's one-tap `wa.me` sharing.
-  - Add optional **WhatsApp Business (Cloud) API** for each company: approved templates, send from the lead screen, receive replies into the lead's timeline, and template messages for follow-ups.
-  - Settings to connect the phone number ID and token.
-  - Be honest that Meta business verification and template approval happen outside the app.
-- **Email:** send email from a lead (through Resend or the company's SMTP), reusable templates with placeholders (`{name}`, `{project}`…), and an email history per lead.
-- **SMS** (optional): through an Indian provider. India needs DLT registration, so say so clearly.
-- **Templates library:** WhatsApp, email and SMS templates in one place, with placeholders filled from lead fields.
-- **Automations ("When X happens, do Y"):**
-  - Triggers: new lead (by source), stage changed, no answer N times, callback missed, deal won/lost, lead idle for N days.
-  - Actions: send a WhatsApp/email template, create a reminder/task, assign to someone, add a tag, move stage, notify the manager.
-  - Include simple **drip sequences** (day 0 / day 2 / day 5 messages that stop when the lead replies or changes stage).
-  - Needs a scheduler. For now, a route that is called every minute (document a cron for later on AWS), plus processing on request in dev.
-- **Tasks:** a to-do list per person, linked to leads/deals (call, meeting, send quote), with due times and the existing alerts.
-- **Click-to-call with cloud telephony** (optional, per company): Exotel, Knowlarity, MyOperator or Twilio. Calls go through the provider, the call duration and recording come back to the call log, and the recording plays on the lead screen.
-- Add each new event to the outgoing webhooks.
-
-### Group 6: Reports and dashboards
-- Reports page:
-  - calls per person per day/week, connect rate, talk time
-  - leads by source and stage (a funnel)
-  - **source performance** (leads → won → ₹ per source)
-  - lead age, and untouched leads
-  - stage-to-stage conversion
-  - deals: pipeline by stage, won/lost by month, win rate per person, average deal size, sales cycle length
-- Date range and person filters. Export any report to Excel.
-- A manager's live team view: who is calling now, calls today, missed callbacks per person.
-- Scheduled daily/weekly email summary to owners.
-- Ask TAG answers questions about pipeline and reports.
-- Deals export.
-
-### Group 7: Team control
-- Finer roles: owner, admin, **manager / team lead** (sees their team only), agent. Plus permission switches: can export, can delete, can see phone numbers (masking), can edit deals of others.
-- Teams or branches, with a manager for each.
-- An **activity / audit log** of who did what and when (exports, deletes, reassignments, settings changes).
-- Bulk reassign when someone leaves. Deactivate a user without deleting their history.
-- Login sessions per user, with "sign out everywhere".
-- **Response-time (SLA) alerts:** a new lead not called within N minutes alerts the manager.
-- Daily call targets for each person.
-
-### Group 8: After the sale
-- **Quotations / proposals:** line items from the catalog, GST, discount, PDF with the company logo, share on WhatsApp/email, and a status (sent, accepted).
-- **Invoices:** GST-compliant, with numbering per company, PDF, and payment status.
-- **Payments and instalments:** collection schedule per deal (very common in real estate), reminders for upcoming and overdue dues, receipts.
-- **Customer records after the sale:** onboarding checklist, documents (KYC/agreement uploads), and simple support tickets or service requests.
-- Renewals (insurance/SaaS): a renewal date on won deals, with reminders before it.
-
-### Group 9: Mobile
-- **Installable app (PWA):** manifest, icons, offline shell, add to home screen, and push notifications for callbacks and new leads.
-- A phone-first calling flow: after a call, prompt for the outcome as soon as the person returns to the app.
-- Optional later: an Android wrapper that reads call duration from the phone's call log, which needs permissions and a Play Store listing. Say this needs native work.
-- Check every page works at 360–430px width.
-
-### Group 10: Real estate extras (shown only when the industry is real estate)
-- **Inventory:** projects → towers/blocks → floors → units (type, carpet area, price, facing), with status available / on hold / booked / sold, a colour grid view, and holding a unit for a lead with an expiry.
-- **Site visits:** schedule them with project, time and pickup; confirmation and reminder messages; a visit outcome; and a visits calendar.
-- **Channel partners / brokers:** a partner list, leads tagged to the partner who brought them, commission per booking, and a partner-wise report.
-- **Booking form:** buyer details, unit, price breakdown, a payment plan linked to the group 8 instalments, and a booking PDF.
-- Project-wise reports: leads, visits, bookings and ₹ per project.
-
-### Group 11: Compliance and security
-- India's **DPDP Act 2023**: record consent and its source for each lead; on request, export or delete a person's data; a privacy notice on public forms.
-- **DND / NDNC:** a flag on each lead, with warnings before calling or messaging DND numbers. Upload a scrub list.
-- **Two-factor sign-in** (authenticator app TOTP), and password rules for teams.
-- Data retention settings (auto-delete or archive old lost leads after N months).
-- Full audit export. Backups and restore checks (link to DEPLOY.md). Rate limits on all public endpoints.
-
-### After group 11: hosting (only when the owner says so)
-- The owner wants **AWS** (starting on the free tier) plus their own domain. DEPLOY.md currently describes Railway/Render; rewrite it for AWS.
-- Suggested setup:
-  - AWS Lightsail or EC2 running the Dockerfile, or App Runner
-  - RDS Postgres (free tier)
-  - S3 for files later
-  - Route 53 or the registrar's DNS for the domain
-  - HTTPS via a load balancer + ACM, or Caddy/Nginx with Let's Encrypt
-  - a cron (EventBridge) for automations and backups
-- Then set `APP_URL`, Resend and Razorpay live keys, and test the Facebook/Google/portal webhooks live. Finally remove `public/samples`.
+Groups 5–11 are built (see section 4). What remains is the pending list in section 0. The old group-by-group plan is in this file's git history.
 
 ---
 
@@ -404,16 +371,8 @@ sample-data/ (files to try the importer)  scripts/backup.sh  Dockerfile  DEPLOY.
 
 ---
 
-## 7. A ready-made prompt for each group
+## 7. Ready-made prompts
 
-Paste the matching line to the new Claude when you want that group:
-
-- **Group 5:** "Start group 5 from HANDOFF.md: messaging and automations. Build it fully, following the rules in section 3, test it on API, laptop and phone, then summarise in plain English."
-- **Group 6:** "Start group 6 from HANDOFF.md: reports and dashboards, including Ask TAG pipeline answers and the deals export."
-- **Group 7:** "Start group 7 from HANDOFF.md: team control."
-- **Group 8:** "Start group 8 from HANDOFF.md: after the sale."
-- **Group 9:** "Start group 9 from HANDOFF.md: mobile app (PWA)."
-- **Group 10:** "Start group 10 from HANDOFF.md: real estate extras."
-- **Group 11:** "Start group 11 from HANDOFF.md: compliance and security."
-- **Hosting:** "Now let's put it on AWS with my domain. Follow section 5 'After group 11' in HANDOFF.md and guide me step by step."
+- **Starting on a new computer:** the message at the top of this file.
 - **Fixing something:** "On the <page> page, <what's wrong>. Find the cause, fix it, test it on laptop and phone, and tell me what changed."
+- **Saving work:** "Commit and push."
