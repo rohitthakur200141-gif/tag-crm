@@ -50,7 +50,7 @@
 - Domain is **thetagcrm.com**. The owner sometimes says "tagcrm.com"; that belongs to someone else.
 - Free trial is **5 days**. No GST for now. Automation is a paid add-on at a one-time price.
 - **No invented reviews, client numbers or company logos.** The owner agreed to the honest early-customer offer instead.
-- **Commit and push only when the owner says so.** A technician looks after the live server; don't change it unless asked.
+- **Every finished change goes to GitHub first** (test it, check for secrets, commit and push). **Then always ask the owner before putting it on the live server.** Never update the server without a yes for that change.
 - Never test on the owner's data in `.data`. Use a throwaway `PGLITE_DIR` with `RESEND_API_KEY=` empty.
 - Before every push, check the changes for keys and passwords.
 
