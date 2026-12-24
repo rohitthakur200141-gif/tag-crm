@@ -87,7 +87,7 @@ Without a key everything runs on built-in rules. To let Claude (model `claude-op
 - **Forgot password**: the sign-in page sends a one-time reset link (works for 1 hour, once). Resetting signs out all other devices.
 - **Email verification**: new accounts get a verification email; a banner reminds people until they verify.
 - **Settings** (`/settings`): your name and mobile, change password, company name, logo (shown in the menu and on brochure pages) and time zone (owners and admins), alerts on this device, and data export.
-- Emails go through Resend (`RESEND_API_KEY`, `EMAIL_FROM`). Without a key, they are printed in the server log during development. In production `APP_URL` is required so links in emails can't be pointed elsewhere.
+- Emails go through Resend (`RESEND_API_KEY`, `EMAIL_FROM`), or through an ordinary mailbox (`npm run set-mailbox`), which carries codes, resets and receipts but not messages to leads. Without either, they are printed in the server log during development. In production `APP_URL` is required so links in emails can't be pointed elsewhere.
 
 ### All leads, tags, export and duplicates
 

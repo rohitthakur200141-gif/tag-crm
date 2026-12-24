@@ -156,6 +156,13 @@ feature: without it, nobody can move to a new phone.
 
 As a second safety net, the scheduler (`/api/cron/tick`) and the Plan & billing page ask Razorpay about unfinished orders for 7 days.
 
+## Emails without Resend (an ordinary mailbox)
+
+Free if you already have a mailbox. On the server, in the CRM folder: `npm run set-mailbox`, then `pm2 restart tag-crm`.
+It asks for the address and password, tests them and saves them in `.env`. In Titan, first allow other apps to use the
+mailbox; for Gmail use an app password. `/api/health` then shows `"email": true`. Only our own emails (codes, resets,
+receipts) go this way. Mailboxes allow a limited number of emails an hour, so move to Resend as the CRM grows.
+
 ## Continue with Google
 
 Free. Without both keys the button is hidden and everything else works as before.
