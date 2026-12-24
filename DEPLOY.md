@@ -161,7 +161,8 @@ As a second safety net, the scheduler (`/api/cron/tick`) and the Plan & billing 
 Free. Without both keys the button is hidden and everything else works as before.
 
 1. In [Google Cloud](https://console.cloud.google.com/auth/clients) create a client of type **Web application**. Under
-   "Authorised redirect URIs" add `https://app.thetagcrm.com/api/auth/google/callback` (your `APP_URL` + that path) and,
+   "Authorised redirect URIs" add `https://thetagcrm.com/api/auth/google/callback` (the live `APP_URL` + that path; if the
+   CRM moves to `app.thetagcrm.com`, add that one as well, or Google shows `redirect_uri_mismatch`) and,
    for testing, `http://localhost:3000/api/auth/google/callback`. They must match exactly.
 2. Under **Audience**, click **Publish app**, or only listed test users can sign in.
 3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `APP_URL`, then restart. `/api/health` shows `"google": true`.
