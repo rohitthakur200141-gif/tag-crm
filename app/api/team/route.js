@@ -5,6 +5,8 @@ import { route, json, fail, readBody, text, parseDate } from '@/lib/api';
 import { permissionsFor } from '@/lib/permissions';
 import { audit } from '@/lib/audit';
 import { isId } from '@/lib/sales';
+import { sendTeamEmail } from '@/lib/tokens';
+import { emailLinkBase } from '@/lib/site';
 
 // GET: teammates. Owners and admins get everyone (with ?all=1 also people who were switched off); managers get
 // their teams; others get names only (for labels). Owners, admins and managers also see emails, roles and switches.
@@ -31,7 +33,7 @@ export const GET = route(async ({ request, user }) => {
 });
 
 // Owners and admins add a teammate: POST { name, email, password, role: agent | manager | admin, teamId? }.
-// The admin shares the starting password with them. Only active people take a seat.
+// They get an email to confirm their address; the admin shares the starting password with them. Only active people take a seat.
 export const POST = route(async ({ request, user }) => {
   const body = await readBody(request);
   const name = text(body?.name, 120);
@@ -61,5 +63,8 @@ export const POST = route(async ({ request, user }) => {
   if (result.full) return fail(`All ${user.access.seats} seats are in use. Add seats on the Plan & billing page, or switch someone off.`, 402);
   if (!result.member) return fail('Someone already uses this email.', 409);
   audit(user, 'team.add', `${name} (${email}) as ${role}`, result.member.id);
-  return json({ member: { ...result.member, leads: 0, callsToday: 0, active: true } }, 201);
+  // The account works even if the email can't go out right now.
+  const base = emailLinkBase(request);
+  const emailed = Boolean(base && (await sendTeamEmail(result.member, user, base).catch(() => null))?.ok);
+  return json({ member: { ...result.member, leads: 0, callsToday: 0, active: true }, emailed }, 201);
 }, { auth: 'admin', requires: 'team' });
