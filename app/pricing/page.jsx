@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import PlanCards from '../components/plan-cards';
-import { BrandMark } from '../components/shell';
+import { BrandMark, CrmWord } from '../components/shell';
 import { TRIAL_DAYS } from '@/lib/plans';
 import Robot from '../components/robot';
 import BlueBall from '../components/blue-ball';
@@ -11,7 +11,7 @@ export default function Pricing() {
   return (
     <>
       <header className="site-nav">
-        <Link href="/pricing" className="brand"><BrandMark /><span><strong>CRM</strong><small>by Taskaura Global</small></span></Link>
+        <Link href="/pricing" className="brand"><BrandMark /><span><CrmWord /><small>by Taskaura Global</small></span></Link>
         <nav>
           <Link href="/login" className="btn btn-ghost">Sign in</Link>
           <Link href="/signup" className="btn btn-primary">Start free trial</Link>

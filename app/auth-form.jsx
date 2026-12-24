@@ -3,13 +3,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from './components/icons';
-import { BrandMark } from './components/shell';
+import { BrandMark, CrmWord } from './components/shell';
 import Robot from './components/robot';
 import BlueBall from './components/blue-ball';
 import { unlock } from './components/voice';
 import { makeT } from '@/lib/i18n/translate';
 import { LANGUAGES, LANG_COOKIE } from '@/lib/i18n/languages';
-import { CHAT_BOT } from '@/lib/features';
+import { SIGN_IN_ROBOT } from '@/lib/features';
 
 // The language picker on the sign-in pages: remembered in a cookie (and saved to the profile once signed in).
 export function LanguagePick({ lang, label = 'Language' }) {
@@ -101,9 +101,9 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
     <div className="auth-page">
       <section className="auth-art" aria-label="About TAG CRM">
         <BlueBall className="ball-auth" points={5000} />
-        <Link href="/pricing" className="brand"><BrandMark /><span><strong>CRM</strong><small>{t('Calling workspace for sales teams')}</small></span></Link>
+        <Link href="/pricing" className="brand"><BrandMark /><span><CrmWord /><small>{t('Calling workspace for sales teams')}</small></span></Link>
         {/* Ask TAG, the 3D robot: floats beside the headline and talks in a hologram bubble. */}
-        {CHAT_BOT && <div className="aa-robot" aria-hidden="true">
+        {SIGN_IN_ROBOT && <div className="aa-robot" aria-hidden="true">
           <div className="aa-robot-glow" />
           <Robot className="aa-robot-3d" label="" />
           <div className="aa-bubble"><span className="ai-dot" /><span>Ask TAG<b>{t('“Call Priya first!”')}</b></span></div>
