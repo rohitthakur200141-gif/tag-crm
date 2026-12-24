@@ -1,7 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { isAdmin } from '@/lib/auth';
 import { route, json, fail, readBody, text } from '@/lib/api';
-import { MODEL, aiConfigured } from '@/lib/ai';
+import { MODEL, aiConfigured, aiName, claudeConfigured } from '@/lib/ai';
+import { GeminiError, chatGemini, geminiPaid, makeVeil, teamNames } from '@/lib/gemini';
 import {
   addReminder, agenda, bookVisit, cleanOffset, cleanZone, completeReminder, leadsNamedIn,
   parseWhen, searchLeads, setCallback, whenText,
@@ -12,7 +13,7 @@ import { maskPhone } from '@/lib/permissions';
 import { replyLanguageRule } from '@/lib/i18n/languages';
 
 // Ask TAG chat. It answers questions and takes actions: reminders, callbacks, site visits.
-// With ANTHROPIC_API_KEY set, Claude runs it with tools; otherwise built-in rules do.
+// With ANTHROPIC_API_KEY set, Claude runs it with tools; with GEMINI_API_KEY, Gemini does; otherwise built-in rules do.
 
 const systemFor = (setup, lang) => `You are Ask TAG, the AI assistant and robot inside TAG CRM, a calling CRM for sales teams in India.
 This company works in ${setup.label.toLowerCase()}. Its lead stages are: ${setup.stages.map(x => x.name).join(', ')}. Its main meeting is called a ${setup.terms.meeting}.
@@ -100,16 +101,35 @@ async function runTool(name, input, ctx) {
   }
 }
 
-async function withClaude(history, ctx) {
-  const client = new Anthropic();
+// The time and who is asking, in front of the last question. named: false leaves the person and company out (free Gemini key).
+function withContext(history, ctx, named = true) {
   const nowLocal = new Date().toLocaleString('en-IN', { timeZone: ctx.zone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   const sign = ctx.offset <= 0 ? '+' : '-';
   const abs = Math.abs(ctx.offset);
   const iso = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
-  const messages = [
+  const who = isAdmin(ctx.user) ? 'manager' : 'caller';
+  return [
     ...history.slice(0, -1),
-    { role: 'user', content: `[Now: ${nowLocal}, time zone ${ctx.zone} (UTC${iso}). User: ${ctx.user.name}, ${isAdmin(ctx.user) ? 'manager' : 'caller'}, company ${ctx.user.companyName}.]\n\n${history.at(-1).content}` },
+    { role: 'user', content: `[Now: ${nowLocal}, time zone ${ctx.zone} (UTC${iso}). User: ${named ? `${ctx.user.name}, ${who}, company ${ctx.user.companyName}` : who}.]\n\n${history.at(-1).content}` },
   ];
+}
+
+async function withGemini(history, ctx) {
+  const setup = setupOf(ctx.user);
+  let veil = null;
+  if (!geminiPaid()) {
+    const leads = (await Promise.all(history.map(m => leadsNamedIn(ctx.user, m.content)))).flat();
+    veil = makeVeil([...leads.map(l => l.name), ...await teamNames(ctx.user)]);
+  }
+  return chatGemini({
+    system: systemFor(setup, ctx.user.language), history: withContext(history, ctx, !veil), tools: TOOLS, veil,
+    runTool: (name, input) => runTool(name, input, ctx),
+  });
+}
+
+async function withClaude(history, ctx) {
+  const client = new Anthropic();
+  const messages = withContext(history, ctx);
   for (let turn = 0; turn < 8; turn++) {
     const response = await client.beta.messages.create({
       model: MODEL, max_tokens: 4000, system: systemFor(setupOf(ctx.user), ctx.user.language), tools: TOOLS, messages,
@@ -259,17 +279,19 @@ export const POST = route(async ({ request, user }) => {
 
   if (aiConfigured() && acting) {
     try {
-      const reply = await withClaude(history, ctx);
+      const reply = await (claudeConfigured() ? withClaude : withGemini)(history, ctx);
       if (reply) {
         // Buttons for leads the reply talks about.
         const pool = new Map(ctx.touched);
         if (ctx.agenda) for (const l of [...ctx.agenda.missed, ...ctx.agenda.today, ...ctx.agenda.fresh]) pool.set(l.id, l);
         const leads = [...pool.values()].filter(l => reply.includes(l.name)).slice(0, 6).map(ref);
-        return json({ reply, leads, actions: ctx.actions, by: 'claude' });
+        return json({ reply, leads, actions: ctx.actions, by: aiName() });
       }
     } catch (error) {
-      if (!(error instanceof Anthropic.APIError)) throw error;
-      console.error('Claude request failed:', error.status, error.message);
+      if (!(error instanceof Anthropic.APIError) && !(error instanceof GeminiError)) throw error;
+      console.error(`Ask TAG (${aiName()}) request failed:`, error.status, error.message);
+      // Something was already saved before the AI stopped answering: the rules below must not do it a second time.
+      if (ctx.actions.length) return json({ reply: 'Done, that is saved.', leads: [...ctx.touched.values()].slice(0, 6).map(ref), actions: ctx.actions, by: aiName() });
     }
   }
   const question = history.at(-1).content;

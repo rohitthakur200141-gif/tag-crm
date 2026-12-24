@@ -60,6 +60,8 @@ Ask TAG is the 3D robot assistant (Three.js, built from simple shapes in `app/co
 
 Without a key everything runs on built-in rules. To let Claude (model `claude-opus-5-5`) write the answers, set `ANTHROPIC_API_KEY` in `.env.local` and restart. Each AI action is one API request, billed to that key.
 
+**Google Gemini instead:** set `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)) and leave `ANTHROPIC_API_KEY` empty. Code: `lib/gemini.js`. On a free key Google may use and read what is sent, so in the chat known names, phone numbers and emails are swapped for codes and call notes are left out, and *Brief me*, *Tidy my notes* and *Write WhatsApp* stay on built-in rules. A name that is not in the CRM can't be recognised, so it is sent as typed, and report totals are sent too. For real customers turn on billing in Google and set `GEMINI_PAID=1`. When the free limit is reached, the built-in rules answer.
+
 ### Ask TAG as an assistant (reminders, today's plan, voice)
 
 - **Today tab**: missed callbacks (call these first), calls due today, site visits, reminders, best new leads and, for managers, who on the team is calling right now.

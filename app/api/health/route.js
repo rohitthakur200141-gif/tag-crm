@@ -1,4 +1,5 @@
 import { query } from '@/lib/db';
+import { aiConfigured } from '@/lib/ai';
 import { emailConfigured } from '@/lib/email';
 import { googleReady } from '@/lib/google';
 import { tagVoiceReady } from '@/lib/tag-voice';
@@ -14,7 +15,7 @@ export async function GET(request) {
     await query('SELECT 1');
     return Response.json({
       ok: true, db: 'up', ms: Date.now() - started,
-      email: emailConfigured(), google: googleReady(), ai: Boolean(process.env.ANTHROPIC_API_KEY), voice: tagVoiceReady(), appUrl: Boolean(process.env.APP_URL),
+      email: emailConfigured(), google: googleReady(), ai: aiConfigured(), voice: tagVoiceReady(), appUrl: Boolean(process.env.APP_URL),
     }, { headers: { 'cache-control': 'no-store' } });
   } catch {
     return Response.json({ ok: false, db: 'down' }, { status: 503, headers: { 'cache-control': 'no-store' } });
