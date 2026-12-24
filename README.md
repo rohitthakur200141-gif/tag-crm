@@ -62,6 +62,8 @@ Without a key everything runs on built-in rules. To let Claude (model `claude-op
 
 **Google Gemini instead:** set `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)) and leave `ANTHROPIC_API_KEY` empty. Code: `lib/gemini.js`. On a free key Google may use and read what is sent, so in the chat known names, phone numbers and emails are swapped for codes and call notes are left out, and *Brief me*, *Tidy my notes* and *Write WhatsApp* stay on built-in rules. A name that is not in the CRM can't be recognised, so it is sent as typed, and report totals are sent too. For real customers turn on billing in Google and set `GEMINI_PAID=1`. When the free limit is reached, the built-in rules answer.
 
+**Switched off for now:** the chat bot (robot button, chat window, spoken daily plan) is off in `lib/features.js`. Set `CHAT_BOT = true` to bring it back. Reminder, task and call pop-ups, lead scores and the AI buttons on a lead still work.
+
 ### Ask TAG as an assistant (reminders, today's plan, voice)
 
 - **Today tab**: missed callbacks (call these first), calls due today, site visits, reminders, best new leads and, for managers, who on the team is calling right now.

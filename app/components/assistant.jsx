@@ -5,6 +5,7 @@ import Icon from './icons';
 import Robot from './robot';
 import { api, leadsOthers, useSession } from './ui';
 import { setupOf } from '@/lib/industries';
+import { CHAT_BOT } from '@/lib/features';
 import { VOICE_STYLES, englishVoices, hasCustomVoice, hasTagVoice, listen, maySpeakNow, playClip, saveVoiceSettings, speak, stopSpeaking, voiceSettings } from './voice';
 
 const CHAT_KEY = 'tag.crm.tagi';
@@ -42,7 +43,7 @@ export default function Assistant() {
   const field = useRef(null);
   const stopListening = useRef(null);
 
-  const loadPlan = useCallback(() => api('/api/ai/agenda?' + zoneParams()).then(p => { setPlan(p); return p; }).catch(() => null), []);
+  const loadPlan = useCallback(async () => !CHAT_BOT ? null : api('/api/ai/agenda?' + zoneParams()).then(p => { setPlan(p); return p; }).catch(() => null), []);
   const changed = useCallback(() => { loadPlan(); window.dispatchEvent(new Event('tag:changed')); }, [loadPlan]);
 
   const playBriefing = useCallback(p => {
@@ -60,6 +61,7 @@ export default function Assistant() {
   // by itself where the browser allows that; otherwise at the first tap or key press.
   useEffect(() => {
     try { setMessages(JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]')); } catch { /* fresh */ }
+    if (!CHAT_BOT) return () => stopSpeaking();
     let cleanup = () => {}, gone = false;
     const begin = () => loadPlan().then(p => {
       if (!p || gone) return;
@@ -122,7 +124,7 @@ export default function Assistant() {
     const onChange = () => loadPlan();
     window.addEventListener('tag:saved', onChange);
     const key = e => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen(o => !o); }
+      if (CHAT_BOT && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen(o => !o); }
       if (e.key === 'Escape') { setOpen(false); stopSpeaking(); }
     };
     window.addEventListener('keydown', key);
@@ -198,15 +200,15 @@ export default function Assistant() {
         </div>
       )}
 
-      <button className={'tagi-fab' + (open ? ' on' : '') + (talking ? ' talking' : '')} onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={open ? 'Close Ask TAG' : 'Ask TAG, your AI assistant'}>
+      {CHAT_BOT && <button className={'tagi-fab' + (open ? ' on' : '') + (talking ? ' talking' : '')} onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={open ? 'Close Ask TAG' : 'Ask TAG, your AI assistant'}>
         {open ? <Icon name="x" /> : <Robot className="fab-robot" mood={mood} showRing={false} label="" />}
         {!open && <span className="fab-tip">Ask TAG <kbd>⌘K</kbd></span>}
         {!open && urgent > 0 && <span className="fab-count" aria-label={`${urgent} need attention`}>{urgent}</span>}
-      </button>
+      </button>}
 
       {!open && talking && <button className="btn btn-sm voice-stop" onClick={stopSpeaking}><Icon name="stop" size={14} />Stop voice</button>}
 
-      {open && (
+      {CHAT_BOT && open && (
         <section className="tagi-panel" role="dialog" aria-label="Ask TAG, AI assistant">
           <header>
             <span className={'tagi-face' + (talking ? ' talking' : '')}><Robot mood={mood} showRing={false} wave={false} label="" /></span>

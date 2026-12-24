@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { isAdmin } from '@/lib/auth';
 import { route, json, fail, readBody, text } from '@/lib/api';
+import { CHAT_BOT } from '@/lib/features';
 import { MODEL, aiConfigured, aiName, claudeConfigured } from '@/lib/ai';
 import { GeminiError, chatGemini, geminiPaid, makeVeil, teamNames } from '@/lib/gemini';
 import {
@@ -268,6 +269,7 @@ async function withRules(question, ctx) {
 
 // POST /api/ai/chat { messages: [{ role, content }], tzOffset, tz }
 export const POST = route(async ({ request, user }) => {
+  if (!CHAT_BOT) return fail('The chat bot is switched off.', 404);
   const body = await readBody(request);
   const history = (Array.isArray(body?.messages) ? body.messages : [])
     .filter(m => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string')
