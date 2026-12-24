@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Icon from '../components/icons';
 import { Modal, api, leadsOthers, relativeTime, useSession, useToast } from '../components/ui';
 import { TASK_KINDS } from '@/lib/automation-kinds';
+import ClashNotice from './clash';
 
 const toInput = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 const at = (days, hour) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(hour, 0, 0, 0); return d; };
@@ -19,18 +20,19 @@ export function TaskForm({ task, team = [], onClose, onSaved }) {
     title: task?.title ?? '', kind: task?.kind ?? 'call', due: toInput(task?.dueAt ? new Date(task.dueAt) : at(1, 11)), userId: task?.userId ?? user.id,
   });
   const [busy, setBusy] = useState(false);
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const [clash, setClash] = useState(null);
+  const set = (k, v) => { setClash(null); setForm(f => ({ ...f, [k]: v })); };
 
-  async function save(e) {
-    e.preventDefault();
-    setBusy(true);
-    const body = { title: form.title, kind: form.kind, dueAt: new Date(form.due).toISOString(), ...(admin ? { userId: form.userId } : {}),
+  async function save(e, due = form.due) {
+    e?.preventDefault();
+    setBusy(true); setClash(null);
+    const body = { title: form.title, kind: form.kind, dueAt: new Date(due).toISOString(), ...(admin ? { userId: form.userId } : {}),
       ...(!editing && task?.leadId ? { leadId: task.leadId } : {}), ...(!editing && task?.dealId ? { dealId: task.dealId } : {}) };
     try {
       const r = editing ? await api(`/api/tasks/${task.id}`, { method: 'PATCH', body }) : await api('/api/tasks', { method: 'POST', body });
       toast(editing ? 'Task saved' : 'Task added');
       onSaved(r.task);
-    } catch (err) { toast(err.message, true); setBusy(false); }
+    } catch (err) { if (err.data?.clash) setClash(err); else toast(err.message, true); setBusy(false); }
   }
 
   return (
@@ -43,7 +45,8 @@ export function TaskForm({ task, team = [], onClose, onSaved }) {
             <div className="chips-row">{TASK_KINDS.map(([id, label]) => <button key={id} type="button" className={'chip' + (form.kind === id ? ' on' : '')} onClick={() => set('kind', id)}>{label}</button>)}</div></div>
           <div className="full field"><label className="label" htmlFor="tk-due">Due</label>
             <div className="chips-row" style={{ marginBottom: 8 }}>{QUICK.map(([l, f]) => <button key={l} type="button" className="chip" onClick={() => set('due', toInput(f()))}>{l}</button>)}</div>
-            <input id="tk-due" className="input" type="datetime-local" value={form.due} onChange={e => set('due', e.target.value)} required /></div>
+            <input id="tk-due" className="input" type="datetime-local" value={form.due} onChange={e => set('due', e.target.value)} required />
+            <ClashNotice error={clash} onUse={iso => { const due = toInput(new Date(iso)); set('due', due); if (form.title.trim()) save(null, due); }} /></div>
           {admin && team.length > 1 && (
             <div className="full field"><label className="label" htmlFor="tk-who">For</label>
               <select id="tk-who" className="select" value={form.userId} onChange={e => set('userId', e.target.value)}>

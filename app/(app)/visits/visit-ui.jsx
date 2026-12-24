@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from '../../components/icons';
 import { Modal, api, leadsOthers, useSession, useToast } from '../../components/ui';
 import { LeadPicker } from '../deal-editor';
+import ClashNotice from '../clash';
 import { VISIT_STATUS, outcomesFor } from '@/lib/realty-kinds';
 import { setupOf } from '@/lib/industries';
 import { EARLY_HOURS, LATE_HOURS, distanceText, mapLink, parsePin, pinText } from '@/lib/field-kinds';
@@ -46,16 +47,18 @@ export function VisitForm({ visit, team = [], onClose, onSaved }) {
   });
   const [confirm, setConfirm] = useState(!editing);
   const [busy, setBusy] = useState(false);
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const [clash, setClash] = useState(null);
+  const set = (k, v) => { setClash(null); setForm(f => ({ ...f, [k]: v })); };
   useEffect(() => { if (homes) loadProjects().then(p => { setProjects(p); if (!form.projectId && p.length === 1) set('projectId', p[0].id); }).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function save(e) {
-    e.preventDefault();
+  async function save(e, { when = form.when, anyway = false } = {}) {
+    e?.preventDefault();
+    setClash(null);
     if (!editing && !lead) return toast('Choose the lead.', true);
     setBusy(true);
     const pin = parsePin(form.place);
     if (pin?.error) { setBusy(false); return toast(pin.error, true); }
-    const body = { scheduledAt: new Date(form.when).toISOString(), projectId: form.projectId || null, pickup: form.pickup, pickupAddress: form.pickupAddress, notes: form.notes,
+    const body = { scheduledAt: new Date(when).toISOString(), ...(anyway ? { allowClash: true } : {}), projectId: form.projectId || null, pickup: form.pickup, pickupAddress: form.pickupAddress, notes: form.notes,
       ...(user.field.on ? { place: form.place } : {}),
       ...(leadsOthers(user) ? { userId: form.userId } : {}), ...(editing ? {} : { leadId: lead.id }) };
     // Open the WhatsApp window now, inside the click, so the browser doesn't block it.
@@ -68,7 +71,7 @@ export function VisitForm({ visit, team = [], onClose, onSaved }) {
         catch (err) { win?.close(); toast(err.message, true); }
       }
       onSaved(r.visit);
-    } catch (err) { win?.close(); toast(err.message, true); setBusy(false); }
+    } catch (err) { win?.close(); if (err.data?.clash) setClash(err); else toast(err.message, true); setBusy(false); }
   }
 
   return (
@@ -78,7 +81,9 @@ export function VisitForm({ visit, team = [], onClose, onSaved }) {
           {!editing && !visit?.lead && <div className="full field"><span className="label">Lead</span><LeadPicker lead={lead} onPick={setLead} /></div>}
           <div className="full field"><label className="label" htmlFor="sv-when">When</label>
             <div className="chips-row" style={{ marginBottom: 8 }}>{QUICK.map(([l, f]) => <button key={l} type="button" className="chip" onClick={() => set('when', toInput(f()))}>{l}</button>)}</div>
-            <input id="sv-when" className="input" type="datetime-local" value={form.when} onChange={e => set('when', e.target.value)} required /></div>
+            <input id="sv-when" className="input" type="datetime-local" value={form.when} onChange={e => set('when', e.target.value)} required />
+            <ClashNotice error={clash} onUse={iso => { const when = toInput(new Date(iso)); set('when', when); save(null, { when }); }}
+              onAnyway={clash?.data.clash.kind === 'visit' ? () => save(null, { anyway: true }) : undefined} anywayLabel="Take both together" /></div>
           {homes && <div className="full field"><label className="label" htmlFor="sv-project">Project</label>
             <select id="sv-project" className="select" value={form.projectId} onChange={e => set('projectId', e.target.value)}>
               <option value="">{projects.length ? 'Choose a project' : 'No projects yet (add them in Inventory)'}</option>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}

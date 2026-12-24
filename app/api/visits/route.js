@@ -3,6 +3,7 @@ import { route, json, fail, readBody } from '@/lib/api';
 import { VISIT_COLUMNS, VISIT_FROM, VISIT_VISIBLE, findVisit, moveToMeeting, readVisit, visitArgs } from '@/lib/realty';
 import { assignable, findLead, maskLeads } from '@/lib/leads';
 import { isId } from '@/lib/sales';
+import { clashResponse, findClash } from '@/lib/busy';
 
 // GET ?from=ISO&to=ISO | ?leadId= &mine=1 &projectId=: site visits you can see.
 export const GET = route(async ({ request, user }) => {
@@ -34,6 +35,9 @@ export const POST = route(async ({ request, user }) => {
     host = body.userId;
   }
   const v = r.values;
+  // allowClash: two buyers shown the same site together.
+  const clash = body.allowClash !== true && await findClash(user, { userId: host, at: v.scheduled_at, leadId: lead.id });
+  if (clash) return clashResponse(user, clash);
   const { rows: [{ id }] } = await query(
     `INSERT INTO site_visits (company_id, lead_id, project_id, user_id, scheduled_at, pickup, pickup_address, notes, created_by, place_lat, place_lng)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,

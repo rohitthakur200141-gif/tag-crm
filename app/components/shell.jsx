@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { startPwa } from './pwa';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Icon from './icons';
@@ -16,6 +16,11 @@ import { TwoFactorGate } from '../(app)/settings/security';
 // The TAG logo (silver and gold letters, from the Taskaura Global logo).
 export function BrandMark() {
   return <img className="brand-logo" src="/brand/logo-mark.png" alt="TAG" width={520} height={232} />;
+}
+
+// “CRM” in the same silver and gold lettering as on the marketing website.
+export function CrmWord() {
+  return <img className="brand-crm" src="/brand/crm-lettering.svg" alt="CRM" width={336} height={120} />;
 }
 
 export default function Shell({ user, lang = 'en', dict, children }) {
@@ -34,9 +39,11 @@ export default function Shell({ user, lang = 'en', dict, children }) {
   }, []);
   // Phones and tablets: the menu slides in from the left when ≡ is tapped.
   const [menuOpen, setMenuOpen] = useState(false);
+  const [section, setSection] = useState(null); // the one open heading in the menu
   useEffect(() => { setMenuOpen(false); }, [path, view]);
   useEffect(() => {
     if (!menuOpen) return;
+    setSection(null);
     const menu = document.getElementById('app-menu');
     if (menu) menu.scrollTop = 0; // always open at the top
     const key = e => e.key === 'Escape' && setMenuOpen(false);
@@ -81,6 +88,18 @@ export default function Shell({ user, lang = 'en', dict, children }) {
     { href: '/tickets', label: t('Support'), icon: 'chat', on: path === '/tickets' }, // always last: the everyday screens come first
   ].filter(Boolean);
 
+  const sections = [
+    { id: 'calling', title: t('Calling'), icon: 'phone', items: links },
+    { id: 'sales', title: t('Sales'), icon: 'pipeline', items: sales },
+    { id: 'tools', title: t(setupOf(user).industry === 'real_estate' ? 'Real estate' : 'Tools'), icon: setupOf(user).industry === 'real_estate' ? 'building' : 'calendar', items: realty },
+    { id: 'messaging', title: t('Messaging'), icon: 'mail', items: messaging },
+    { id: 'manage', title: t('Manage'), icon: 'settings', items: manage },
+  ].filter(x => x.items.length);
+  // The section of the page you're on is open (computers, where the menu is always there). On phones ≡ starts with headings only.
+  const here = sections.find(x => x.items.some(l => l.on))?.id ?? null;
+  const [shownFor, setShownFor] = useState(undefined);
+  if (shownFor !== here) { setShownFor(here); setSection(here); }
+
   const trialPercent = access.plan === 'trial' ? Math.max(4, Math.min(100, (access.daysLeft / TRIAL_DAYS) * 100)) : 100;
 
   async function signOut() {
@@ -98,37 +117,27 @@ export default function Shell({ user, lang = 'en', dict, children }) {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
             <Link href="/" className="brand" aria-label={t('TAG CRM home')}><BrandMark /></Link>
-            <span className="mobile-title">{[...links, ...sales, ...realty, ...messaging, ...manage].find(l => l.on)?.label ?? ''}</span>
+            <span className="mobile-title">{sections.flatMap(x => x.items).find(l => l.on)?.label ?? ''}</span>
             <Link href="/settings" aria-label={t('Your profile and settings')}><Avatar name={user.name} size="sm" /></Link>
           </header>
           <div className={'menu-backdrop' + (menuOpen ? ' open' : '')} onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <aside id="app-menu" className={'sidebar' + (menuOpen ? ' open' : '')} onClick={e => { if (e.target.closest('a')) setMenuOpen(false); }}>
             <button className="menu-close" onClick={() => setMenuOpen(false)} aria-label={t('Close menu')}><Icon name="x" /></button>
-            <Link href="/" className="brand"><BrandMark /><span><strong>CRM</strong><small>{user.hasLogo && <img className="co-logo" src={`/api/company/logo?v=${new Date(user.logoUpdatedAt).getTime()}`} alt="" />}{user.companyName}</small></span></Link>
-            <div className="nav-label">{t('Calling')}</div>
-            <nav className="nav">
-              {links.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span></Link>)}
-            </nav>
-            <div className="nav-label">{t('Sales')}</div>
-            <nav className="nav">
-              {sales.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span></Link>)}
-            </nav>
-            {realty.length > 0 && <>
-              <div className="nav-label">{t(setupOf(user).industry === 'real_estate' ? 'Real estate' : 'Tools')}</div>
-              <nav className="nav">
-                {realty.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span></Link>)}
-              </nav>
-            </>}
-            <div className="nav-label">{t('Messaging')}</div>
-            <nav className="nav">
-              {messaging.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span></Link>)}
-            </nav>
-            {manage.length > 0 && <>
-              <div className="nav-label">{t('Manage')}</div>
-              <nav className="nav">
-                {manage.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span>{l.locked && <span className="lock">{t('Team')}</span>}</Link>)}
-              </nav>
-            </>}
+            <Link href="/" className="brand"><BrandMark /><span><CrmWord /><small>{user.hasLogo && <img className="co-logo" src={`/api/company/logo?v=${new Date(user.logoUpdatedAt).getTime()}`} alt="" />}{user.companyName}</small></span></Link>
+            {sections.map(({ id, title, icon, items }) => {
+              const open = section === id;
+              return (
+                <Fragment key={id}>
+                  <button type="button" className={'nav-head' + (open ? ' open' : '') + (items.some(l => l.on) ? ' here' : '')} onClick={() => setSection(open ? null : id)} aria-expanded={open} aria-controls={'nav-' + id}>
+                    <Icon name={icon} /><span className="txt">{title}</span>
+                    <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                  <nav id={'nav-' + id} className={'nav' + (open ? '' : ' shut')} aria-label={title}>
+                    {items.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span>{l.locked && <span className="lock">{t('Team')}</span>}</Link>)}
+                  </nav>
+                </Fragment>
+              );
+            })}
             {CHAT_BOT && <div className="ai-card">
               <span className="ai-dot" />
               <div><strong>{t('Ask TAG is on')}</strong><small>{t('Ranking leads live')} · <kbd>⌘K</kbd></small></div>

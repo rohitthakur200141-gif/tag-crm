@@ -4,6 +4,7 @@ import { assignable, findLead, maskLeads } from '@/lib/leads';
 import { route, json, fail, readBody } from '@/lib/api';
 import { TASK_COLUMNS, TASK_FROM, createTask, findTask, readTask } from '@/lib/tasks';
 import { findDeal, isId } from '@/lib/sales';
+import { TALK_KINDS, clashResponse, findClash } from '@/lib/busy';
 import { fireWebhooks } from '@/lib/webhooks';
 
 // GET ?scope=mine|all (all = everyone for owners and admins, the team for managers) &status=open|done &leadId= (every task on that lead you may see)
@@ -40,6 +41,8 @@ export const POST = route(async ({ request, user }) => {
   if (body.leadId && !lead) return fail('That lead was not found.');
   const deal = body.dealId ? await findDeal(user, body.dealId) : null;
   if (body.dealId && !deal) return fail('That deal was not found.');
+  const clash = TALK_KINDS.includes(v.kind) && await findClash(user, { userId, at: v.dueAt, leadId: lead?.id });
+  if (clash) return clashResponse(user, clash);
   const id = await createTask(user.companyId, { userId, createdBy: user.id, leadId: lead?.id ?? null, dealId: deal?.id ?? null, ...v });
   const task = await findTask(user, id);
   fireWebhooks(user.companyId, 'task.created', { id, title: task.title, kind: task.kind, dueAt: task.dueAt, for: task.userName, lead: task.leadName, by: user.name });

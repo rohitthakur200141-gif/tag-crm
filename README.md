@@ -52,6 +52,9 @@ Leads saved by the earlier browser-only pilot are offered for a one-click move i
 `sample-data/` has files to try the importer: an Excel sheet (40 leads, plus 2 repeats and 1 row without a number), a CSV, phone contacts (.vcf), a PDF and text to paste.
 All numbers are fictional (+1 212-555-01xx, a range reserved for films and tests) and emails use example.com, so nothing reaches a real person.
 
+## No double booking
+One person can't have two calls or meetings starting at the same minute. Checked for Call and Meeting tasks, callbacks and visits (`lib/busy.js`); the form names who is already booked and offers the next free time, 10 minutes at a time. Teammates can still call at the same time as each other, and two buyers can share one visit (*Take both together*). Not checked: other task types, reminders, "not picked up" retries, file imports, tasks made by automations, and leads moved to someone else in bulk.
+
 ## AI (Ask TAG)
 Ask TAG is the 3D robot assistant (Three.js, built from simple shapes in `app/components/robot.jsx`).
 - **AI priority score** for every lead (status, due callbacks, fresh leads, missed calls, urgency). The queue can sort by it.
