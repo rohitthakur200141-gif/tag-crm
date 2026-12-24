@@ -21,7 +21,7 @@ export const POST = route(async ({ request, user, params }) => {
 
   // Reuse an unsent link for the same lead and property, so retyping doesn't pile up rows.
   const { rows: [open] } = await query(
-    `SELECT id, token FROM property_shares WHERE property_id = $1 AND user_id = $2 AND sent_at IS NULL
+    `SELECT id, token FROM property_shares WHERE property_id = $1 AND user_id = $2 AND sent_at IS NULL AND bundle IS NULL
         AND lead_id IS NOT DISTINCT FROM $3 AND phone IS NOT DISTINCT FROM $4 ORDER BY created_at DESC LIMIT 1`,
     [property.id, user.id, lead?.id ?? null, phone]);
   const share = open ?? (await query(

@@ -83,6 +83,7 @@ Without a key everything runs on built-in rules. To let Claude (model `claude-op
 - **Upload many brochures** (or drop PDFs on the page): one property per PDF. Ask TAG reads each brochure to fill in BHK, price, location and highlights (better with `ANTHROPIC_API_KEY`), and uses the first page as the cover.
 - **Keep it**: long term, or short term until a date. When the date passes, the listing moves to "Ended", can't be shared, and its links show "no longer available".
 - **Share**: pick a lead, type a number, or choose the chat in WhatsApp. The message has a time-based greeting, the highlights, your signature and a link to a property page (photos, brochure download, map, call/WhatsApp buttons). On phones, "Send PDF too" attaches the brochure file itself.
+- **Several at once**: tick two or more (up to 20) on the Brochures page, or in "Send brochure" on the call screen, and star the ones you recommend. The customer gets one link (`/picks/<code>`) with all of them, recommended ones first; each opens its own page. Opens are counted for every property separately. Code: `app/api/properties/share`, `app/picks`, `property_shares.bundle`.
 - **Linked to leads**: "Send brochure" on the call screen; each lead shows the brochures sent, by whom, and how many times the buyer opened the page (link previews and your own team's views are not counted).
 - Files are stored in the database (PDF up to 25 MB, photos shrunk before upload). Set `APP_URL` in production so links point to your public address.
 
