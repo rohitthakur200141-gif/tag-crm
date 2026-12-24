@@ -3,6 +3,7 @@ import { findLead, maskLead } from '@/lib/leads';
 import { route, json, fail, readBody, text, parseDate } from '@/lib/api';
 import { setupOf, stageNames, typeOf } from '@/lib/industries';
 import { fireAutomations } from '@/lib/automations';
+import { clashResponse, findClash } from '@/lib/busy';
 import { fireWebhooks, leadPayload } from '@/lib/webhooks';
 
 // Call history for one lead, newest first.
@@ -36,6 +37,13 @@ export const POST = route(async ({ request, user, params }) => {
   const notes = text(body.notes, 5000);
   const seconds = Number(body.durationSec);
   const duration = Number.isInteger(seconds) && seconds > 0 && seconds <= 6 * 3600 ? seconds : null;
+
+  // A promised callback needs a free time. "Not picked up" retries are only a list to work through, so they may share one.
+  const sameTime = next && lead.nextCallAt && Math.floor(new Date(next) / 6e4) === Math.floor(new Date(lead.nextCallAt) / 6e4);
+  if (next && !sameTime && typeOf(setupOf(user).stages, body.status) !== 'noanswer') {
+    const clash = await findClash(user, { userId: lead.assignedTo ?? user.id, at: next, leadId: lead.id });
+    if (clash) return clashResponse(user, clash);
+  }
 
   await transaction(async q => {
     await q(

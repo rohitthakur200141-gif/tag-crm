@@ -4,6 +4,7 @@ import { findVisit, readVisit } from '@/lib/realty';
 import { assignable, maskLeads } from '@/lib/leads';
 import { leadsOthers } from '@/lib/auth';
 import { fieldSettings } from '@/lib/field';
+import { clashResponse, findClash } from '@/lib/busy';
 
 // PATCH: reschedule (scheduledAt), change project / host / pickup / notes, or record what happened (status, outcome).
 export const PATCH = route(async ({ request, user, params }) => {
@@ -24,6 +25,10 @@ export const PATCH = route(async ({ request, user, params }) => {
     if (field.on && field.required) return fail('Tap “I’ve arrived” at the visit first: your company asks for a GPS check-in.', 409);
   }
   const moved = v.scheduled_at && new Date(v.scheduled_at).getTime() !== new Date(visit.scheduledAt).getTime();
+  if ((moved || v.user_id) && !['done', 'no_show', 'cancelled'].includes(v.status ?? (moved ? 'scheduled' : visit.status)) && body.allowClash !== true) {
+    const clash = await findClash(user, { userId: v.user_id ?? visit.userId, at: v.scheduled_at ?? visit.scheduledAt, leadId: visit.leadId, visitId: visit.id });
+    if (clash) return clashResponse(user, clash);
+  }
   const sets = [], args = [visit.id, user.companyId];
   for (const k of ['scheduled_at', 'project_id', 'user_id', 'pickup', 'pickup_address', 'notes', 'status', 'outcome', 'place_lat', 'place_lng']) {
     if (v[k] !== undefined) { args.push(v[k]); sets.push(`${k} = $${args.length}`); }

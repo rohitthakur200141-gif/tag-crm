@@ -10,6 +10,7 @@ import LeadFields from './lead-fields';
 import { LeadDeals } from './deal-editor';
 import LeadMessages, { useMessaging } from './lead-messages';
 import LeadTasks from './lead-tasks';
+import ClashNotice from './clash';
 import LeadRealty from './lead-realty';
 import LeadMeetings from './lead-meetings';
 import LeadPrivacy, { ContactBanner, ContactCheck } from './lead-privacy';
@@ -308,12 +309,13 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
   const [when, setWhen] = useState(saved?.when ?? toInput(lead.nextCallAt));
   const [chance, setChance] = useState(saved?.chance !== undefined ? saved.chance : lead.chance ?? null);
   const [retry, setRetry] = useState(saved?.retry !== undefined ? saved.retry : lead.retryAt ?? null); // second reminder
+  const [clash, setClash] = useState(null); // already busy at the chosen callback time
   const planned = useRef(retry ? when : null); // the callback time the plan filled in
   const missed = typeOf(STATUSES, status) === 'noanswer';
   const planOn = missed && planned.current !== null && planned.current === when;
   function planRetry() { const p = retryPlan(lead); planned.current = p.when; setWhen(p.when); setRetry(p.retry); }
   function dropRetry() { if (planned.current !== null && planned.current === when) setWhen(''); planned.current = null; setRetry(null); }
-  function pickWhen(value) { planned.current = null; setRetry(null); setWhen(value); }
+  function pickWhen(value) { setClash(null); planned.current = null; setRetry(null); setWhen(value); }
   function pickStatus(name) {
     setStatus(name);
     if (typeOf(STATUSES, name) === 'noanswer') planRetry(); else dropRetry();
@@ -391,7 +393,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
 
   const save = useCallback(async advance => {
     if (busy || !canWork) return;
-    setBusy(true);
+    setBusy(true); setClash(null);
     try {
       await api(`/api/leads/${lead.id}/calls`, { method: 'POST', body: { status, notes, nextCallAt: fromInput(when), retryAt: retry, chance, durationSec: duration ?? undefined } });
       drafts.set(lead.id, null);
@@ -403,6 +405,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
       setBusy(false);
       loadHistory();
     } catch (e) {
+      if (e.data?.clash) setClash(e);
       toast(e.message, true);
       setBusy(false);
     }
@@ -497,6 +500,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
             })}
           </div>
           {when && !planOn && <p className="hint" style={{ margin: '6px 0 0' }}>Callback set for {fullTime(fromInput(when))}. <button className="link-btn" onClick={() => pickWhen('')}>Clear</button></p>}
+          <ClashNotice error={clash} onUse={iso => pickWhen(toInput(iso))} />
           <div className="row">
             <button className="btn" onClick={() => { setAfterCall(null); setTimeout(() => notesRef.current?.focus(), 100); }}>More details</button>
             <button className="btn btn-primary" disabled={busy} onClick={() => save(true)}>{busy ? <span className="spinner" /> : <Icon name="arrow" />}Save &amp; next lead</button>
@@ -544,6 +548,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
           <input type="datetime-local" className="input" value={when} onChange={e => pickWhen(e.target.value)} aria-label="Next callback date and time" />
           {when && <button className="btn btn-ghost btn-sm" onClick={() => pickWhen('')}>Clear</button>}
         </div>
+        <ClashNotice error={clash} onUse={iso => pickWhen(toInput(iso))} />
         {admin && team.length > 0 && (
           <div style={{ marginTop: 16, maxWidth: 260 }}>
             <label className="label" htmlFor="owner">Assigned to</label>
