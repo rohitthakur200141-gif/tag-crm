@@ -73,16 +73,32 @@ export default function BlueBall({ className = '', points: wanted = 3400, follow
 
     const size = () => {
       const px = max(1, floor(el.clientWidth * min(devicePixelRatio || 1, el.clientWidth > 420 ? 1.35 : 2)));
-      if (field.width !== px) { field.width = field.height = px; return true; }
+      if (field.width !== px || field.height !== px) { field.width = field.height = px; return true; }
       return false;
     };
-    // Keep the ball centred on the page's header, which moves down when a notice shows above it.
+    // Keep the ball on the page's header, which moves down when a notice shows above it. It never starts above the
+    // header, so nothing cuts its top; cards it reaches below become see-through just there (.card[data-over-ball]).
+    let covered = [];
+    const uncover = () => { covered.forEach(card => card.removeAttribute('data-over-ball')); covered = []; };
     const place = now => {
       if (!follow || now - placedAt < 400) return;
       placedAt = now;
       const head = el.parentElement?.querySelector('.page-head');
-      const top = head ? head.offsetTop + min(head.offsetHeight, 260) / 2 - el.clientHeight / 2 : -20;
+      const side = el.clientHeight, radius = side * 0.43; // the dots reach a little past the ball's own edge (0.36)
+      const top = head ? max(head.offsetTop + min(head.offsetHeight, 300) / 2 - side / 2, head.offsetTop - (side / 2 - radius)) : 0;
       el.style.top = `${Math.round(top)}px`;
+      const b = el.getBoundingClientRect(), x = b.left + side / 2, y = b.top + side / 2;
+      const reached = [...el.parentElement.querySelectorAll('.card')].filter(card => {
+        const r = card.getBoundingClientRect();
+        if (!r.width || hypot(x - clamp(x, r.left, r.right), y - clamp(y, r.top, r.bottom)) >= radius) return false;
+        card.style.setProperty('--ball-x', `${Math.round(x - r.left)}px`);
+        card.style.setProperty('--ball-y', `${Math.round(y - r.top)}px`);
+        card.style.setProperty('--ball-r', `${Math.round(radius)}px`);
+        return true;
+      });
+      covered.forEach(card => { if (!reached.includes(card)) card.removeAttribute('data-over-ball'); });
+      reached.forEach(card => card.setAttribute('data-over-ball', ''));
+      covered = reached;
     };
     function draw(now) {
       frame = 0;
@@ -141,7 +157,7 @@ export default function BlueBall({ className = '', points: wanted = 3400, follow
     if (follow && el.parentElement) resized.observe(el.parentElement);
     movedAt = performance.now();
     draw(movedAt); // at once, so the ball is there before heavier things (the robot) load
-    return () => { events.abort(); seen.disconnect(); resized.disconnect(); cancelAnimationFrame(frame); visible = false; };
+    return () => { events.abort(); seen.disconnect(); resized.disconnect(); cancelAnimationFrame(frame); visible = false; uncover(); };
   }, [wanted, follow, still]);
 
   return <div ref={box} className={'ball ' + className} aria-hidden="true"><canvas ref={canvas} /></div>;
