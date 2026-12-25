@@ -2527,12 +2527,15 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
 .main { position: relative; overflow-x: clip; }
 .ball { position: absolute; pointer-events: none; aspect-ratio: 1; }
 .ball canvas { display: block; width: 100%; height: 100%; }
-.ball-main { z-index: -1; right: 0; top: 0; width: 340px; }
+.ball-main { z-index: -1; right: 0; top: 0; width: 300px; }
+/* A card the ball reaches: see-through where the ball is, white everywhere else. */
+.main .card[data-over-ball] { background: radial-gradient(circle at var(--ball-x) var(--ball-y), rgba(255, 255, 255, .38) var(--ball-r), #fff calc(var(--ball-r) + 34px)); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 8px #fff; }
+.main .card[data-over-ball] :is(.btn, .badge, .ico) { text-shadow: none; }
 .ball-auth { width: clamp(340px, 31vw, 480px); right: -110px; top: -50px; }
 .ball-hero { z-index: -1; width: min(44vw, 560px); right: 0; top: 50%; translate: 0 -50%; }
 .ball-phone { display: none; }
 @media (max-width: 980px) {
-  .ball-main { width: 210px; right: -40px; opacity: .5; }
+  .ball-main { width: 200px; right: 0; opacity: .5; }
   .auth-side { position: relative; isolation: isolate; overflow-x: clip; }
   .ball-phone { display: block; z-index: -1; width: 300px; left: 50%; top: -60px; margin-left: -150px; opacity: .8; }
 }
