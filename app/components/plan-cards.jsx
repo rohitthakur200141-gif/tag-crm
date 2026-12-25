@@ -4,13 +4,14 @@ import Link from 'next/link';
 import Icon from './icons';
 import { BULK, PLANS, PLAN_DAYS, TRIAL_DAYS, quote } from '@/lib/plans';
 import { rupees } from './ui';
-import AutomationAddon from './automation-addon';
+import ExpertServices, { ExpertForm } from './expert-services';
 
 // trial: the buttons start the free trial with auto-pay (28-day plans only). autopay: the public page says the trial needs it.
 // Plan picker. In the app, onChoose(plan, seats, period) starts checkout; on the public page, buttons link to sign-up.
-export default function PlanCards({ onChoose, current, minSeats = 2, busy, company, trial = false, autopay = false }) {
+export default function PlanCards({ onChoose, current, minSeats = 2, busy, company, person, trial = false, autopay = false }) {
   const [picked, setPeriod] = useState('month');
   const period = trial ? 'month' : picked;
+  const [expert, setExpert] = useState(false);
   const [seats, setSeats] = useState(Math.max(minSeats, 3));
   useEffect(() => { setSeats(s => Math.max(s, minSeats)); }, [minSeats]); // never offer fewer seats than current users
   const team = PLANS.team;
@@ -78,16 +79,18 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
           );
         })}
         <div className="plan dark">
-          <span className="badge badge-amber ribbon">Coming soon</span>
+          <span className="badge badge-dark ribbon"><Icon name="spark" size={12} />Made for you</span>
           <h3>{PLANS.business.name}</h3>
           <p className="tagline">{PLANS.business.tagline}</p>
           <div className="price"><b>Custom</b></div>
-          <div className="sub">Built with you, priced for your team</div>
+          <div className="sub">We build these on request. The price depends on what you need.</div>
           <ul>{PLANS.business.features.map(f => <li key={f}><Icon name="check" />{f}</li>)}</ul>
-          <button className="btn btn-lg btn-block" disabled>Join the waitlist soon</button>
+          <button className="btn btn-lg btn-block btn-dark" onClick={() => setExpert(true)}><Icon name="calendar" />Schedule an appointment</button>
+          <p className="hint" style={{ marginTop: 10, textAlign: 'center' }}>Talk to our expert. We’ll call to confirm the time.</p>
         </div>
       </div>
-      <AutomationAddon company={company} />
+      <ExpertServices company={company} person={person} />
+      {expert && <ExpertForm service="Premium plan" company={company} person={person} onClose={() => setExpert(false)} />}
     </>
   );
 }

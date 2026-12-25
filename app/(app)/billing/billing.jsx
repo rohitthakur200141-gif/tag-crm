@@ -224,7 +224,7 @@ export default function Billing() {
         </div>
       )}
 
-      <PlanCards trial={trial} onChoose={trial ? (plan, seats) => { setError(''); setSetup({ kind: 'trial', plan, seats }); } : choose} current={access} company={user.companyName} minSeats={Math.max(2, info?.users ?? 2)} busy={busy} />
+      <PlanCards trial={trial} onChoose={trial ? (plan, seats) => { setError(''); setSetup({ kind: 'trial', plan, seats }); } : choose} current={access} company={user.companyName} person={user} minSeats={Math.max(2, info?.users ?? 2)} busy={busy} />
 
       {info?.payments?.length > 0 && (
         <div className="card" style={{ marginTop: 26 }}>

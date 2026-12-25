@@ -5,7 +5,7 @@ import { Empty, Modal, api, relativeTime, useSession, useStages, useToast } from
 import { ACTIONS, DUE_CHOICES, TASK_KINDS, TRIGGERS, triggerLabel } from '@/lib/automation-kinds';
 import { CHANNELS } from '@/lib/placeholders';
 import { forgetMessaging } from '../lead-messages';
-import AutomationAddon from '../../components/automation-addon';
+import ExpertServices from '../../components/expert-services';
 
 // Ready-made rules to start from.
 const RECIPES = [
@@ -49,7 +49,7 @@ export default function Automations() {
           <p>Messages, tasks and alerts that happen by themselves. Our team sets it up for you, then switches it on here.</p>
         </div></div>
         {saved > 0 && <div className="notice info" style={{ marginBottom: 16 }}><Icon name="info" /><div className="grow">You have {saved} saved automation{saved === 1 ? '' : 's'}. {saved === 1 ? 'It is' : 'They are'} kept, but not running.</div></div>}
-        <AutomationAddon company={user.companyName} />
+        <ExpertServices company={user.companyName} person={user} />
       </>
     );
   }

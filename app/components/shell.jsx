@@ -84,6 +84,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
   const manage = [
     leadsOthers(user) && { href: '/team', label: t('Team'), icon: 'users', on: path === '/team', locked: !access.features.team },
     admin && { href: '/billing', label: t('Plan & billing'), icon: 'card', on: path === '/billing' },
+    admin && { href: '/services', label: t('Expert services'), icon: 'spark', on: path === '/services' },
     { href: '/settings', label: t('Settings'), icon: 'settings', on: path === '/settings' },
     { href: '/tickets', label: t('Support'), icon: 'chat', on: path === '/tickets' }, // always last: the everyday screens come first
   ].filter(Boolean);

@@ -24,7 +24,8 @@ See `.env.example` for every setting.
 Plans live in `lib/plans.js` (prices, seat limits, features). New companies get a 5-day trial with Team features. A plan lasts 28 days (`PLAN_DAYS`), or a year when paid yearly.
 - **Calling** ₹999 for 28 days (₹799/month paid yearly), 1 user: calling queue, all import types, notes, follow-ups.
 - **Team** ₹1,199 per user for 28 days (₹999 paid yearly): adds teammates, lead assignment and the manager view. 6 or more users get 10% off the whole bill.
-- **Business**: shown as coming soon.
+- **Premium**: extra features built on request. Customers book an appointment with our expert (`/api/expert` emails `SUPPORT_EMAIL`).
+- **Expert services** (`SERVICES` in `lib/plans.js`, menu: Manage): automation, website (from ₹41,000), app, software, Meta ads (from ₹21,000 a month).
 When a plan ends, leads stay visible but calling and importing pause, and teammates are locked out until renewal.
 
 Checkout uses Cashfree when `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` are set (`lib/cashfree.js`), or Razorpay when `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are; each payment is a one-off order that extends the plan by 28 days or a year.
