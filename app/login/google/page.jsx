@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
+import { autopayOn } from '@/lib/cashfree';
 import { googlePerson } from '@/lib/google';
 import { dictFor, pageLang, serverT } from '@/lib/i18n/server';
 import { INDUSTRIES } from '@/lib/industries';
@@ -18,7 +19,7 @@ export default async function GoogleStep() {
   const t = serverT(lang);
   const shared = { lang, dict: dictFor(lang), endpoint: '/api/auth/google/finish', footer: <><a href={`/api/auth/google?lang=${lang}`}>{t('Choose another Google account')}</a> · <a href="/login">{t('Back to sign in')}</a></> };
   if (person.step === 'signup') {
-    return <AuthForm {...shared} title={t('You’re new here')} subtitle={t('{email} has no TAG CRM account yet. Create your company below, or choose another Google account.', { email: person.email })} submit={t('Create my account')}
+    return <AuthForm {...shared} title={t('You’re new here')} subtitle={t('{email} has no TAG CRM account yet. Create your company below, or choose another Google account.', { email: person.email })} submit={t('Create my account')} after={autopayOn() ? '/billing' : '/'}
       note={t('Is your team already on TAG CRM? Don’t create a company here. Ask your admin to add this email on the Team page.')}
       fields={[
         { name: 'company', label: t('Company name'), autoComplete: 'organization', placeholder: t('e.g. Sharma Dental Clinic') },

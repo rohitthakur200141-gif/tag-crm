@@ -202,7 +202,7 @@ export function VisitRow({ visit, showLead = true, onOutcome, onEdit, onChanged 
       <VisitStatus visit={visit} />
       <span className="visit-actions">
         <CheckInButtons visit={visit} onChanged={onChanged} onOutcome={onOutcome} />
-        {upcoming && new Date(visit.scheduledAt) > new Date() && <button className="btn btn-sm btn-wa" onClick={() => remind('whatsapp')} title={visit.confirmSentAt ? 'Send a reminder' : 'Send the confirmation'}><Icon name="chat" />{visit.confirmSentAt ? 'Remind' : 'Confirm'}</button>}
+        {upcoming && new Date(visit.scheduledAt) > new Date() && <button className="btn btn-sm btn-wa" onClick={() => remind('whatsapp')} title={visit.confirmSentAt ? 'Send a reminder' : 'Send the confirmation'}><Icon name="whatsapp" />{visit.confirmSentAt ? 'Remind' : 'Confirm'}</button>}
         {onOutcome && <button className="btn btn-sm" onClick={() => onOutcome(visit)}>{upcoming ? 'Outcome' : 'Change'}</button>}
         {onEdit && upcoming && <button className="icon-btn small" onClick={() => onEdit(visit)} aria-label="Reschedule"><Icon name="edit" size={14} /></button>}
       </span>

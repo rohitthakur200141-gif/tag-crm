@@ -273,7 +273,7 @@ export default function ShareDialog({ property: givenProperty, chosen, lead: giv
             <div className="share-actions">
               <a className={'btn btn-wa btn-lg' + (share ? '' : ' disabled')} aria-disabled={!share} href={share ? waLink(recipientPhone, message) : undefined}
                 target="_blank" rel="noopener noreferrer" onClick={e => { if (!share) e.preventDefault(); else sent(); }}>
-                <Icon name="chat" />Send on WhatsApp
+                <Icon name="whatsapp" />Send on WhatsApp
               </a>
               {canShareFile && !many && property.brochures.length > 0 && (
                 <button className="btn btn-lg" disabled={!share || busy} onClick={sendFile}>{busy ? <span className="spinner" /> : <Icon name="file" />}Send PDF too</button>

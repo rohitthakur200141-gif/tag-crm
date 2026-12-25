@@ -193,7 +193,7 @@ export default function Leads() {
             <button className="btn btn-sm" disabled={!canWork} onClick={() => setDialog({ kind: 'removeTag' })}>Remove tag</button>
             <button className="btn btn-sm" disabled={!canWork} onClick={() => setDialog({ kind: 'source' })}><Icon name="globe" />Source</button>
             {admin && teamOn && <button className="btn btn-sm" disabled={!canWork} onClick={() => setDialog({ kind: 'assign' })}><Icon name="users" />Assign</button>}
-            <button className="btn btn-sm btn-wa" onClick={() => setDialog({ kind: 'whatsapp' })}><Icon name="chat" />WhatsApp</button>
+            <button className="btn btn-sm btn-wa" onClick={() => setDialog({ kind: 'whatsapp' })}><Icon name="whatsapp" />WhatsApp</button>
             {user.perms?.export && <button className="btn btn-sm" onClick={() => exportPicked('xlsx')}><Icon name="download" />Export</button>}
             {picked.size >= 2 && picked.size <= 10 && <button className="btn btn-sm" disabled={!canWork} onClick={() => setDialog({ kind: 'merge' })}><Icon name="merge" />Merge</button>}
             {user.perms?.delete && <button className="btn btn-sm btn-danger" onClick={() => setDialog({ kind: 'delete' })}><Icon name="trash" />Delete</button>}
@@ -346,7 +346,7 @@ function WhatsAppQueue({ leads, user, onClose }) {
           <label className="label" htmlFor="wa-text">Message <span className="hint">({'{name}'} becomes each person’s first name)</span></label>
           <textarea id="wa-text" className="textarea" rows={6} value={text} onChange={e => setText(e.target.value)} maxLength={1500} />
           <p className="hint" style={{ marginTop: 8 }}><Icon name="info" size={13} /> WhatsApp opens one chat at a time with this message typed in. Press send there, come back and click <b>Next</b>. Sending automatically to many people needs the WhatsApp Business API (coming later).</p>
-          <div className="row"><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-wa" disabled={!text.trim()} onClick={next}><Icon name="chat" />Start with {leads[0].name.split(' ')[0]}</button></div>
+          <div className="row"><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-wa" disabled={!text.trim()} onClick={next}><Icon name="whatsapp" />Start with {leads[0].name.split(' ')[0]}</button></div>
         </>
       ) : index < leads.length ? (
         <>

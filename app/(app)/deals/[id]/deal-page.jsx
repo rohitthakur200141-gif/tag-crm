@@ -139,7 +139,7 @@ function Documents({ deal, canWork }) {
                     {canWork && editable && <button className="btn btn-sm" onClick={() => setEditing(d)}><Icon name="edit" />Edit</button>}
                     {canWork && d.kind === 'invoice' && d.status === 'draft' && <button className="btn btn-sm btn-primary" onClick={() => act(d, 'issue')}>Issue</button>}
                     {canWork && (d.kind === 'quote' || d.status === 'issued') && d.status !== 'cancelled' && <>
-                      <button className="btn btn-sm btn-wa" onClick={() => share(d, 'whatsapp')}><Icon name="chat" />WhatsApp</button>
+                      <button className="btn btn-sm btn-wa" onClick={() => share(d, 'whatsapp')}><Icon name="whatsapp" />WhatsApp</button>
                       <button className="btn btn-sm" onClick={() => share(d, 'email')}><Icon name="mail" />Email</button>
                     </>}
                     {canWork && d.kind === 'quote' && d.status === 'sent' && <><button className="btn btn-sm" onClick={() => act(d, 'accepted')}>Accepted</button><button className="btn btn-sm" onClick={() => act(d, 'rejected')}>Rejected</button></>}

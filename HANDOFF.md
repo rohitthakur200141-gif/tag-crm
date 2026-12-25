@@ -48,7 +48,7 @@
 
 ### Decisions already made (don't ask again)
 - Domain is **thetagcrm.com**. The owner sometimes says "tagcrm.com"; that belongs to someone else.
-- Free trial is **5 days**. No GST for now. Automation is a paid add-on at a one-time price.
+- Free trial is **5 days**. A paid plan lasts **28 days** (yearly: 1 year). With `AUTOPAY=1` the trial needs Cashfree auto-pay first (`lib/autopay.js`; DEPLOY.md, "Auto-pay for the free trial"). No GST for now. Automation is a paid add-on at a one-time price.
 - **No invented reviews, client numbers or company logos.** The owner agreed to the honest early-customer offer instead.
 - **Every finished change goes to GitHub first** (test it, check for secrets, commit and push). **Then always ask the owner before putting it on the live server.** Never update the server without a yes for that change.
 - Never test on the owner's data in `.data`. Use a throwaway `PGLITE_DIR` with `RESEND_API_KEY=` empty.
@@ -105,7 +105,8 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - **Plans** (`lib/plans.js`): Trial (5 days, Team features; schema v26 sets the default), Calling (1 user), Team (per user). Gate team features with `user.access.features.team`.
 - **Icons:** `<Icon name="…" />` from `app/components/icons.jsx`. Add new ones there as small inline SVG paths.
 - **Navigation:** `app/components/shell.jsx` has these sections:
-  - Calling: Call queue, Follow-ups, All leads, Tasks, Import, Lead sources (admins), Brochures
+  - Calling: Call queue, Follow-ups, All leads, Tasks, Import, Brochures
+  - Connect apps (admins): Lead sources, Facebook & Instagram (`/sources?app=facebook`), WhatsApp, email & SMS (`/channels`)
   - Messaging: Templates, Automations (admins)
   - Sales: Deals, Accounts, Reports
   - Manage: Team, Plan & billing, Settings
@@ -137,7 +138,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 **Core:**
 - Company sign-up and sign-in, with scrypt passwords, database sessions and an httpOnly cookie.
 - Roles: owner, admin, agent. Team page and seat-based plans.
-- Razorpay checkout, with a test mode.
+- **Cashfree** checkout for plans (`lib/cashfree.js`, `/api/hooks/cashfree`, 25 Dec 2026), or Razorpay when there are no Cashfree keys; with a test mode. Setup: DEPLOY.md "Payments with Cashfree".
 
 **Calling:**
 - Call queue with an AI priority score.
@@ -200,11 +201,11 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - Fixed: the sidebar crashed every page for non-admin teammates (an admin-only link was `false`).
 
 **Group 5 (messaging and automations), done:**
-- **Channels** per company (`lib/channels.js`, Settings → Messaging & calling, admins): WhatsApp Cloud API, email via the company's Resend key, SMS via MSG91 (DLT), cloud telephony (Exotel, Twilio). Secrets are stored in `channels.secrets` and never sent to the browser.
+- **Channels** per company (`lib/channels.js`, Connect apps → WhatsApp, email & SMS, admins): WhatsApp Cloud API, email via the company's Resend key, SMS via MSG91 (DLT), cloud telephony (Exotel, Twilio). Secrets are stored in `channels.secrets` and never sent to the browser.
 - **Templates** (`/templates`, `lib/templates.js`, `lib/placeholders.js`): `{first_name}`, `{agent}`, any lead field like `{project}`. WhatsApp templates carry the Meta-approved name; `params` map placeholders to `{{1}}`…; SMS carry the MSG91/DLT id.
 - **Sending** (`lib/messaging.js` → `sendToLead`): every message is stored in `messages` and shown on the lead screen. WhatsApp without the API = one-tap wa.me, recorded as `manual`. Free-text WhatsApp only inside the 24-hour window. Without a provider in development, email/SMS are written to the log (`logged`).
 - **Replies:** `/api/hooks/whatsapp/[token]` (Meta webhook, signature checked with the app secret): stores replies, unknown numbers become leads, delivery/read statuses update, drips stop.
-- **Automations** (`lib/automations.js`, `/automations`): triggers lead_created (not file imports), stage_changed, no_answer N, callback_missed, idle N days, replied, deal_won/lost. Actions: send template, task, assign, tag, move stage, alert admins, start drip. `fireAutomations` runs after the response; `automation_hits` makes time-based rules run once per occasion; chains stop 3 deep. Every run is logged in `automation_runs`. **Paid add-on (v27):** nothing runs, and the page shows prices (`AUTOMATION` in `lib/plans.js`, `automation-addon.jsx`), until `companies.automations_on` is true; `route({ requires: 'automation' })` guards the APIs. Switched on by hand after payment (DEPLOY.md). Templates stay free, with ready-made ones in `lib/starter-templates.js`.
+- **Automations** (`lib/automations.js`, `/automations`): triggers lead_created (not file imports), stage_changed, no_answer N, callback_missed, idle N days, replied, deal_won/lost. Actions: send template, task, assign, tag, move stage, alert admins, start drip. `fireAutomations` runs after the response; `automation_hits` makes time-based rules run once per occasion; chains stop 3 deep. Every run is logged in `automation_runs`. **Paid add-on (v27):** nothing runs, and the page shows prices (`SERVICES` in `lib/plans.js`, `expert-services.jsx`), until `companies.automations_on` is true; `route({ requires: 'automation' })` guards the APIs. Switched on by hand after payment (DEPLOY.md). Templates stay free, with ready-made ones in `lib/starter-templates.js`.
 - **Drips** (`sequences`, `enrollments`): claimed with SKIP LOCKED so two runs never double-send; stop on reply / stage change.
 - **Scheduler** (`lib/scheduler.js`): `/api/cron/tick` with `CRON_SECRET`, or (no secret) at most once a minute from `/api/ai/alerts`, which open pages call every minute.
 - **Tasks** (`/tasks`, `lib/tasks.js`, lead screen): due tasks pop up in Ask TAG alerts with a Done button.
@@ -331,7 +332,7 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 **Marketing website, connected:** a separate static Next.js project at `~/Desktop/TAG-CRM-front` (30 industry pages, English + Hindi; its README explains it). Domain: **thetagcrm.com** (Hostinger; tagcrm.com belongs to someone else). Website on www.thetagcrm.com, this CRM on app.thetagcrm.com, hosting planned on AWS Mumbai.
 - Website → CRM: `NEXT_PUBLIC_APP_URL` links "Start free trial" to `/signup?industry=<key>&lang=<code>` and "Sign in" to `/login?lang=`. `app/signup/page.jsx` preselects the business type; `pageLang(user, asked)` takes the language; the language picker drops `?lang=`. Doctor and dermatology map to healthcare.
 - Demo requests: `NEXT_PUBLIC_LEAD_URL` = a "Website form" lead source (`/api/in/<token>`) in the owner's own CRM account; consent is recorded.
-- Prices live in both `lib/plans.js` and the website's `pricing.mjs`: change both. Round-robin sharing is listed under Team (it already works there), no longer Business.
+- Prices live in both `lib/plans.js` and the website's `pricing.mjs`: change both. Round-robin sharing is listed under Team (it already works there), no longer Business (now called Premium, built on request).
 - Policy pages need the owner's business details in the website's `business.mjs`. Tested with both running on a throwaway database: 150 link checks, 10 enquiry checks, a full sign-up, laptop and 375 px.
 
 **Plan payments can't get lost, done:** `applyPayment(orderId, paymentId, via)` in `lib/billing.js` is the only place a plan starts (locked payment row, so once only). Three ways in: the browser (`/api/billing/confirm`), Razorpay's webhook (`/api/hooks/razorpay`, `RAZORPAY_WEBHOOK_SECRET`), and our own check (`catchUpPayments`: scheduler tick, opening Plan & billing, and after the payment window closes), which asks Razorpay about unfinished orders for 7 days, less often each time (schema v25). Amount, currency, order and "captured" must match. Whoever paid gets an email unless their browser finished normally. Setup steps: DEPLOY.md "Razorpay webhook". `RAZORPAY_API_URL` points at a pretend Razorpay for tests. Tested: 24 checks with a pretend Razorpay plus the billing page; not yet with a real Razorpay account.

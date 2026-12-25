@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '../../components/icons';
 import { api, isAdmin, useLang, useSession, useT, useToast } from '../../components/ui';
@@ -8,7 +9,6 @@ import { ballIsStill, setBallStill } from '../../components/blue-ball';
 import { saveVoiceSettings, speak, voiceSettings } from '../../components/voice';
 import { prettyPhone } from '../share';
 import Pipeline from './pipeline';
-import Channels from './channels';
 import EmailSummary from './summary';
 import Sessions from './sessions';
 import BillingDetails from './billing-details';
@@ -52,7 +52,14 @@ export default function Settings() {
         {admin && <SiteVisitSettings />}
         {admin && <FieldSettings />}
         {CHAT_BOT && admin && <GreetingClips />}
-        {admin && <Channels />}
+        {admin && <section className="card settings-card">
+          <div className="card-head"><div className="head-ico"><Icon name="plug" /></div><div><h2>{t('Connect apps')}</h2>
+            <span className="hint">WhatsApp, email, SMS, cloud calling and lead sources now have their own heading in the menu.</span></div></div>
+          <div className="card-pad"><div className="row-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <Link href="/channels" className="btn"><Icon name="whatsapp" />{t('WhatsApp, email & SMS')}</Link>
+            <Link href="/sources" className="btn"><Icon name="bolt" />{t('Lead sources')}</Link>
+          </div></div>
+        </section>}
         {admin && <PrivacySettings />}
         <PhoneApp />
         <Alerts />

@@ -2,9 +2,11 @@ import Link from 'next/link';
 import PlanCards from '../components/plan-cards';
 import { BrandMark, CrmWord } from '../components/shell';
 import { TRIAL_DAYS } from '@/lib/plans';
+import { autopayOn } from '@/lib/cashfree';
 import Robot from '../components/robot';
 import BlueBall from '../components/blue-ball';
 
+export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Pricing · TAG CRM' };
 
 export default function Pricing() {
@@ -26,7 +28,7 @@ export default function Pricing() {
         </div>
         <Robot className="hero-robot" />
       </section>
-      <div className="pricing-wrap"><PlanCards /></div>
+      <div className="pricing-wrap"><PlanCards autopay={autopayOn()} /></div>
     </>
   );
 }

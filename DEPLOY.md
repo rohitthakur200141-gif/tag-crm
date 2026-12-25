@@ -26,8 +26,7 @@ account in **your** name (they hold your customers' data and your bills).
    RESEND_API_KEY    = re_...
    EMAIL_FROM        = TAG CRM <no-reply@yourdomain.com>
    ANTHROPIC_API_KEY = (optional, makes Ask TAG smarter)
-   RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET = (live keys when you start charging)
-   RAZORPAY_WEBHOOK_SECRET = (a long random secret, see "Razorpay webhook" below)
+   CASHFREE_APP_ID / CASHFREE_SECRET_KEY = (live keys when you start charging, see "Payments with Cashfree" below)
    ```
    Tables are created automatically on first start.
 4. **Settings → Networking → Custom domain**: add `crm.yourdomain.com`. Railway shows a CNAME record; add it
@@ -110,8 +109,8 @@ storage (Cloudflare R2 or AWS S3) to keep the database small and fast.
 
 - [ ] `APP_URL` set, `/api/health` shows email and appUrl true
 - [ ] Sign up, verify email, forgot password: all three emails arrive
-- [ ] Razorpay live keys set, one real ₹ payment tested and refunded
-- [ ] Razorpay webhook set up, and tested by closing the page right after paying
+- [ ] Cashfree live keys set and `PAYMENTS_TEST_MODE` removed, one real ₹ payment tested and refunded
+- [ ] Tested by closing the page right after paying: the plan still starts
 - [ ] Remove `public/samples` (demo files)
 - [ ] Backups on, one restore tested
 - [ ] Owner account uses two-step sign-in (Settings → Two-step sign-in)
@@ -146,7 +145,35 @@ DELETE FROM device_events WHERE event = 'switch'
 They can then sign in on the new device with an emailed code. Email sending (Resend) must work for this
 feature: without it, nobody can move to a new phone.
 
-## Razorpay webhook (starts the plan even if the customer closes the page)
+## Payments with Cashfree
+
+1. In the Cashfree dashboard finish the business checks (KYC), then **Developers → Whitelisting**: add `https://<your CRM address>`.
+   They look for Contact, Terms, Refunds and prices in ₹ on the site.
+2. **Developers → API Keys** (live, not test): copy the App ID and Secret Key into the server's `.env` as `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY`.
+3. Remove `PAYMENTS_TEST_MODE` from `.env` and restart. The "Test mode" mark on Plan & billing goes away.
+4. Pay once for real, check that the plan starts, and refund it in the Cashfree dashboard.
+
+No webhook has to be set up: every order carries the address `/api/hooks/cashfree`, signed with the same Secret Key.
+A plan starts only after Cashfree itself says the order is paid in full. As a safety net, the scheduler and the Plan & billing
+page ask about unfinished orders for 7 days. **Test keys** work on a live server only while `PAYMENTS_TEST_MODE=1`: anyone can
+"pay" with a public test card, so don't leave that on once you have customers.
+
+## Auto-pay for the free trial (Cashfree)
+
+With `AUTOPAY=1`, a new company must approve auto-pay before the 5 free days begin. Turn it on only when all of this is ready:
+
+1. Ask Cashfree support to **activate Subscriptions with UPI AutoPay** (cards and bank account too) on the live account. It isn't on by default. Ask about its charges.
+2. Email sending works (`npm run set-mailbox` or Resend) and `APP_URL` is set. Nobody is charged unless the reminder email went out first.
+3. `CRON_SECRET` is set and a cron calls `/api/cron/tick` every minute:
+   `* * * * * curl -fsS -m 55 -H "Authorization: Bearer <CRON_SECRET>" http://127.0.0.1:3000/api/cron/tick >/dev/null`
+4. Set `AUTOPAY=1` in `.env` and restart. If keys, email or `CRON_SECRET` are missing, it stays off and the log says which.
+5. Optional, for faster updates: in Cashfree **Developers → Webhooks**, add `https://<your CRM address>/api/hooks/cashfree` for the Subscription events. Without it the CRM asks Cashfree itself.
+
+Each payment: email about 2 days before, request to the bank the day before, money taken around noon. The plan stays on for up to 2 more days while the
+bank finishes. If the payment fails, auto-pay stops, the customer is told by email and can pay by hand. Banks allow auto-pay below ₹15,000, so bigger teams and yearly plans pay by hand.
+Switching `AUTOPAY` off later: people who hadn't started get the normal 5-day trial, and approvals already given keep working.
+
+## Razorpay webhook, if you use Razorpay instead (starts the plan even if the customer closes the page)
 
 1. Make a long random secret and set it as `RAZORPAY_WEBHOOK_SECRET` on the server.
 2. In the Razorpay Dashboard open **Account & Settings → Webhooks → Add**. Address: `https://<your CRM address>/api/hooks/razorpay`.

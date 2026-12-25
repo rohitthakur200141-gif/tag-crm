@@ -157,7 +157,7 @@ export default function Brochures() {
         <div className="bulk-bar send-bar">
           <strong aria-live="polite">{picked.length} {picked.length === 1 ? T.item : T.items} chosen</strong>
           <span className="grow" />
-          <button className="btn btn-wa" onClick={() => setTogether(true)}><Icon name="chat" />{picked.length === 1 ? 'Send it' : 'Send together'}</button>
+          <button className="btn btn-wa" onClick={() => setTogether(true)}><Icon name="whatsapp" />{picked.length === 1 ? 'Send it' : 'Send together'}</button>
           <button className="btn" onClick={() => setChosen([])}>Clear</button>
         </div>
       ) : canWork && counts.active > 1 && <p className="hint send-tip">Tick two or more {T.items} to send them together in one link.</p>}
@@ -200,7 +200,7 @@ export default function Brochures() {
                   </div>
                 </div>
                 <div className="prop-actions">
-                  <button className="btn btn-wa" disabled={p.expired || !canWork} onClick={() => setSharing(p)} title={p.expired ? 'This listing has ended. Edit it to extend the date.' : ''}><Icon name="chat" />Share</button>
+                  <button className="btn btn-wa" disabled={p.expired || !canWork} onClick={() => setSharing(p)} title={p.expired ? 'This listing has ended. Edit it to extend the date.' : ''}><Icon name="whatsapp" />Share</button>
                   <button className="btn" disabled={p.expired || !canWork} onClick={() => setLinking(p)} title={p.expired ? 'This listing has ended. Edit it to extend the date.' : 'A link you can send to anyone'}><Icon name="share" />Get link</button>
                   {p.brochures[0] && <a className="icon-btn dark" href={`/api/files/${p.brochures[0].id}`} target="_blank" rel="noopener noreferrer" aria-label={'Open the brochure of ' + p.name} title="Open brochure"><Icon name="eye" /></a>}
                   <span className="grow" />

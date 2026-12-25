@@ -95,7 +95,7 @@ export default async function PicksPage({ params }) {
       {share.agentPhone && (
         <nav className="pp-bar" aria-label="Contact">
           <a className="pp-btn ghost" href={`tel:${share.agentPhone}`}><Icon name="phone" />Call</a>
-          <a className="pp-btn wa" href={`https://wa.me/${waNumber(share.agentPhone)}?text=${encodeURIComponent(hello)}`}><Icon name="chat" />WhatsApp {agent.split(' ')[0]}</a>
+          <a className="pp-btn wa" href={`https://wa.me/${waNumber(share.agentPhone)}?text=${encodeURIComponent(hello)}`}><Icon name="whatsapp" />WhatsApp {agent.split(' ')[0]}</a>
         </nav>
       )}
     </main>

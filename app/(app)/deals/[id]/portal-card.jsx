@@ -37,7 +37,7 @@ export default function PortalDialog({ deal, canWork, onClose }) {
             <input id="pt-url" className="input" readOnly value={portal.url} onFocus={e => e.target.select()} /></div>
           {portal.active && <div className="row-gap">
             <button className="btn btn-sm" onClick={copy}><Icon name="copy" />Copy</button>
-            <a className="btn btn-sm btn-wa" href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"><Icon name="chat" />Send on WhatsApp</a>
+            <a className="btn btn-sm btn-wa" href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" />Send on WhatsApp</a>
             <a className="btn btn-sm" href={portal.url} target="_blank" rel="noopener noreferrer"><Icon name="eye" />Open</a>
           </div>}
           <div className="perm-list" style={{ marginTop: 0 }}>

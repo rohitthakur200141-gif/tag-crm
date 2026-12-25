@@ -179,7 +179,7 @@ export default async function Portal({ params }) {
             <div className="pp-agent portal-contact">
               <div><small>Your contact</small><strong>{contact.name}</strong><span>{data.company.name}</span></div>
               <div className="row-gap">
-                {contact.phone && <a className="pp-btn wa" href={`https://wa.me/${waNumber(contact.phone)}?text=${encodeURIComponent(`Hi ${contact.name.split(' ')[0]}, this is ${data.customer.name}.`)}`}><Icon name="chat" />WhatsApp</a>}
+                {contact.phone && <a className="pp-btn wa" href={`https://wa.me/${waNumber(contact.phone)}?text=${encodeURIComponent(`Hi ${contact.name.split(' ')[0]}, this is ${data.customer.name}.`)}`}><Icon name="whatsapp" />WhatsApp</a>}
                 {contact.phone && <a className="pp-btn ghost" href={`tel:${contact.phone}`}><Icon name="phone" />Call</a>}
               </div>
             </div>
