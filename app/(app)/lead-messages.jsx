@@ -155,7 +155,7 @@ function Composer({ lead, channel, m, onClose, onSent }) {
       </div>
       <div className="row">
         <button className="btn" onClick={onClose} disabled={busy}>Cancel</button>
-        {channel === 'whatsapp' && <button className={connected ? 'btn' : 'btn btn-wa'} disabled={busy || blocked || !body.trim()} onClick={() => send(true)}><Icon name="chat" />{connected ? 'Send from my WhatsApp' : 'Open WhatsApp'}</button>}
+        {channel === 'whatsapp' && <button className={connected ? 'btn' : 'btn btn-wa'} disabled={busy || blocked || !body.trim()} onClick={() => send(true)}><Icon name="whatsapp" />{connected ? 'Send from my WhatsApp' : 'Open WhatsApp'}</button>}
         {(channel !== 'whatsapp' || connected) && <button className="btn btn-primary" disabled={busy || blocked || (!body.trim() && !template) || (channel === 'sms' && !template)} onClick={() => send(false)}>{busy ? <span className="spinner" /> : <Icon name="arrow" />}Send now</button>}
       </div>
     </Modal>

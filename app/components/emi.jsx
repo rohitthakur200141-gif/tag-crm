@@ -93,7 +93,7 @@ export default function EmiCalculator({ price: startPrice, leadName, leadPhone, 
             </div>
           )}
           <div className="row-gap emi-actions">
-            <a className="btn btn-sm btn-wa" href={waLink} target="_blank" rel="noopener noreferrer"><Icon name="chat" />Send on WhatsApp</a>
+            <a className="btn btn-sm btn-wa" href={waLink} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" />Send on WhatsApp</a>
             <button type="button" className="btn btn-sm" onClick={() => navigator.clipboard?.writeText(summary)}><Icon name="copy" />Copy</button>
           </div>
         </div>

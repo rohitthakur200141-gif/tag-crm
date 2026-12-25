@@ -5,11 +5,11 @@ import { api, useToast } from '../../components/ui';
 import { forgetMessaging } from '../lead-messages';
 
 const INFO = {
-  whatsapp: { title: 'WhatsApp Business', icon: 'chat', intro: 'Send templates and receive replies inside TAG CRM, through Meta’s official WhatsApp Business (Cloud) API.',
+  whatsapp: { title: 'WhatsApp Business', icon: 'whatsapp', intro: 'Send templates and receive replies inside TAG CRM, through Meta’s official WhatsApp Business (Cloud) API.',
     outside: 'Needs a Meta Business account that Meta has verified, a phone number added to WhatsApp Business, and templates approved by Meta. Meta charges per conversation.' },
   email: { title: 'Email', icon: 'mail', intro: 'Send emails to leads from your own address through Resend.',
     outside: 'Needs a free Resend account and your domain verified there (a few DNS records). Replies go to your normal inbox.' },
-  sms: { title: 'SMS', icon: 'phone', intro: 'Send SMS to leads through MSG91.',
+  sms: { title: 'SMS', icon: 'chat', intro: 'Send SMS to leads through MSG91.',
     outside: 'India requires DLT registration (your business, a 6-letter sender ID and each message template) with a telecom operator before any SMS goes out. It takes a few days.' },
   telephony: { title: 'Cloud calling', icon: 'phone', intro: 'Click to call through Exotel or Twilio: your phone rings, then the lead is connected. Duration and recording come back to the lead.',
     outside: 'Needs an Exotel or Twilio account and a virtual number (ExoPhone). Each salesperson adds their mobile number in Profile. Results only come back once TAG CRM is hosted on a public address.' },

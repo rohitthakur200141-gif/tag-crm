@@ -466,7 +466,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
           <Icon name="phone" />Call {firstName}
         </a>
         {messaging?.status?.telephony && <button className="btn btn-lg" disabled={!canWork || cloudBusy} onClick={() => cloudCall()} title="Rings your phone, then connects the lead. Recorded."><Icon name="phone" />{cloudBusy ? 'Calling…' : `Call via ${messaging.status.telephony === 'twilio' ? 'Twilio' : 'Exotel'}`}</button>}
-        <a className="btn btn-wa btn-lg" href={realPhone ? whatsappLink(realPhone) : '#'} target="_blank" rel="noopener noreferrer" onClick={whatsappNow}><Icon name="chat" />WhatsApp</a>
+        <a className="btn btn-wa btn-lg" href={realPhone ? whatsappLink(realPhone) : '#'} target="_blank" rel="noopener noreferrer" onClick={whatsappNow}><Icon name="whatsapp" />WhatsApp</a>
         <button className="btn btn-lg" disabled={!canWork} onClick={() => setSending(true)}><Icon name={setupOf(user).terms.places ? "building" : "file"} />{setupOf(user).terms.places ? 'Send brochure' : `Send ${setupOf(user).terms.item}`}</button>
         {desktop && <button className="btn btn-lg" onClick={() => getPhone().then(() => { setQr(true); watch.start(callMeta); }).catch(err => toast(err.message, true))}><Icon name="qr" />Scan to dial</button>}
         <button className="btn btn-lg" onClick={() => getPhone().then(p => navigator.clipboard?.writeText(p).then(() => toast('Number copied'), () => toast('This browser didn’t allow copying. Use Call or WhatsApp instead.', true))).catch(err => toast(err.message, true))}><Icon name="copy" />Copy</button>
@@ -643,7 +643,7 @@ function Copilot({ lead, canWork, notes, onTidy, getPhone }) {
       <div className="copilot-actions">
         <button className="ai-btn" disabled={!canWork || !!busy} onClick={() => run('brief')}>{busy === 'brief' ? <span className="spinner" /> : <Icon name="spark" />}Brief me</button>
         <button className="ai-btn" disabled={!canWork || !!busy || !notes.trim()} onClick={() => run('tidy')} title={notes.trim() ? '' : 'Write rough notes first'}>{busy === 'tidy' ? <span className="spinner" /> : <Icon name="bolt" />}Tidy my notes</button>
-        <button className="ai-btn" disabled={!canWork || !!busy} onClick={() => run('message')}>{busy === 'message' ? <span className="spinner" /> : <Icon name="chat" />}Write WhatsApp</button>
+        <button className="ai-btn" disabled={!canWork || !!busy} onClick={() => run('message')}>{busy === 'message' ? <span className="spinner" /> : <Icon name="whatsapp" />}Write WhatsApp</button>
       </div>
       {brief && (
         <div className="copilot-out rise">
@@ -656,7 +656,7 @@ function Copilot({ lead, canWork, notes, onTidy, getPhone }) {
         <div className="copilot-out rise">
           <textarea className="textarea" rows={3} value={message} onChange={e => setMessage(e.target.value)} aria-label="WhatsApp message" />
           <div className="row">
-            <a className="btn btn-wa btn-sm" href={waText} target="_blank" rel="noopener noreferrer" onClick={sendMasked}><Icon name="chat" />Send on WhatsApp</a>
+            <a className="btn btn-wa btn-sm" href={waText} target="_blank" rel="noopener noreferrer" onClick={sendMasked}><Icon name="whatsapp" />Send on WhatsApp</a>
             <button className="btn btn-sm" onClick={() => navigator.clipboard?.writeText(message).then(() => toast('Message copied'))}><Icon name="copy" />Copy</button>
           </div>
         </div>

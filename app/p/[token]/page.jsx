@@ -57,7 +57,7 @@ export default async function PropertyPage({ params }) {
           <div className="pp-brand">{share.companyName}</div>
           <h1>{p.name}</h1>
           <p>This listing is no longer available. {agent} can tell you about similar {setupOf({ industry: share.industry }).terms.items}.</p>
-          {share.agentPhone && <a className="pp-btn wa" href={`https://wa.me/${waNumber(share.agentPhone)}`}><Icon name="chat" />Message {agent.split(' ')[0]}</a>}
+          {share.agentPhone && <a className="pp-btn wa" href={`https://wa.me/${waNumber(share.agentPhone)}`}><Icon name="whatsapp" />Message {agent.split(' ')[0]}</a>}
         </div>
       </main>
     );
@@ -144,7 +144,7 @@ export default async function PropertyPage({ params }) {
       {share.agentPhone && (
         <nav className="pp-bar" aria-label="Contact">
           <a className="pp-btn ghost" href={`tel:${share.agentPhone}`}><Icon name="phone" />Call</a>
-          <a className="pp-btn wa" href={`https://wa.me/${waNumber(share.agentPhone)}?text=${encodeURIComponent(hello)}`}><Icon name="chat" />WhatsApp {agent.split(' ')[0]}</a>
+          <a className="pp-btn wa" href={`https://wa.me/${waNumber(share.agentPhone)}?text=${encodeURIComponent(hello)}`}><Icon name="whatsapp" />WhatsApp {agent.split(' ')[0]}</a>
         </nav>
       )}
     </main>
