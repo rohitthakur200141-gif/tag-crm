@@ -158,6 +158,21 @@ A plan starts only after Cashfree itself says the order is paid in full. As a sa
 page ask about unfinished orders for 7 days. **Test keys** work on a live server only while `PAYMENTS_TEST_MODE=1`: anyone can
 "pay" with a public test card, so don't leave that on once you have customers.
 
+## Auto-pay for the free trial (Cashfree)
+
+With `AUTOPAY=1`, a new company must approve auto-pay before the 5 free days begin. Turn it on only when all of this is ready:
+
+1. Ask Cashfree support to **activate Subscriptions with UPI AutoPay** (cards and bank account too) on the live account. It isn't on by default. Ask about its charges.
+2. Email sending works (`npm run set-mailbox` or Resend) and `APP_URL` is set. Nobody is charged unless the reminder email went out first.
+3. `CRON_SECRET` is set and a cron calls `/api/cron/tick` every minute:
+   `* * * * * curl -fsS -m 55 -H "Authorization: Bearer <CRON_SECRET>" http://127.0.0.1:3000/api/cron/tick >/dev/null`
+4. Set `AUTOPAY=1` in `.env` and restart. If keys, email or `CRON_SECRET` are missing, it stays off and the log says which.
+5. Optional, for faster updates: in Cashfree **Developers → Webhooks**, add `https://<your CRM address>/api/hooks/cashfree` for the Subscription events. Without it the CRM asks Cashfree itself.
+
+Each payment: email about 2 days before, request to the bank the day before, money taken around noon. The plan stays on for up to 2 more days while the
+bank finishes. If the payment fails, auto-pay stops, the customer is told by email and can pay by hand. Banks allow auto-pay below ₹15,000, so bigger teams and yearly plans pay by hand.
+Switching `AUTOPAY` off later: people who hadn't started get the normal 5-day trial, and approvals already given keep working.
+
 ## Razorpay webhook, if you use Razorpay instead (starts the plan even if the customer closes the page)
 
 1. Make a long random secret and set it as `RAZORPAY_WEBHOOK_SECRET` on the server.

@@ -1,6 +1,7 @@
 import { query } from '@/lib/db';
 import { PLANS } from '@/lib/plans';
 import { catchUpPayments, gateway, testCheckoutAllowed } from '@/lib/billing';
+import { autopayInfo } from '@/lib/autopay';
 import { cashfreeSandbox } from '@/lib/cashfree';
 import { currentUser, isAdmin } from '@/lib/auth';
 import { route, json } from '@/lib/api';
@@ -19,6 +20,7 @@ export const GET = route(async ({ user: signedIn }) => {
     access: user.access,
     plans: PLANS,
     payments,
+    autopay: isAdmin(user) ? await autopayInfo(user) : null,
     users,
     checkout: gateway() ?? (testCheckoutAllowed() ? 'test' : 'unavailable'),
     testMode: gateway() === 'cashfree' ? cashfreeSandbox() : testCheckoutAllowed(),

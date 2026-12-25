@@ -48,7 +48,7 @@
 
 ### Decisions already made (don't ask again)
 - Domain is **thetagcrm.com**. The owner sometimes says "tagcrm.com"; that belongs to someone else.
-- Free trial is **5 days**. No GST for now. Automation is a paid add-on at a one-time price.
+- Free trial is **5 days**. A paid plan lasts **28 days** (yearly: 1 year). With `AUTOPAY=1` the trial needs Cashfree auto-pay first (`lib/autopay.js`; DEPLOY.md, "Auto-pay for the free trial"). No GST for now. Automation is a paid add-on at a one-time price.
 - **No invented reviews, client numbers or company logos.** The owner agreed to the honest early-customer offer instead.
 - **Every finished change goes to GitHub first** (test it, check for secrets, commit and push). **Then always ask the owner before putting it on the live server.** Never update the server without a yes for that change.
 - Never test on the owner's data in `.data`. Use a throwaway `PGLITE_DIR` with `RESEND_API_KEY=` empty.

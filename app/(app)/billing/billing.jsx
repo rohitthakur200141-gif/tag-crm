@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Icon from '../../components/icons';
 import PlanCards from '../../components/plan-cards';
 import { Modal, api, isAdmin, rupees, useSession, useToast } from '../../components/ui';
-import { PLANS } from '@/lib/plans';
+import { AUTOPAY_NOTICE_DAYS, PLANS, PLAN_DAYS, TRIAL_DAYS, quote } from '@/lib/plans';
 
 const RAZORPAY = 'https://checkout.razorpay.com/v1/checkout.js', CASHFREE = 'https://sdk.cashfree.com/js/v3/cashfree.js';
 function loadScript(src, ready) {
@@ -25,6 +25,9 @@ export default function Billing() {
   const [testOrder, setTestOrder] = useState(null);
   const [askPhone, setAskPhone] = useState(null); // { plan, seats, period, error }: Cashfree needs a mobile number
   const [checking, setChecking] = useState(false);
+  const [setup, setSetup] = useState(null); // { kind: 'trial' | 'renew', plan, seats, needPhone, error }: the auto-pay window
+  const [stopping, setStopping] = useState(false);
+  const [payNow, setPayNow] = useState(false); // skip the trial and pay by hand
   const [error, setError] = useState('');
 
   const [dateText, setDateText] = useState('');
@@ -35,10 +38,10 @@ export default function Billing() {
 
   // Cashfree sends people back to /billing?order=…
   useEffect(() => {
-    const order = new URLSearchParams(window.location.search).get('order');
-    if (!order || !isAdmin(user)) return;
+    const params = new URLSearchParams(window.location.search), order = params.get('order'), ref = params.get('autopay');
+    if ((!order && !ref) || !isAdmin(user)) return;
     window.history.replaceState(null, '', '/billing');
-    check(order);
+    if (order) check(order); else checkAutopay(ref);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isAdmin(user)) {
@@ -61,6 +64,52 @@ export default function Billing() {
     try { if (await confirm({ orderId })) return; } catch { /* settle() looks again */ }
     if (!await settle()) setError('No payment has reached us for this order. If money was taken, your plan starts by itself in a few minutes, so please don’t pay again. If not, you can choose a plan again.');
     setChecking(false);
+  }
+
+  // Back from approving auto-pay (/billing?autopay=…).
+  async function checkAutopay(ref) {
+    setChecking(true);
+    let state = 'pending';
+    for (const wait of [0, 3000, 6000, 10000]) {
+      await new Promise(r => setTimeout(r, wait));
+      state = (await api('/api/billing/autopay/check', { method: 'POST', body: { ref } }).catch(() => null))?.state ?? 'pending';
+      if (state !== 'pending') break;
+    }
+    setChecking(false);
+    if (state === 'active') {
+      toast('Auto-pay is on. You’re all set!');
+      setTimeout(() => window.location.assign('/billing'), 900);
+    } else {
+      setError(state === 'pending'
+        ? 'Your bank hasn’t confirmed auto-pay yet. If you approved it, it starts by itself in a few minutes. If you closed the page, you can try again.'
+        : 'Auto-pay was not approved, so nothing was started. You can try again, or use another UPI app or card.');
+    }
+  }
+
+  async function startAutopay(e) {
+    e.preventDefault();
+    const phone = new FormData(e.currentTarget).get('phone') || undefined;
+    setBusy('autopay');
+    try {
+      const r = await api('/api/billing/autopay', { method: 'POST', body: { plan: setup.plan, seats: setup.seats, phone } });
+      await loadScript(CASHFREE, () => window.Cashfree);
+      const result = await window.Cashfree({ mode: r.mode }).subscriptionsCheckout({ subsSessionId: r.session, redirectTarget: '_self' });
+      if (result?.error) throw new Error(result.error.message || 'The auto-pay page could not open. No money was taken.');
+    } catch (x) {
+      setSetup(s => s && { ...s, needPhone: s.needPhone || Boolean(x.data?.needPhone), error: x.data?.needPhone && !phone ? '' : x.message });
+      setBusy(null);
+    }
+  }
+
+  async function stopAutopay() {
+    setBusy('stop'); setError('');
+    try {
+      const r = await api('/api/billing/autopay/cancel', { method: 'POST', body: {} });
+      setInfo(await api('/api/billing'));
+      if (r.late) setError('Auto-pay is cancelled. One payment was already with your bank and may still go through. If it does, you get the full plan for it.');
+      else toast('Auto-pay is cancelled. No more payments will be taken.');
+    } catch (x) { setError(x.message); }
+    setStopping(false); setBusy(null);
   }
 
   // The payment window closed. If money was taken anyway (a UPI app, a lost connection), the server finds out from
@@ -120,7 +169,11 @@ export default function Billing() {
     }
   }
 
-  const ends = dateText;
+  const ends = dateText, day = d => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  const auto = info?.autopay?.active, offer = info?.autopay?.offer, trial = (info ? offer === 'trial' : access.notStarted) && !payNow;
+  const price = setup && quote(setup.plan, setup.seats, 'month');
+  // The trial's first payment is the day after it ends.
+  const firstDay = setup?.kind === 'trial' ? new Date(Date.now() + (TRIAL_DAYS + 1) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : null;
 
   return (
     <>
@@ -135,10 +188,10 @@ export default function Billing() {
       <div className="card card-pad current-plan" style={{ marginBottom: 22 }}>
         <span className="ico ico-brand" style={{ width: 56, height: 56, borderRadius: 16, display: 'grid', placeItems: 'center' }}><Icon name={access.active ? 'shield' : 'lock'} size={26} /></span>
         <div className="grow">
-          <span className={'badge ' + (access.active ? 'badge-brand' : 'badge-amber')}>{access.active ? 'Active' : 'Ended'}</span>
+          <span className={'badge ' + (access.active ? 'badge-brand' : 'badge-amber')}>{access.active ? 'Active' : access.notStarted ? 'Not started' : 'Ended'}</span>
           <h2>{access.planName}</h2>
           <p className="hint">
-            {access.active ? `${access.plan === 'trial' ? 'Trial ends' : 'Paid until'} ${ends} · ${access.daysLeft} day${access.daysLeft === 1 ? '' : 's'} left` : `Ended on ${ends}`}
+            {access.active ? `${access.plan === 'trial' ? 'Trial ends' : 'Paid until'} ${ends} · ${access.daysLeft} day${access.daysLeft === 1 ? '' : 's'} left` : access.notStarted ? `Your ${TRIAL_DAYS} free days begin when you set up auto-pay` : `Ended on ${ends}`}
             {info && ` · ${info.users} of ${access.seats} user${access.seats === 1 ? '' : 's'}`}
           </p>
         </div>
@@ -149,7 +202,29 @@ export default function Billing() {
 
       {checking && <div className="notice info" role="status" style={{ marginBottom: 18 }}><span className="spinner" /><div className="grow">Checking your payment. This can take a few seconds. Please don’t pay again.</div></div>}
 
-      <PlanCards onChoose={choose} current={access} company={user.companyName} minSeats={Math.max(2, info?.users ?? 2)} busy={busy} />
+      {auto && (
+        <div className="notice info" style={{ marginBottom: 18 }}>
+          <Icon name="check" />
+          <div className="grow"><strong>Auto-pay is on.</strong> {rupees(auto.amountPaise / 100)} for {PLANS[auto.plan].name} ({auto.seats} user{auto.seats === 1 ? '' : 's'}) will be taken on {day(auto.nextCharge)}, then every {PLAN_DAYS} days. We’ll email you about {AUTOPAY_NOTICE_DAYS} days before each payment. Cancel anytime. To change your plan, cancel auto-pay first.</div>
+          <button className="btn btn-sm" onClick={() => setStopping(true)}>Cancel auto-pay</button>
+        </div>
+      )}
+      {offer === 'renew' && (
+        <div className="notice" style={{ marginBottom: 18 }}>
+          <Icon name="clock" />
+          <div className="grow"><strong>Don’t want to renew by hand?</strong> Turn on auto-pay. We’ll remind you before each payment, and you can cancel anytime.</div>
+          <button className="btn btn-dark btn-sm" onClick={() => setSetup({ kind: 'renew', plan: access.plan, seats: access.seats })}>Turn on auto-pay</button>
+        </div>
+      )}
+      {trial && (
+        <div className="notice info" style={{ marginBottom: 18 }}>
+          <Icon name="shield" />
+          <div className="grow"><strong>Try TAG CRM free for {TRIAL_DAYS} days.</strong> Choose a plan and set up auto-pay. You pay nothing today, you can cancel anytime, and we’ll email you before the trial ends.</div>
+          <button className="btn btn-sm" onClick={() => setPayNow(true)}>Pay now instead</button>
+        </div>
+      )}
+
+      <PlanCards trial={trial} onChoose={trial ? (plan, seats) => { setError(''); setSetup({ kind: 'trial', plan, seats }); } : choose} current={access} company={user.companyName} minSeats={Math.max(2, info?.users ?? 2)} busy={busy} />
 
       {info?.payments?.length > 0 && (
         <div className="card" style={{ marginTop: 26 }}>
@@ -161,9 +236,9 @@ export default function Billing() {
                 {info.payments.map(p => (
                   <tr key={p.id}>
                     <td>{new Date(p.paidAt).toLocaleDateString()}</td>
-                    <td>{PLANS[p.plan]?.name ?? p.plan}{/test$/.test(p.provider) && <span className="hint"> (test)</span>}</td>
+                    <td>{PLANS[p.plan]?.name ?? p.plan}{/test/.test(p.provider) && <span className="hint"> (test)</span>}</td>
                     <td>{p.seats}</td>
-                    <td>{p.period === 'year' ? 'Yearly' : 'Monthly'}</td>
+                    <td>{p.period === 'year' ? '1 year' : `${PLAN_DAYS} days`}</td>
                     <td className="num">{rupees(p.amountPaise / 100)}</td>
                   </tr>
                 ))}
@@ -186,6 +261,39 @@ export default function Billing() {
               <button className="btn btn-primary" disabled={Boolean(busy)}>{busy ? <span className="spinner" /> : <Icon name="arrow" />}Go to payment</button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {setup && price && (
+        <Modal title={setup.kind === 'trial' ? `Start your ${TRIAL_DAYS}-day free trial` : 'Turn on auto-pay'} onClose={() => { if (!busy) setSetup(null); }}>
+          <form onSubmit={startAutopay}>
+            <div className="summary" style={{ marginTop: 14 }}>
+              <div style={{ flex: 1 }}><small>To pay today</small><b>₹0</b></div>
+              <div style={{ flex: 1 }}><small>{firstDay ? `On ${firstDay}` : 'When your plan ends'}</small><b>{rupees(price.rupees)}</b></div>
+            </div>
+            <ul style={{ margin: '16px 0 0', paddingLeft: 20, display: 'grid', gap: 8, lineHeight: 1.5 }}>
+              <li>{PLANS[setup.plan].name}, {price.seats} user{price.seats === 1 ? '' : 's'}: {rupees(price.rupees)} {firstDay ? 'after the trial, then' : ''} every {PLAN_DAYS} days.</li>
+              <li><strong>Cancel anytime</strong> on this page. {firstDay ? 'Cancel before the trial ends and you pay nothing.' : 'Nothing more is taken after that.'}</li>
+              <li><strong>We’ll remind you</strong> by email about {AUTOPAY_NOTICE_DAYS} days before {firstDay ? 'the trial ends' : 'each payment'}.</li>
+              <li>Your bank may take ₹1 to check your account. It is refunded.</li>
+            </ul>
+            {setup.needPhone && <input className="input" name="phone" type="tel" inputMode="tel" autoComplete="tel" required autoFocus placeholder="Your mobile number, e.g. 98765 43210" aria-label="Your mobile number" style={{ marginTop: 14 }} />}
+            {setup.error && <div className="notice danger" role="alert" style={{ marginTop: 12 }}><Icon name="alert" /><div className="grow">{setup.error}</div></div>}
+            <div className="row">
+              <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => setSetup(null)}>Not now</button>
+              <button className="btn btn-primary" disabled={Boolean(busy)}>{busy ? <span className="spinner" /> : <Icon name="arrow" />}Set up auto-pay</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {stopping && (
+        <Modal title="Cancel auto-pay?" onClose={() => { if (!busy) setStopping(false); }}>
+          <p className="hint">No more payments will be taken. You can keep using TAG CRM until {ends}, and your leads are kept after that.</p>
+          <div className="row">
+            <button className="btn" disabled={Boolean(busy)} onClick={() => setStopping(false)}>Keep auto-pay</button>
+            <button className="btn btn-danger" disabled={Boolean(busy)} onClick={stopAutopay}>{busy === 'stop' && <span className="spinner" />}Cancel auto-pay</button>
+          </div>
         </Modal>
       )}
 

@@ -145,9 +145,9 @@ export default function Shell({ user, lang = 'en', dict, children }) {
             <div className="side-foot">
               {admin && (
                 <div className="plan-box">
-                  <div className="top"><strong>{t(access.planName)}</strong><span>{access.active ? plural(t, access.daysLeft, '{n} day left', '{n} days left') : t('Ended')}</span></div>
+                  <div className="top"><strong>{t(access.planName)}</strong><span>{access.active ? plural(t, access.daysLeft, '{n} day left', '{n} days left') : t(access.notStarted ? 'Not started' : 'Ended')}</span></div>
                   <div className="meter"><span style={{ width: (access.active ? trialPercent : 0) + '%' }} /></div>
-                  <Link href="/billing" className="btn btn-primary">{t(access.plan === 'trial' || !access.active ? 'Choose a plan' : 'Manage plan')}</Link>
+                  <Link href="/billing" className="btn btn-primary">{t(access.notStarted ? 'Start free trial' : access.autopay ? 'Manage plan' : access.plan === 'trial' || !access.active ? 'Choose a plan' : 'Manage plan')}</Link>
                 </div>
               )}
               <button className="side-signout" onClick={signOut}><Icon name="logout" /><span className="txt">{t('Sign out')}</span></button>
@@ -159,7 +159,14 @@ export default function Shell({ user, lang = 'en', dict, children }) {
           </aside>
           <main className="main">
             <BlueBall className="ball-main" follow chart={path === '/analytics' || path === '/reports'} />
-            {!access.active && (
+            {access.notStarted && path !== '/billing' && (
+              <div className="notice info" style={{ marginBottom: 18 }}>
+                <Icon name="clock" />
+                <div className="grow"><strong>{t('Your 5-day free trial is ready.')}</strong> {t('Set up auto-pay to start it. You pay nothing today and can cancel anytime.')}</div>
+                {admin && <Link href="/billing" className="btn btn-dark btn-sm">{t('Start free trial')}</Link>}
+              </div>
+            )}
+            {!access.active && !access.notStarted && (
               <div className="notice danger" style={{ marginBottom: 18 }}>
                 <Icon name="alert" />
                 <div className="grow"><strong>{t(access.plan === 'trial' ? 'Your free trial has ended.' : 'Your plan has ended.')}</strong> {t('You can still see your leads, but calling and importing are paused.')}</div>
@@ -169,8 +176,8 @@ export default function Shell({ user, lang = 'en', dict, children }) {
             {access.active && access.plan === 'trial' && access.daysLeft <= 3 && admin && path !== '/billing' && (
               <div className="notice" style={{ marginBottom: 18 }}>
                 <Icon name="clock" />
-                <div className="grow">{plural(t, access.daysLeft, 'Your free trial ends in {n} day.', 'Your free trial ends in {n} days.')} {t('Pick a plan to keep calling without a break.')}</div>
-                <Link href="/billing" className="btn btn-dark btn-sm">{t('See plans')}</Link>
+                <div className="grow">{plural(t, access.daysLeft, 'Your free trial ends in {n} day.', 'Your free trial ends in {n} days.')} {t(access.autopay ? 'Your plan then continues by auto-pay. You can cancel anytime before that.' : 'Pick a plan to keep calling without a break.')}</div>
+                <Link href="/billing" className="btn btn-dark btn-sm">{t(access.autopay ? 'Manage plan' : 'See plans')}</Link>
               </div>
             )}
             {!user.emailVerifiedAt && <VerifyBanner email={user.email} />}

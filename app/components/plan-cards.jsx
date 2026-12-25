@@ -2,13 +2,15 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Icon from './icons';
-import { BULK, PLANS, TRIAL_DAYS, quote } from '@/lib/plans';
+import { BULK, PLANS, PLAN_DAYS, TRIAL_DAYS, quote } from '@/lib/plans';
 import { rupees } from './ui';
 import AutomationAddon from './automation-addon';
 
+// trial: the buttons start the free trial with auto-pay (28-day plans only). autopay: the public page says the trial needs it.
 // Plan picker. In the app, onChoose(plan, seats, period) starts checkout; on the public page, buttons link to sign-up.
-export default function PlanCards({ onChoose, current, minSeats = 2, busy, company }) {
-  const [period, setPeriod] = useState('month');
+export default function PlanCards({ onChoose, current, minSeats = 2, busy, company, trial = false, autopay = false }) {
+  const [picked, setPeriod] = useState('month');
+  const period = trial ? 'month' : picked;
   const [seats, setSeats] = useState(Math.max(minSeats, 3));
   useEffect(() => { setSeats(s => Math.max(s, minSeats)); }, [minSeats]); // never offer fewer seats than current users
   const team = PLANS.team;
@@ -16,7 +18,7 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
 
   const button = (plan, count) => {
     const isCurrent = current?.plan === plan.id && current?.active;
-    const label = isCurrent ? 'Renew / change' : `Choose ${plan.name}`;
+    const label = trial ? `Start ${TRIAL_DAYS}-day free trial` : isCurrent ? 'Renew / change' : `Choose ${plan.name}`;
     if (!onChoose) return <Link href="/signup" className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')}>Start {TRIAL_DAYS}-day free trial</Link>;
     return (
       <button className={'btn btn-lg btn-block ' + (plan.popular ? 'btn-primary' : 'btn-dark')} disabled={busy} onClick={() => onChoose(plan.id, count, period)}>
@@ -27,12 +29,12 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
 
   return (
     <>
-      <div className="billing-toggle">
+      {!trial && <div className="billing-toggle">
         <div className="segmented">
-          <button className={period === 'month' ? 'on' : ''} onClick={() => setPeriod('month')}>Monthly</button>
+          <button className={period === 'month' ? 'on' : ''} onClick={() => setPeriod('month')}>{PLAN_DAYS} days</button>
           <button className={period === 'year' ? 'on' : ''} onClick={() => setPeriod('year')}>Yearly <span className="save-tag">Save up to 20%</span></button>
         </div>
-      </div>
+      </div>}
       <div className="plans">
         {[PLANS.calling, PLANS.team].map(plan => {
           const count = plan.perUser ? seats : 1;
@@ -46,10 +48,10 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
               <p className="tagline">{plan.tagline}</p>
               <div className="price">
                 {perUserMonth !== plan.price && <s className="was">{rupees(plan.price)}</s>}
-                <b>{rupees(perUserMonth)}</b><small>/ user / month</small>
+                <b>{rupees(perUserMonth)}</b><small>/ user / {period === 'year' ? 'month' : `${PLAN_DAYS} days`}</small>
               </div>
               <div className="sub">
-                {period === 'year' ? `${rupees(q.rupees)} billed once a year` : plan.perUser ? `${rupees(q.rupees)} a month for ${count} users` : '1 user · billed monthly'}
+                {period === 'year' ? `${rupees(q.rupees)} billed once a year` : plan.perUser ? `${rupees(q.rupees)} every ${PLAN_DAYS} days for ${count} users` : `1 user · ${PLAN_DAYS} days`}
               </div>
               {plan.perUser && (
                 <div className={'deal' + (q.discountPercent ? ' on' : '')}>
@@ -71,6 +73,7 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
               )}
               <ul>{plan.features.map(f => <li key={f}><Icon name="check" />{f}</li>)}</ul>
               {button(plan, count)}
+              {(trial || (autopay && !onChoose)) && <p className="hint" style={{ marginTop: 10, textAlign: 'center' }}>Set up auto-pay, pay nothing today. Cancel anytime. We’ll remind you before the trial ends.</p>}
             </div>
           );
         })}

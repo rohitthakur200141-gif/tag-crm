@@ -1,5 +1,6 @@
 import { query } from '@/lib/db';
 import { applyPayment } from '@/lib/billing';
+import { autopayEvent } from '@/lib/autopay';
 import { cashfreeConfigured, cashfreePaid, cashfreeProvider, validCashfreeSignature } from '@/lib/cashfree';
 import { tooMany } from '@/lib/tokens';
 
@@ -14,6 +15,8 @@ export async function POST(request) {
   if (!validCashfreeSignature(raw, request.headers.get('x-webhook-timestamp'), request.headers.get('x-webhook-signature'))) return Response.json({ error: 'Signature does not match.' }, { status: 401 });
   try {
     const event = JSON.parse(raw);
+    // Auto-pay messages (optional: added in Cashfree under Developers → Webhooks). Without them we ask Cashfree ourselves.
+    if (String(event?.type).startsWith('SUBSCRIPTION_')) return Response.json({ ok: true, applied: await autopayEvent(event) });
     if (event?.type !== 'PAYMENT_SUCCESS_WEBHOOK') return Response.json({ ok: true, ignored: true });
     const { rows: [order] } = await query('SELECT * FROM payments WHERE provider_order_id = $1 AND provider = $2', [String(event.data?.order?.order_id ?? ''), cashfreeProvider()]);
     // Not one of ours (the same Cashfree account may sell other things).

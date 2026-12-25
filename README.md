@@ -21,13 +21,15 @@ Tables are created automatically on first start from `lib/schema.sql`. Serve ove
 See `.env.example` for every setting.
 
 ## Plans and payments
-Plans live in `lib/plans.js` (prices, seat limits, features). New companies get a 5-day trial with Team features.
-- **Calling** ₹999/month (₹799/month paid yearly), 1 user: calling queue, all import types, notes, follow-ups.
-- **Team** ₹1,199 per user per month (₹999 paid yearly): adds teammates, lead assignment and the manager view. 6 or more users get 10% off the whole bill.
+Plans live in `lib/plans.js` (prices, seat limits, features). New companies get a 5-day trial with Team features. A plan lasts 28 days (`PLAN_DAYS`), or a year when paid yearly.
+- **Calling** ₹999 for 28 days (₹799/month paid yearly), 1 user: calling queue, all import types, notes, follow-ups.
+- **Team** ₹1,199 per user for 28 days (₹999 paid yearly): adds teammates, lead assignment and the manager view. 6 or more users get 10% off the whole bill.
 - **Business**: shown as coming soon.
 When a plan ends, leads stay visible but calling and importing pause, and teammates are locked out until renewal.
 
-Checkout uses Cashfree when `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` are set (`lib/cashfree.js`), or Razorpay when `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are; each payment is a one-off order that extends the plan by a month or a year (not an auto-renewing subscription). Without keys, development shows a test checkout that charges nothing.
+Checkout uses Cashfree when `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` are set (`lib/cashfree.js`), or Razorpay when `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are; each payment is a one-off order that extends the plan by 28 days or a year.
+
+**Auto-pay** (`AUTOPAY=1`, `lib/autopay.js`): new companies set up Cashfree auto-pay to begin the 5-day trial, pay nothing that day, get an email about 2 days before the trial ends, and are charged the day after it, then every 28 days. They can cancel any time in Plan & billing. Off by default, because Cashfree must activate it first (DEPLOY.md). Without keys, development shows a test checkout that charges nothing.
 
 ## Importing
 Files are read in the browser (`app/components/lead-parser.js`): Excel/ODS/CSV, PDF (scanned pages via OCR), photos (OCR), `.vcf` contacts, `.docx`, and pasted text from Excel, WhatsApp or notes. Columns are matched automatically and can be changed; extra columns are kept as lead details.

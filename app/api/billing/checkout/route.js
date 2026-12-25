@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { query } from '@/lib/db';
-import { PLANS, quote } from '@/lib/plans';
+import { PLANS, periodText, quote } from '@/lib/plans';
 import { createRazorpayOrder, gateway, testCheckoutAllowed } from '@/lib/billing';
 import { cashfreePhone, cashfreeProvider, cashfreeSandbox, createCashfreeOrder } from '@/lib/cashfree';
 import { siteUrl } from '@/lib/site';
@@ -11,6 +11,9 @@ export const POST = route(async ({ request, user }) => {
   const body = await readBody(request);
   const price = quote(body?.plan, body?.seats, body?.period);
   if (!price) return fail('Choose a plan, number of users and billing period.');
+
+  // Paying by hand as well would charge them twice.
+  if (user.access.autopay) return fail('Auto-pay is on, so your plan renews by itself. To change your plan, cancel auto-pay first.', 409);
 
   const { rows: [{ users }] } = await query('SELECT count(*)::int AS users FROM users WHERE company_id = $1', [user.companyId]);
   if (price.seats < users) {
@@ -52,7 +55,7 @@ export const POST = route(async ({ request, user }) => {
     keyId: provider === 'razorpay' ? process.env.RAZORPAY_KEY_ID : null,
     amountPaise: price.paise,
     currency: 'INR',
-    description: `${PLANS[price.plan].name} plan · ${price.seats} user${price.seats > 1 ? 's' : ''} · ${price.period === 'year' ? '1 year' : '1 month'}`
+    description: `${PLANS[price.plan].name} plan · ${price.seats} user${price.seats > 1 ? 's' : ''} · ${periodText(price.period)}`
       + (price.discountPercent ? ` · ${price.discountPercent}% team discount` : ''),
     prefill: { name: user.name, email: user.email },
   }, 201);

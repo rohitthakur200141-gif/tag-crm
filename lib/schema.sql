@@ -1058,3 +1058,38 @@ ALTER TABLE property_shares ADD COLUMN IF NOT EXISTS position smallint NOT NULL 
 ALTER TABLE property_shares ADD COLUMN IF NOT EXISTS recommended boolean NOT NULL DEFAULT false;
 ALTER TABLE property_shares ADD COLUMN IF NOT EXISTS list_opens integer NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS property_shares_bundle_idx ON property_shares (bundle) WHERE bundle IS NOT NULL;
+
+-- ===== v32: 28-day plans, and auto-pay for the free trial =====
+-- trial_started_at: NULL = joined but hasn't set up auto-pay yet, so the 5 days haven't begun (lib/autopay.js).
+-- grace_until: an auto-pay payment is on its way, so nothing stops while the bank finishes.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS trial_started_at timestamptz DEFAULT now();
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS grace_until timestamptz;
+-- One row per auto-pay approval. created: not approved yet. active: we may charge. cancelled: by the customer.
+-- stopped: by us (payment failed, never approved, a duplicate). reminded_for: the plan end date we last emailed about.
+CREATE TABLE IF NOT EXISTS mandates (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_id    uuid NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  user_id       uuid REFERENCES users(id) ON DELETE SET NULL,
+  provider      text NOT NULL,
+  provider_ref  text NOT NULL UNIQUE,
+  plan          text NOT NULL,
+  seats         integer NOT NULL,
+  amount_paise  integer NOT NULL,
+  status        text NOT NULL DEFAULT 'created' CHECK (status IN ('created', 'active', 'cancelled', 'stopped')),
+  end_reason    text,
+  reminded_for  timestamptz,
+  reminded_at   timestamptz,
+  checked_at    timestamptz,
+  checks        integer NOT NULL DEFAULT 0,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  activated_at  timestamptz,
+  ended_at      timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS mandates_one_active_idx ON mandates (company_id) WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS mandates_open_idx ON mandates (created_at) WHERE status IN ('created', 'active');
+-- Auto-pay charges are payments too. due_on: the day the bank takes the money. Only one may be open per approval.
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS mandate_id uuid REFERENCES mandates(id) ON DELETE SET NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS due_on date;
+ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_status_check;
+ALTER TABLE payments ADD CONSTRAINT payments_status_check CHECK (status IN ('created', 'paid', 'failed'));
+CREATE UNIQUE INDEX IF NOT EXISTS payments_one_charge_idx ON payments (mandate_id) WHERE status = 'created' AND mandate_id IS NOT NULL;
