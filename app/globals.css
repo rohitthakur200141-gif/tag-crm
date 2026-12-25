@@ -2486,6 +2486,10 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
 .sidebar .icon-btn, .mobile-bar .icon-btn, .menu-btn, .menu-close { background: var(--glass); border: 1px solid #cfdcf0; color: #2b3f66; box-shadow: var(--glass-shadow); }
 .menu-backdrop { background: rgba(190, 207, 235, .55); }
 .co-logo { border: 1px solid #dee6f2; }
+/* Company name in the menu: one line, as many whole words as fit (the rest wraps out of sight), so “CRM” stays level with “TAG”. */
+.sidebar .brand > span { min-width: 0; }
+.sidebar .brand small { height: 14px; overflow: hidden; }
+.sidebar .brand .co-logo { width: 14px; height: 14px; }
 .tagi-panel header { background: radial-gradient(80% 120% at 0% 0%, rgba(120, 239, 255, .35), transparent 60%), linear-gradient(166deg, #3f82f5, #1844b5) !important; }
 .tagi-panel header small { color: #dbe9ff; }
 .tagi-panel header .icon-btn { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); color: #fff; box-shadow: none; }
