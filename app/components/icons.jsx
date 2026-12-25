@@ -1,5 +1,6 @@
 // Modern two-tone icon set (24px grid): a fine outline plus a soft tinted fill behind the main shape (FILLS).
 const PATHS = {
+  down: 'M6 9l6 6 6-6',
   instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01',
   mobile: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',
   code: 'M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16',

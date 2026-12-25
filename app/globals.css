@@ -2793,3 +2793,27 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
   .pick-row .star-btn span, .together .star-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .star-btn { min-width: 42px; justify-content: center; }
 }
+
+/* Plan cards: short, with the full list in a drop-down */
+.plans { gap: 16px; }
+.plans:has(.plan-more[open]) { align-items: start; }
+.plan { padding: 22px 20px 8px; border-radius: 20px; }
+.plan .ribbon { left: 20px; }
+.plan .tagline { min-height: 0; margin: 3px 0 10px; }
+.plan .price b { font-size: 32px; }
+.plan .seats { flex-wrap: wrap; margin: 10px 0 0; }
+.plan .deal-note { font-size: 13px; font-weight: 600; color: var(--muted); }
+.plan .deal-note.on { color: #13804a; }
+.plan ul { margin: 14px 0 16px; gap: 8px; }
+.plan li { font-size: 14px; line-height: 1.4; }
+.plan li svg { width: 17px; height: 17px; margin-top: 1px; }
+.plan-more { margin-top: 12px; border-top: 1px solid var(--line); }
+.plan-more ul { margin: 0 0 14px; }
+.plan-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; list-style: none; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--brand); border-radius: 8px; }
+.plan-more summary::-webkit-details-marker { display: none; }
+.plan-more summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.plan-more summary svg { transition: transform .2s; }
+.plan-more[open] summary svg { transform: rotate(180deg); }
+.plan-more .opened, .plan-more[open] .closed { display: none; }
+.plan-more[open] .opened { display: inline; }
+.plan-more h4 { margin: 12px 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }

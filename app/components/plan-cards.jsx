@@ -6,6 +6,16 @@ import { BULK, PLANS, PLAN_DAYS, TRIAL_DAYS, quote } from '@/lib/plans';
 import { rupees } from './ui';
 import ExpertServices, { ExpertForm } from './expert-services';
 
+const Lines = ({ items }) => <ul>{items.map(f => <li key={f}><Icon name="check" />{f}</li>)}</ul>;
+
+// Everything beyond the four main lines, in a drop-down under the button so the card stays short.
+const AllFeatures = ({ plan }) => (
+  <details className="plan-more">
+    <summary><span className="closed">See all features</span><span className="opened">Show fewer features</span><Icon name="down" size={16} /></summary>
+    {plan.more.map(([title, items]) => <div key={title}><h4>{title}</h4><Lines items={items} /></div>)}
+  </details>
+);
+
 // trial: the buttons start the free trial with auto-pay (28-day plans only). autopay: the public page says the trial needs it.
 // Plan picker. In the app, onChoose(plan, seats, period) starts checkout; on the public page, buttons link to sign-up.
 export default function PlanCards({ onChoose, current, minSeats = 2, busy, company, person, trial = false, autopay = false }) {
@@ -55,14 +65,6 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
                 {period === 'year' ? `${rupees(q.rupees)} billed once a year` : plan.perUser ? `${rupees(q.rupees)} every ${PLAN_DAYS} days for ${count} users` : `1 user · ${PLAN_DAYS} days`}
               </div>
               {plan.perUser && (
-                <div className={'deal' + (q.discountPercent ? ' on' : '')}>
-                  <Icon name={q.discountPercent ? 'check' : 'spark'} size={14} />
-                  {q.discountPercent
-                    ? `${q.discountPercent}% team discount applied · you save ${rupees(q.discountRupees)}`
-                    : `Add ${BULK.minSeats - count} more user${BULK.minSeats - count === 1 ? '' : 's'} to get ${BULK.percent}% off`}
-                </div>
-              )}
-              {plan.perUser && (
                 <div className="seats">
                   <span className="hint">Users</span>
                   <div className="stepper">
@@ -70,11 +72,17 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
                     <input aria-label="Number of users" inputMode="numeric" value={seats} onChange={e => setSeatCount(e.target.value)} />
                     <button aria-label="More users" onClick={() => setSeatCount(seats + 1)}>+</button>
                   </div>
+                  <span className={'deal-note' + (q.discountPercent ? ' on' : '')}>
+                    {q.discountPercent
+                      ? `${q.discountPercent}% off · you save ${rupees(q.discountRupees)}`
+                      : `Add ${BULK.minSeats - count} more for ${BULK.percent}% off`}
+                  </span>
                 </div>
               )}
-              <ul>{plan.features.map(f => <li key={f}><Icon name="check" />{f}</li>)}</ul>
+              <Lines items={plan.features} />
               {button(plan, count)}
               {(trial || (autopay && !onChoose)) && <p className="hint" style={{ marginTop: 10, textAlign: 'center' }}>Set up auto-pay, pay nothing today. Cancel anytime. We’ll remind you before the trial ends.</p>}
+              <AllFeatures plan={plan} />
             </div>
           );
         })}
@@ -83,10 +91,11 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
           <h3>{PLANS.business.name}</h3>
           <p className="tagline">{PLANS.business.tagline}</p>
           <div className="price"><b>Custom</b></div>
-          <div className="sub">We build these on request. The price depends on what you need.</div>
-          <ul>{PLANS.business.features.map(f => <li key={f}><Icon name="check" />{f}</li>)}</ul>
+          <div className="sub">Built on request, priced for what you need</div>
+          <Lines items={PLANS.business.features} />
           <button className="btn btn-lg btn-block btn-dark" onClick={() => setExpert(true)}><Icon name="calendar" />Schedule an appointment</button>
           <p className="hint" style={{ marginTop: 10, textAlign: 'center' }}>Talk to our expert. We’ll call to confirm the time.</p>
+          <AllFeatures plan={PLANS.business} />
         </div>
       </div>
       <ExpertServices company={company} person={person} />
