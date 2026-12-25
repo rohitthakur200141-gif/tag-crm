@@ -137,7 +137,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 **Core:**
 - Company sign-up and sign-in, with scrypt passwords, database sessions and an httpOnly cookie.
 - Roles: owner, admin, agent. Team page and seat-based plans.
-- Razorpay checkout, with a test mode.
+- **Cashfree** checkout for plans (`lib/cashfree.js`, `/api/hooks/cashfree`, 25 Dec 2026), or Razorpay when there are no Cashfree keys; with a test mode. Setup: DEPLOY.md "Payments with Cashfree".
 
 **Calling:**
 - Call queue with an AI priority score.

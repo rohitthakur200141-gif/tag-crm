@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { query } from '@/lib/db';
 import { PLANS, quote } from '@/lib/plans';
-import { createRazorpayOrder, razorpayConfigured, testCheckoutAllowed } from '@/lib/billing';
+import { createRazorpayOrder, gateway, testCheckoutAllowed } from '@/lib/billing';
+import { cashfreePhone, cashfreeProvider, cashfreeSandbox, createCashfreeOrder } from '@/lib/cashfree';
+import { siteUrl } from '@/lib/site';
 import { route, json, fail, readBody } from '@/lib/api';
 
-// POST { plan: 'calling' | 'team', seats, period: 'month' | 'year' } -> an order to pay.
+// POST { plan: 'calling' | 'team', seats, period: 'month' | 'year', phone? } -> an order to pay.
 export const POST = route(async ({ request, user }) => {
   const body = await readBody(request);
   const price = quote(body?.plan, body?.seats, body?.period);
@@ -18,8 +20,18 @@ export const POST = route(async ({ request, user }) => {
   }
 
   const receipt = `tag_${Date.now().toString(36)}`;
-  let provider, orderId;
-  if (razorpayConfigured()) {
+  let provider, orderId, session;
+  if (gateway() === 'cashfree') {
+    const phone = cashfreePhone(body.phone) ?? (body.phone ? null : cashfreePhone(user.phone));
+    if (!phone) return json({ error: body.phone ? 'Enter a valid mobile number.' : 'Enter your mobile number to pay.', needPhone: true }, 422);
+    provider = cashfreeProvider(); orderId = `tag_${randomUUID().replaceAll('-', '')}`;
+    try {
+      session = (await createCashfreeOrder({ orderId, paise: price.paise, user, phone, site: siteUrl(request), note: `TAG CRM ${PLANS[price.plan].name} plan, ${price.seats} users` })).payment_session_id;
+    } catch (e) {
+      console.error('checkout', e.message);
+      return fail('The payment could not be started. No money was taken. Please try again in a minute.', 502);
+    }
+  } else if (gateway() === 'razorpay') {
     const order = await createRazorpayOrder({ paise: price.paise, receipt, notes: { company: user.companyId, plan: price.plan } });
     provider = 'razorpay'; orderId = order.id;
   } else if (testCheckoutAllowed()) {
@@ -34,8 +46,9 @@ export const POST = route(async ({ request, user }) => {
     [user.companyId, user.id, provider, orderId, price.plan, price.seats, price.period, price.paise],
   );
   return json({
-    provider,
+    provider: session ? 'cashfree' : provider,
     orderId,
+    ...(session ? { session, mode: cashfreeSandbox() ? 'sandbox' : 'production' } : {}),
     keyId: provider === 'razorpay' ? process.env.RAZORPAY_KEY_ID : null,
     amountPaise: price.paise,
     currency: 'INR',

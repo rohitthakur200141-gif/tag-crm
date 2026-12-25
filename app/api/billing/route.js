@@ -1,6 +1,7 @@
 import { query } from '@/lib/db';
 import { PLANS } from '@/lib/plans';
-import { catchUpPayments, razorpayConfigured, testCheckoutAllowed } from '@/lib/billing';
+import { catchUpPayments, gateway, testCheckoutAllowed } from '@/lib/billing';
+import { cashfreeSandbox } from '@/lib/cashfree';
 import { currentUser, isAdmin } from '@/lib/auth';
 import { route, json } from '@/lib/api';
 
@@ -19,6 +20,7 @@ export const GET = route(async ({ user: signedIn }) => {
     plans: PLANS,
     payments,
     users,
-    checkout: razorpayConfigured() ? 'razorpay' : testCheckoutAllowed() ? 'test' : 'unavailable',
+    checkout: gateway() ?? (testCheckoutAllowed() ? 'test' : 'unavailable'),
+    testMode: gateway() === 'cashfree' ? cashfreeSandbox() : testCheckoutAllowed(),
   });
 }, { anyPlan: true });

@@ -27,7 +27,7 @@ Plans live in `lib/plans.js` (prices, seat limits, features). New companies get 
 - **Business**: shown as coming soon.
 When a plan ends, leads stay visible but calling and importing pause, and teammates are locked out until renewal.
 
-Checkout uses Razorpay when `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set; each payment is a one-off order that extends the plan by a month or a year (not an auto-renewing subscription). Without keys, development shows a test checkout that charges nothing.
+Checkout uses Cashfree when `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` are set (`lib/cashfree.js`), or Razorpay when `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are; each payment is a one-off order that extends the plan by a month or a year (not an auto-renewing subscription). Without keys, development shows a test checkout that charges nothing.
 
 ## Importing
 Files are read in the browser (`app/components/lead-parser.js`): Excel/ODS/CSV, PDF (scanned pages via OCR), photos (OCR), `.vcf` contacts, `.docx`, and pasted text from Excel, WhatsApp or notes. Columns are matched automatically and can be changed; extra columns are kept as lead details.
