@@ -26,7 +26,8 @@ export function CrmWord() {
 export default function Shell({ user, lang = 'en', dict, children }) {
   const t = useMemo(() => makeT(dict), [dict]);
   const path = usePathname();
-  const view = useSearchParams().get('view');
+  const search = useSearchParams();
+  const view = search.get('view');
   const { access } = user;
   const admin = isAdmin(user);
   const { terms } = setupOf(user);
@@ -58,7 +59,6 @@ export default function Shell({ user, lang = 'en', dict, children }) {
     { href: '/leads', label: t('All leads'), icon: 'table', on: path === '/leads' },
     { href: '/tasks', label: t('Tasks'), icon: 'check', on: path === '/tasks' },
     { href: '/import', label: t('Import leads'), icon: 'upload', on: path === '/import' },
-    admin && { href: '/sources', label: t('Lead sources'), icon: 'bolt', on: path === '/sources' },
     { href: '/brochures', label: t(terms.catalog), icon: terms.places ? 'building' : 'file', on: path === '/brochures' },
   ].filter(Boolean); // admin-only links are `false` for everyone else
   const sales = [
@@ -81,6 +81,13 @@ export default function Shell({ user, lang = 'en', dict, children }) {
     { href: '/templates', label: t('Templates'), icon: 'mail', on: path === '/templates' },
     admin && { href: '/automations', label: t('Automations'), icon: 'bolt', on: path === '/automations' },
   ].filter(Boolean);
+  // Everything that joins another app to the CRM, in one place.
+  const facebook = path === '/sources' && search.get('app') === 'facebook';
+  const connect = admin ? [
+    { href: '/sources', label: t('Lead sources'), icon: 'bolt', on: path === '/sources' && !facebook },
+    { href: '/sources?app=facebook', label: 'Facebook & Instagram', icon: 'meta', on: facebook },
+    { href: '/channels', label: t('WhatsApp, email & SMS'), icon: 'whatsapp', on: path === '/channels' },
+  ] : [];
   const manage = [
     leadsOthers(user) && { href: '/team', label: t('Team'), icon: 'users', on: path === '/team', locked: !access.features.team },
     admin && { href: '/billing', label: t('Plan & billing'), icon: 'card', on: path === '/billing' },
@@ -94,6 +101,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
     { id: 'sales', title: t('Sales'), icon: 'pipeline', items: sales },
     { id: 'tools', title: t(setupOf(user).industry === 'real_estate' ? 'Real estate' : 'Tools'), icon: setupOf(user).industry === 'real_estate' ? 'building' : 'calendar', items: realty },
     { id: 'messaging', title: t('Messaging'), icon: 'mail', items: messaging },
+    { id: 'connect', title: t('Connect apps'), icon: 'plug', items: connect },
     { id: 'manage', title: t('Manage'), icon: 'settings', items: manage },
   ].filter(x => x.items.length);
   // The section of the page you're on is open (computers, where the menu is always there). On phones ≡ starts with headings only.

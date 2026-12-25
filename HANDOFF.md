@@ -105,7 +105,8 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - **Plans** (`lib/plans.js`): Trial (5 days, Team features; schema v26 sets the default), Calling (1 user), Team (per user). Gate team features with `user.access.features.team`.
 - **Icons:** `<Icon name="…" />` from `app/components/icons.jsx`. Add new ones there as small inline SVG paths.
 - **Navigation:** `app/components/shell.jsx` has these sections:
-  - Calling: Call queue, Follow-ups, All leads, Tasks, Import, Lead sources (admins), Brochures
+  - Calling: Call queue, Follow-ups, All leads, Tasks, Import, Brochures
+  - Connect apps (admins): Lead sources, Facebook & Instagram (`/sources?app=facebook`), WhatsApp, email & SMS (`/channels`)
   - Messaging: Templates, Automations (admins)
   - Sales: Deals, Accounts, Reports
   - Manage: Team, Plan & billing, Settings
@@ -200,7 +201,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - Fixed: the sidebar crashed every page for non-admin teammates (an admin-only link was `false`).
 
 **Group 5 (messaging and automations), done:**
-- **Channels** per company (`lib/channels.js`, Settings → Messaging & calling, admins): WhatsApp Cloud API, email via the company's Resend key, SMS via MSG91 (DLT), cloud telephony (Exotel, Twilio). Secrets are stored in `channels.secrets` and never sent to the browser.
+- **Channels** per company (`lib/channels.js`, Connect apps → WhatsApp, email & SMS, admins): WhatsApp Cloud API, email via the company's Resend key, SMS via MSG91 (DLT), cloud telephony (Exotel, Twilio). Secrets are stored in `channels.secrets` and never sent to the browser.
 - **Templates** (`/templates`, `lib/templates.js`, `lib/placeholders.js`): `{first_name}`, `{agent}`, any lead field like `{project}`. WhatsApp templates carry the Meta-approved name; `params` map placeholders to `{{1}}`…; SMS carry the MSG91/DLT id.
 - **Sending** (`lib/messaging.js` → `sendToLead`): every message is stored in `messages` and shown on the lead screen. WhatsApp without the API = one-tap wa.me, recorded as `manual`. Free-text WhatsApp only inside the 24-hour window. Without a provider in development, email/SMS are written to the log (`logged`).
 - **Replies:** `/api/hooks/whatsapp/[token]` (Meta webhook, signature checked with the app secret): stores replies, unknown numbers become leads, delivery/read statuses update, drips stop.

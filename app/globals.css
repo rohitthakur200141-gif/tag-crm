@@ -2817,3 +2817,6 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
 .plan-more .opened, .plan-more[open] .closed { display: none; }
 .plan-more[open] .opened { display: inline; }
 .plan-more h4 { margin: 12px 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* The app they picked in the menu, marked in the list */
+.kind-btn.first { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(47, 133, 255, .16); }

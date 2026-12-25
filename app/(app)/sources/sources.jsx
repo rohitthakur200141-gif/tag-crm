@@ -12,7 +12,9 @@ export default function Sources() {
   const user = useSession();
   const admin = isAdmin(user);
   const router = useRouter();
-  const openId = useSearchParams().get('open');
+  const search = useSearchParams();
+  const openId = search.get('open');
+  const app = search.get('app'); // from the menu, such as ?app=facebook
   const [sources, setSources] = useState(null);
   const [team, setTeam] = useState([]);
   const [adding, setAdding] = useState(false);
@@ -22,6 +24,14 @@ export default function Sources() {
   useEffect(() => { if (admin) load(); }, [admin, load]);
   useEffect(() => { if (admin) api('/api/team').then(d => setTeam(d.team)).catch(() => {}); }, [admin]);
   const open = id => router.push(id ? `/sources?open=${id}` : '/sources', { scroll: false });
+
+  // "Facebook & Instagram" in the menu: the connection they already have, or the list to pick it from.
+  useEffect(() => {
+    if (!app || !sources) return;
+    const saved = sources.find(s => s.kind === app);
+    if (saved) router.replace(`/sources?open=${saved.id}`, { scroll: false });
+    else if (user.access.active) setAdding(true);
+  }, [app, sources, router, user.access.active]);
 
   if (!admin) return <Empty icon="lock" title="Only for owners and admins">Ask your account owner to connect lead sources.</Empty>;
   if (sources === null) return <div className="card card-pad"><span className="spinner" style={{ color: 'var(--brand)' }} /> Loading lead sources…</div>;
@@ -62,13 +72,13 @@ export default function Sources() {
       <AutoAssign team={team} teamOn={teamOn} fields={setupOf(user).fields} />
       <Webhooks canWork={user.access.active} />
 
-      {adding && <AddSource onClose={() => setAdding(false)} onAdded={s => { setAdding(false); load(); open(s.id); }} />}
+      {adding && <AddSource first={app} onClose={() => { setAdding(false); if (app) open(null); }} onAdded={s => { setAdding(false); load(); open(s.id); }} />}
       {openId && <SourceView id={openId} team={team} teamOn={teamOn} onClose={() => open(null)} onChanged={load} />}
     </>
   );
 }
 
-function AddSource({ onClose, onAdded }) {
+function AddSource({ first, onClose, onAdded }) {
   const toast = useToast();
   const [busy, setBusy] = useState(null);
   const [portal, setPortal] = useState(null);
@@ -91,7 +101,7 @@ function AddSource({ onClose, onAdded }) {
           <div className="nav-label">{group}</div>
           <div className="kind-grid">
             {kinds.map(k => (
-              <button key={k.id} className="kind-btn" disabled={Boolean(busy)} onClick={() => k.id === 'portal' ? setPortal(true) : add(k.id)}>
+              <button key={k.id} className={'kind-btn' + (k.id === first ? ' first' : '')} disabled={Boolean(busy)} onClick={() => k.id === 'portal' ? setPortal(true) : add(k.id)}>
                 <span className="head-ico"><Icon name={k.icon} /></span>
                 <span><strong>{k.label}</strong><span className="hint">{k.blurb}</span></span>
                 {busy === k.id && <span className="spinner" />}

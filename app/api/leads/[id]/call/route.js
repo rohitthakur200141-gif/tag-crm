@@ -10,7 +10,7 @@ export const POST = route(async ({ request, user, params }) => {
   const lead = await findLead(user, params.id);
   if (!lead) return fail('Lead not found.', 404);
   const ch = await loadChannel(user.companyId, 'telephony');
-  if (!isConnected('telephony', ch)) return fail('Cloud calling isn’t connected. An admin can connect it in Settings → Messaging.');
+  if (!isConnected('telephony', ch)) return fail('Cloud calling isn’t connected. An admin can connect it in Connect apps → WhatsApp, email & SMS.');
   if (!user.phone) return fail('Add your mobile number in Settings → Profile first. The call rings you there.');
   const callbackUrl = `${siteUrl(request)}/api/hooks/telephony/${ch.inboundToken}`;
   const r = await placeCall(ch, { agentPhone: user.phone, leadPhone: lead.phone, callbackUrl });
