@@ -11,9 +11,18 @@ import { setupOf } from '@/lib/industries';
 import Assistant from './assistant';
 import { CHAT_BOT } from '@/lib/features';
 import BlueBall from './blue-ball';
-import Logo from './logo';
 import { SignOutProvider, useSignOut } from './sign-out';
 import { TwoFactorGate } from '../(app)/settings/security';
+
+// The TAG logo (silver and gold letters, from the Taskaura Global logo).
+export function BrandMark() {
+  return <img className="brand-logo" src="/brand/logo-mark.png" alt="TAG" width={520} height={232} />;
+}
+
+// “CRM” in the same silver and gold lettering as on the marketing website.
+export function CrmWord() {
+  return <img className="brand-crm" src="/brand/crm-lettering.svg" alt="CRM" width={336} height={120} />;
+}
 
 export default function Shell({ user, lang = 'en', dict, children }) {
   const t = useMemo(() => makeT(dict), [dict]);
@@ -118,14 +127,14 @@ export default function Shell({ user, lang = 'en', dict, children }) {
             <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label={t('Open menu')} aria-expanded={menuOpen} aria-controls="app-menu">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
-            <Link href="/" className="brand" aria-label={t('TAG CRM home')}><Logo /></Link>
+            <Link href="/" className="brand" aria-label={t('TAG CRM home')}><BrandMark /></Link>
             <span className="mobile-title">{sections.flatMap(x => x.items).find(l => l.on)?.label ?? ''}</span>
             <Link href="/settings" aria-label={t('Your profile and settings')}><Avatar name={user.name} size="sm" /></Link>
           </header>
           <div className={'menu-backdrop' + (menuOpen ? ' open' : '')} onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <aside id="app-menu" className={'sidebar' + (menuOpen ? ' open' : '')} onClick={e => { if (e.target.closest('a')) setMenuOpen(false); }}>
             <button className="menu-close" onClick={() => setMenuOpen(false)} aria-label={t('Close menu')}><Icon name="x" /></button>
-            <Link href="/" className="brand"><Logo /><small>{user.hasLogo && <img className="co-logo" src={`/api/company/logo?v=${new Date(user.logoUpdatedAt).getTime()}`} alt="" />}{user.companyName}</small></Link>
+            <Link href="/" className="brand"><BrandMark /><span><CrmWord /><small>{user.hasLogo && <img className="co-logo" src={`/api/company/logo?v=${new Date(user.logoUpdatedAt).getTime()}`} alt="" />}{user.companyName}</small></span></Link>
             {sections.map(({ id, title, icon, items }) => {
               const open = section === id;
               return (
