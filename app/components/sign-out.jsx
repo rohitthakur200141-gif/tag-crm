@@ -9,7 +9,8 @@ import { api, useT, useToast } from './ui';
 const SignOut = createContext(async () => {});
 export const useSignOut = () => useContext(SignOut);
 
-export function SignOutProvider({ name, children }) {
+// path, body: what to ask the server. to: where to go afterwards.
+export function SignOutProvider({ name, path = '/api/auth/logout', body, to = '/login', children }) {
   const t = useT();
   const toast = useToast();
   const [stage, setStage] = useState(null); // null · 'going' (asking the server) · 'gone'
@@ -20,7 +21,7 @@ export function SignOutProvider({ name, children }) {
     started.current = true;
     setStage('going');
     const still = wantsStill();
-    const [asked] = await Promise.allSettled([api('/api/auth/logout', { method: 'POST', body: {} }), pause(still ? 0 : 900)]);
+    const [asked] = await Promise.allSettled([api(path, { method: 'POST', body: body ?? {} }), pause(still ? 0 : 900)]);
     if (asked.status === 'rejected') {
       // Still signed in: say so instead of showing a goodbye that isn't true.
       started.current = false;
@@ -30,8 +31,8 @@ export function SignOutProvider({ name, children }) {
     }
     setStage('gone');
     await pause(still ? 600 : 1500);
-    window.location.assign('/login');
-  }, [t, toast]);
+    window.location.assign(to);
+  }, [t, toast, path, body, to]);
 
   return (
     <SignOut.Provider value={signOut}>

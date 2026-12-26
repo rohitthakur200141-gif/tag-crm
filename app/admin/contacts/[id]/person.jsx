@@ -72,13 +72,14 @@ function Help({ p, act, busy }) {
   const [open, setOpen] = useState(null);
   const close = () => setOpen(null);
   const first = p.name.split(' ')[0], self = p.id === me.id;
+  const here = self && me.platform === 'helper'; // the login that has this panel open
   const things = [
     ['edit', 'edit', 'Correct details', true],
     ['reset', 'key', 'Send password reset', p.active],
     ['verify', 'mail', 'Send email confirmation', !p.verifiedAt],
     ['devices', 'mobile', 'Allow a new device', Object.values(p.switches).some(Boolean)],
     ['twofactor', 'shield', 'Switch off two-step sign-in', Boolean(p.twoFactorAt)],
-    ['signout', 'logout', 'Sign out everywhere', p.sessions > (self ? 1 : 0)],
+    ['signout', 'logout', 'Sign out everywhere', p.sessions > (here ? 1 : 0)],
     ['helper', 'star', p.platformAdmin ? 'Close this panel for them' : 'Let them open this panel', me.platform === 'main' && !p.main],
     ['off', 'lock', 'Switch this login off', p.active && p.role !== 'owner' && !self],
     ['on', 'check', 'Switch this login on', !p.active],
@@ -88,7 +89,7 @@ function Help({ p, act, busy }) {
     verify: { title: 'Send the confirmation again?', yes: 'Send the email', text: <>We email a link to <b>{p.email}</b>. If this address is wrong, correct it first.</> },
     devices: { title: 'Allow a new device?', yes: 'Allow it', text: <>{first} has changed phone or computer too often. This lets them change {p.switchLimit} times again.</> },
     twofactor: { title: 'Switch off two-step sign-in?', yes: 'Switch it off', danger: true, text: <>Do this only when {first} lost their phone. First call the number you know and make sure it is really them. After this, the password alone opens the account.</> },
-    signout: { title: 'Sign out everywhere?', yes: 'Sign out', text: <>{first} is signed out on every phone and computer{self ? ' except this one' : ''}. Nothing is deleted, and they can sign in again.</> },
+    signout: { title: 'Sign out everywhere?', yes: 'Sign out', text: <>{first} is signed out on every phone and computer{here ? ' except this one' : ''}. Nothing is deleted, and they can sign in again.</> },
     off: { title: 'Switch this login off?', yes: 'Switch it off', danger: true, text: <>{first} can no longer sign in. Their leads and calls stay with the company. You can switch it on again.</> },
     on: { title: 'Switch this login on?', yes: 'Switch it on', text: <>{first} can sign in again.</> },
     helper: p.platformAdmin

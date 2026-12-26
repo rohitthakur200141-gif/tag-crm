@@ -7,7 +7,7 @@ import { isMainEmail } from '@/lib/platform';
 
 export const GET = route(async ({ params }) => {
   const found = isId(params.id) ? await person(params.id) : null;
-  return found ? json({ person: { ...found, main: Boolean(found.verifiedAt) && isMainEmail(found.email) } }) : fail('Person not found.', 404);
+  return found ? json({ person: { ...found, main: isMainEmail(found.email) } }) : fail('Person not found.', 404);
 }, { auth: 'platform' });
 
 // POST { action, … }: signout, devices, twofactor, reset, verify, off, on, edit { name, phone, email } or helper { on }.

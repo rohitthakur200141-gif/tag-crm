@@ -12,15 +12,14 @@ export default function System() {
   return (
     <>
       <Head eyebrow="TAG CRM" title={<>Settings and <em>server</em></>}>A message to all customers, who can open this panel, and whether everything works.</Head>
-      {me.platform === 'main' && !me.twoFactor && <div className="notice warn adm-note"><Icon name="shield" /><div className="grow"><strong>Make this panel safer.</strong> It shows every customer, so switch on two-step sign-in for your own login.</div><Link className="btn btn-sm" href="/settings">Switch it on</Link></div>}
       <Loaded from={from} what="the settings">{d => (
         <>
           <div className="an-grid">
             <Message key={d.notice?.id ?? 'none'} notice={d.notice} reload={from.reload} />
-            <Card icon="key" title="Who can open this panel" hint="Everyone else sees “page not found”.">
+            <Card icon="key" title="Who can open this panel" hint="The main admin uses the admin password and an OTP. Helpers use their own login.">
               <ul className="adm-rows">{d.helpers.map(h => (
-                <li key={h.id}><Link className="adm-co" href={`/admin/contacts/${h.id}`}><strong>{h.name}{h.id === me.id && ' (you)'}</strong><small>{h.email} · {h.company}</small></Link>
-                  <span className={'badge ' + (h.verified && (h.main || h.twoFactor) ? (h.main ? 'badge-brand' : 'ok') : 'badge-amber')}>{!h.verified ? 'Email not confirmed' : h.main ? 'Main admin' : h.twoFactor ? 'Helper' : 'Two-step is off: no access'}</span></li>
+                <li key={h.email}>{h.id ? <Link className="adm-co" href={`/admin/contacts/${h.id}`}><strong>{h.name}{h.id === me.id && ' (you)'}</strong><small>{h.email} · {h.company}</small></Link> : <span className="adm-co"><strong>Main admin</strong><small>{h.email}</small></span>}
+                  <span className={'badge ' + (h.main ? 'badge-brand' : h.verified && h.twoFactor ? 'ok' : 'badge-amber')}>{h.main ? 'Main admin' : !h.verified ? 'Email not confirmed: no access' : h.twoFactor ? 'Helper' : 'Two-step is off: no access'}</span></li>
               ))}</ul>
               <p className="hint card-pad">To let someone help you, open their page in <Link href="/admin/contacts">Contacts</Link> and press “Let them open this panel”. Only the main admin can do this.</p>
             </Card>

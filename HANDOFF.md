@@ -355,8 +355,10 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 **Plan payments can't get lost, done:** `applyPayment(orderId, paymentId, via)` in `lib/billing.js` is the only place a plan starts (locked payment row, so once only). Three ways in: the browser (`/api/billing/confirm`), Razorpay's webhook (`/api/hooks/razorpay`, `RAZORPAY_WEBHOOK_SECRET`), and our own check (`catchUpPayments`: scheduler tick, opening Plan & billing, and after the payment window closes), which asks Razorpay about unfinished orders for 7 days, less often each time (schema v25). Amount, currency, order and "captured" must match. Whoever paid gets an email unless their browser finished normally. Setup steps: DEPLOY.md "Razorpay webhook". `RAZORPAY_API_URL` points at a pretend Razorpay for tests. Tested: 24 checks with a pretend Razorpay plus the billing page; not yet with a real Razorpay account.
 - No GST for now (owner’s decision, Dec 2026: the company isn’t registered). Checkout charges the plan price and the website says it is the full price. Their accountant is to confirm the ₹20 lakh limit and reverse charge on foreign software.
 
-**Admin panel, done:** `/admin`, schema **v33**. For the owner of TAG CRM, across all companies; English only. What each page does: README, "Admin panel".
-- **Who gets in:** `lib/platform.js`. 'main' = a login in `ADMIN_EMAILS` with a confirmed email. 'helper' = `users.platform_admin` with a confirmed email and two-step sign-in, let in by a main admin. `user.platform` holds it. Everyone else gets a 404 from the pages (`app/admin/layout.jsx`, tab name in `title.js`) and from every `/api/admin/*` address (`auth: 'platform'` in `lib/api.js`; each address checks by itself, because layouts don't run again when moving between pages). It also opens when the admin's own plan has ended.
+**Admin panel, done:** `/admin`, schema v33 and v34. For the owner of TAG CRM, across all companies; English only. What each page does: README, "Admin panel".
+- **Who gets in:** the main admin with two things only (owner's decision, 26 Dec 2026: no email confirmation, no CRM login first): the panel's own password, then an OTP by email. `lib/admin-door.js`, page `app/admin/door.jsx`, address `/api/admin/door`, schema **v34** (`admin_sessions`; the password's hash is in `app_settings`). `ADMIN_EMAILS` only says where the OTPs go; each address gets its own OTP, so the log knows who it was. The password is chosen on the page the first time, or after "Forgot password?", and is saved only once the OTP was right; that closes the panel everywhere else. Open for 12 hours per browser. Limits: 5 wrong OTPs, 3 emails each time, 20 tries in 15 minutes per address, 12 OTPs an hour, 10 new passwords a day.
+- **Helpers** (`users.platform_admin`, let in by a main admin) come in with their own login: confirmed email and two-step sign-in (`lib/platform.js`).
+- `currentAdmin()` says who is using the panel. Every `/api/admin/*` address asks it by itself (`auth: 'platform'` in `lib/api.js`), because layouts don't run again when moving between pages. With `npm run dev` and no email set up, the page shows the OTP itself.
 - **Code:** screens in `app/admin/` (`parts.jsx` = shared pieces, `admin.css`), addresses in `app/api/admin/`, numbers in `lib/admin-stats.js`, lists and actions in `lib/admin.js`, names in `lib/admin-kinds.js`.
 - **Who was active:** `lib/activity.js` writes one row per person per day in `user_days` (about how many minutes, and which hours), at most once in 5 minutes, and not for background requests (`background` in `lib/api.js`). Days before v33 are filled in from sign-ins and calls. Everything is counted in India time.
 - **Blocking a company** (`companies.blocked_at`): everyone is signed out, sign-in says the account is closed, public forms and customer pages close, nothing is sent for them, and auto-pay is cancelled. Leads that still arrive are kept. Deleting needs a block first and the exact name; what they paid is kept in `payments_kept`, so totals stay right.
@@ -364,7 +366,7 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 - **Enquiries** (`enquiries`): `/api/expert` now also saves every request from the website and the CRM, so none is lost when email doesn't work.
 - **Message to all customers** (`lib/notice.js`): a line at the top of every CRM, off by default, closed once per device.
 - **Log:** everything done in the panel is in `admin_log`; what touches a company is also in that company's own activity log as "TAG CRM support".
-- Tested on made-up data: 213 checks of rules and buttons, 509 numbers counted again from the raw rows, 96 checks by pressing the real buttons and at six screen sizes, and in Safari's engine.
+- Tested on made-up data: 293 checks of rules and buttons, 509 numbers counted again from the raw rows, 110 checks by pressing the real buttons and at six screen sizes, and in Safari's engine.
 
 **Small open items (do them when they fit):**
 - Live tests of Facebook, Google, IndiaMART and portals can only happen after hosting, because they need a public URL.
@@ -397,7 +399,7 @@ lib/
   schema.sql  db.js  auth.js  api.js  plans.js  billing.js  email.js  tokens.js  site.js  client-ip.js
   industries.js (stages/fields/terms)  leads.js  properties.js  serve-file.js  ai.js  agent.js
   deals.js (shared)  sales.js (server)  capture.js  assign.js  webhooks.js  sources.js  source-view.js  form-source.js
-  platform.js (who may open /admin)  activity.js (who is active)  admin.js  admin-stats.js  admin-kinds.js  enquiries.js  notice.js
+  platform.js, admin-door.js (who may open /admin)  activity.js (who is active)  admin.js  admin-stats.js  admin-kinds.js  enquiries.js  notice.js
 public/brand (logos)  public/vendor (PDF.js + Tesseract OCR, served locally)  public/samples (demo files: remove before launch)
 sample-data/ (files to try the importer)  scripts/backup.sh  Dockerfile  DEPLOY.md  README.md  AGENTS.md
 ```

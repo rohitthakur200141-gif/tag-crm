@@ -129,10 +129,15 @@ table.adm-table td { vertical-align: middle; padding: 10px 12px; font-size: 13.5
 
 @container (max-width: 560px) { .adm-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Confirm your email first */
-.empty.adm-lock { padding: 10px 0 26px; }
-.soft-card .adm-lock ~ p { margin: 10px 0 20px; }
-.soft-card .adm-lock ~ .btn ~ p { margin: 20px 0 0; font-size: 14px; }
+/* The door: the sign-in card on its own, in the middle */
+.adm-door { grid-template-columns: minmax(0, 1fr); }
+.adm-door .auth-side { isolation: isolate; }
+.adm-door .door-name { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.adm-door .soft-links { min-height: 20px; }
+.adm-door :is(.swap, .hint, .error-text) { text-wrap: balance; }
+@media (min-width: 981px) { /* the dots rise behind the card, with a clear space around the logo */
+  .adm-door .ball-phone { display: block; z-index: -1; width: calc(720 * var(--fit)); left: 50%; top: 50%; margin: calc(-190 * var(--fit)) 0 0 calc(-360 * var(--fit)); opacity: .8; mask-image: radial-gradient(circle at 50% calc(190 * var(--fit)), transparent calc(78 * var(--fit)), #000 calc(128 * var(--fit))); }
+}
 
 @media (max-width: 640px) {
   .adm-rows .adm-co small { white-space: normal; }

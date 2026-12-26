@@ -15,7 +15,8 @@ export async function api(path, { method = 'GET', body } = {}) {
     headers: method !== 'GET' || body ? { 'content-type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : method !== 'GET' ? '{}' : undefined,
   });
-  if (response.status === 401) { window.location.assign('/login'); throw new Error('Please sign in.'); }
+  // Signed out: to the sign-in page. In the admin panel: load the page again, which then shows its door.
+  if (response.status === 401) { if (path.startsWith('/api/admin/')) window.location.reload(); else window.location.assign('/login'); throw new Error('Please sign in.'); }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(data.error || 'Something went wrong. Please try again.');

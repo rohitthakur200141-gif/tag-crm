@@ -50,7 +50,7 @@ Files are read in the browser (`app/components/lead-parser.js`): Excel/ODS/CSV, 
 - **You, the owner of TAG CRM**: the admin panel at `/admin`, across every company. See below.
 
 ## Admin panel (`/admin`)
-For the people who run TAG CRM, not for customers. Only the logins in `ADMIN_EMAILS` (and helpers they let in) can open it; everyone else gets "page not found". Setup: DEPLOY.md, "The admin panel".
+For the people who run TAG CRM, not for customers. It opens with its own password and then an OTP emailed to `ADMIN_EMAILS`; no TAG CRM login is needed. Helpers the main admin lets in use their own login. Setup: DEPLOY.md, "The admin panel".
 
 | Page | What it shows and does |
 |---|---|

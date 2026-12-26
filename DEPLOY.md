@@ -120,12 +120,16 @@ storage (Cloudflare R2 or AWS S3) to keep the database small and fast.
 
 For the owner of TAG CRM, not for customers: every company, person, payment and enquiry in one place, with graphs.
 
-1. In the server's `.env` set `ADMIN_EMAILS` to the email of your own TAG CRM login, then restart the CRM.
-2. Sign in with that login and open `https://<your CRM address>/admin` (or press "Admin panel" in the menu). If the email
-   isn't confirmed yet, the page offers to send the confirmation link. Signing in with Google confirms it too.
-3. Switch on two-step sign-in for that login (Settings → Two-step sign-in): this panel shows every customer.
+1. In the server's `.env` set `ADMIN_EMAILS` to your own email address, then restart the CRM. The OTPs go there, so sending
+   email must work.
+2. Open `https://<your CRM address>/admin` and choose the admin password: one you don't use anywhere else. Type the OTP from
+   the email. The password counts only after that, so nobody else can choose it.
+3. From then on: the password, then the OTP. The panel stays open in that browser for 12 hours, or until you sign out.
 
-Everyone else gets "page not found". To let someone help you, open them in Contacts → "Let them open this panel"; it works
+Forgotten the password? "Forgot password?" on that page lets you choose a new one, again with an OTP. This also closes the
+panel on every other device. If you get an OTP you didn't ask for, someone knows your password: choose a new one.
+
+To let someone help you, open them in Contacts → "Let them open this panel". They use their own TAG CRM login, and it works
 only while they use two-step sign-in. They can't make other helpers, delete a company or change a main admin.
 
 It never shows the names or numbers of your customers' own leads, only how many there are. Every download and change is

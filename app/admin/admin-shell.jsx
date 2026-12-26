@@ -6,7 +6,7 @@ import Icon from '../components/icons';
 import BlueBall from '../components/blue-ball';
 import { BrandMark, CrmWord } from '../components/brand';
 import { SignOutProvider, useSignOut } from '../components/sign-out';
-import { Avatar, I18nProvider, SessionProvider, ToastProvider, api, useToast } from '../components/ui';
+import { Avatar, I18nProvider, SessionProvider, ToastProvider } from '../components/ui';
 
 const LINKS = [
   ['/admin', 'Overview', 'chart'],
@@ -24,7 +24,9 @@ const LINKS = [
 const Waiting = createContext(() => {});
 export const useWaiting = () => useContext(Waiting);
 
-const Frame = ({ user, children }) => <I18nProvider lang="en" dict={{}}><SessionProvider value={user}><ToastProvider><SignOutProvider name={user.name}>{children}</SignOutProvider></ToastProvider></SessionProvider></I18nProvider>;
+// Signing out closes the panel. A helper is signed out of TAG CRM, because that login is what opened it.
+const CLOSE = { path: '/api/admin/door', body: { leave: true }, to: '/admin' };
+const Frame = ({ user, children }) => <I18nProvider lang="en" dict={{}}><SessionProvider value={user}><ToastProvider><SignOutProvider name={user.name} {...(user.platform === 'main' ? CLOSE : {})}>{children}</SignOutProvider></ToastProvider></SessionProvider></I18nProvider>;
 
 export default function AdminShell({ user, waiting: first, children }) {
   const path = usePathname();
@@ -81,30 +83,4 @@ export default function AdminShell({ user, waiting: first, children }) {
 function SignOutButton() {
   const signOut = useSignOut();
   return <button className="side-signout" onClick={signOut}><Icon name="logout" /><span className="txt">Sign out</span></button>;
-}
-
-// The main admin's own login, before its email is confirmed: the panel stays closed until then, so nobody can open it by
-// joining with the owner's address.
-export function ConfirmFirst({ user }) {
-  return <Frame user={user}><Confirm email={user.email} /></Frame>;
-}
-function Confirm({ email }) {
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  const send = async () => {
-    setBusy(true);
-    try { const r = await api('/api/auth/verify/resend', { method: 'POST' }); if (r.already) window.location.reload(); else toast('Link sent. Check your inbox and spam folder.'); } catch (e) { toast(e.message, true); }
-    setBusy(false);
-  };
-  return (
-    <main className="soft-leave">
-      <div className="soft-card">
-        <div className="empty adm-lock"><div className="icon"><Icon name="lock" /></div></div>
-        <h2>Confirm your email first</h2>
-        <p>The admin panel shows every customer, so it opens only after you confirm {email}. Press the button, then tap the link in the email.</p>
-        <button className="btn btn-primary btn-lg" onClick={send} disabled={busy}>{busy ? 'Sending…' : 'Send me the link'}</button>
-        <p><a href="/admin">I have confirmed it</a> · <a href="/">Back to my CRM</a></p>
-      </div>
-    </main>
-  );
 }

@@ -1190,3 +1190,19 @@ CREATE TABLE IF NOT EXISTS payments_kept (
 -- The panel looks across all companies by date.
 CREATE INDEX IF NOT EXISTS call_logs_created_idx ON call_logs (created_at);
 CREATE INDEX IF NOT EXISTS audit_log_created_idx ON audit_log (created_at DESC);
+
+-- ===== v34: the admin panel's own door (/admin, lib/admin-door.js): its password, then an OTP by email =====
+-- One row for each browser at the door. codes: the OTP sent to each main admin (email -> hash). new_password: the hash of a
+-- password that is being chosen; it counts only after the OTP. opened_at: the OTP was right, so the panel is open in that
+-- browser until expires_at. The password in use (its hash) is in app_settings under 'admin_password'.
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token_hash    text PRIMARY KEY,
+  email         text,
+  codes         jsonb NOT NULL DEFAULT '{}'::jsonb,
+  new_password  text,
+  tries         integer NOT NULL DEFAULT 0,
+  sends         integer NOT NULL DEFAULT 1,
+  opened_at     timestamptz,
+  expires_at    timestamptz NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
