@@ -403,7 +403,7 @@ function VoiceSettings({ onClose }) {
       </div>
       {s.style === 'robot' && <p className="hint" style={{ margin: 0 }}>{custom || (tag && !(s.picked && s.voice)) ? 'This voice and recorded greetings get the full robot effect.' : 'Recorded greetings get the full robot effect (deep, metallic, echo). The built-in voice speaks deeper and slower.'}</p>}
       <label className="label" htmlFor="voice-rate">Speed</label>
-      <input id="voice-rate" type="range" min="0.8" max="1.3" step="0.05" value={s.rate} onChange={e => update({ rate: Number(e.target.value) })} />
+      <input id="voice-rate" type="range" min="0.8" max="1.3" step="0.05" style={{ '--at': ((s.rate - 0.8) / 0.5) * 100 + '%' }} value={s.rate} onChange={e => update({ rate: Number(e.target.value) })} />
       <div className="row">
         <button className="btn btn-sm" onClick={() => speak('Hello! I am Ask TAG. Your first call today is at eleven.', { force: true })}><Icon name="speaker" />Test voice</button>
         {perm === 'default' && <button className="btn btn-sm" onClick={() => Notification.requestPermission().then(setPerm)}><Icon name="bell" />Allow desktop alerts</button>}

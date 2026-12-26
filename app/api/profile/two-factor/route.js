@@ -33,7 +33,7 @@ export const POST = route(async ({ request, user }) => {
     const secret = newSecret();
     await query('UPDATE users SET totp_secret = $2 WHERE id = $1 AND totp_enabled_at IS NULL', [user.id, secret]);
     const url = otpauthUrl(secret, user.email);
-    const qr = await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: '#4a0819', light: '#ffffff' } });
+    const qr = await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: '#262420', light: '#ffffff' } });
     return json({ secret: secret.match(/.{1,4}/g).join(' '), qr });
   }
   if (body.action === 'confirm') {

@@ -99,7 +99,7 @@ export function DialFromPhone({ lead, onClose, onGuide }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
     let live = true;
-    import('qrcode').then(QR => QR.toDataURL('tel:' + lead.phone.replace(/[^\d+]/g, ''), { margin: 1, width: 440, color: { dark: '#4a0819', light: '#ffffff' } }))
+    import('qrcode').then(QR => QR.toDataURL('tel:' + lead.phone.replace(/[^\d+]/g, ''), { margin: 1, width: 440, color: { dark: '#262420', light: '#ffffff' } }))
       .then(url => live && setSrc(url)).catch(() => {});
     return () => { live = false; };
   }, [lead.phone]);

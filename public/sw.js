@@ -1,6 +1,6 @@
 // TAG CRM service worker: lets the app install on phones, shows an offline screen, and shows push notifications.
 // It never caches pages or API answers (leads must always be fresh); only the offline screen and its icon.
-const CACHE = 'tag-crm-v1';
+const CACHE = 'tag-crm-v3';
 const OFFLINE = ['/offline.html', '/app-icon-192.png'];
 
 self.addEventListener('install', event => {

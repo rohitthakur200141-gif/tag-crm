@@ -69,10 +69,10 @@ export default function EmiCalculator({ price: startPrice, leadName, leadPhone, 
             <input id="emi-down" className="input" inputMode="decimal" value={form.down} onChange={e => set('down', e.target.value)} placeholder={form.downMode === 'pct' ? 'e.g. 20' : 'e.g. 31 lakh'} />
             <small className="hint">{downError || `${money(down, true)} · ${price ? Math.round((down / price) * 100) : 0}% of the price. Banks usually lend up to 75–90%.`}</small></div>
           <div className="field"><label className="label" htmlFor="emi-rate">Interest rate (% a year)</label>
-            <div className="emi-slider"><input type="range" min="5" max="16" step="0.05" value={rate} onChange={e => set('rate', e.target.value)} aria-label="Interest rate slider" />
+            <div className="emi-slider"><input type="range" min="5" max="16" step="0.05" style={{ '--at': ((rate - 5) / 11) * 100 + '%' }} value={rate} onChange={e => set('rate', e.target.value)} aria-label="Interest rate slider" />
               <input id="emi-rate" className="input" inputMode="decimal" value={form.rate} onChange={e => set('rate', e.target.value)} /></div></div>
           <div className="field"><label className="label" htmlFor="emi-years">Loan tenure (years)</label>
-            <div className="emi-slider"><input type="range" min="1" max="30" step="1" value={years} onChange={e => set('years', e.target.value)} aria-label="Tenure slider" />
+            <div className="emi-slider"><input type="range" min="1" max="30" step="1" style={{ '--at': ((years - 1) / 29) * 100 + '%' }} value={years} onChange={e => set('years', e.target.value)} aria-label="Tenure slider" />
               <input id="emi-years" className="input" inputMode="numeric" value={form.years} onChange={e => set('years', e.target.value)} /></div></div>
         </div>
 

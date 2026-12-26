@@ -25,6 +25,7 @@ export default async function GoogleStep() {
         { name: 'company', label: t('Company name'), autoComplete: 'organization', placeholder: t('e.g. Sharma Dental Clinic') },
         { name: 'industry', label: t('What do you sell?'), value: person.industry ?? undefined, options: Object.entries(INDUSTRIES).map(([value, x]) => ({ value, label: `${t(x.label)} · ${t(x.blurb)}` })) },
         { name: 'name', label: t('Your name'), autoComplete: 'name', value: person.name },
+        { name: 'phone', label: t('Mobile number'), type: 'tel', autoComplete: 'tel', placeholder: '98765 43210', why: t('Customers can call or WhatsApp you on this number from what you share.') },
       ]} />;
   }
   if (person.step === 'link' && person.googleMail) {

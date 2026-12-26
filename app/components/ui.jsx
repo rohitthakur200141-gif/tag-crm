@@ -70,11 +70,8 @@ export function ToastProvider({ children }) {
 export const useToast = () => useContext(ToastContext);
 
 // ---------- bits ----------
-// Rich, muted jewel tones that sit well with midnight and champagne.
-const AVATAR_COLORS = [
-  ['#0b275e', '#264fa0'], ['#12529c', '#2a70c8'], ['#4b2f6e', '#7d5ca8'], ['#2f5246', '#5b8a77'],
-  ['#1a3770', '#4565a8'], ['#2c3647', '#586780'], ['#0b6f7a', '#14808c'], ['#24524e', '#4f8a84'],
-];
+// The colour of the initials: jewel tones that read well on the soft white button behind them (app/soft.css).
+const AVATAR_COLORS = ['#1f438f', '#12529c', '#5c3a88', '#2f5c4c', '#7a3b1e', '#2c3647', '#0b5f69', '#8a2f55'];
 export function initials(name) {
   const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || '?') + (parts.length > 1 ? parts.at(-1)[0] : '')).toUpperCase();
@@ -82,8 +79,7 @@ export function initials(name) {
 export function Avatar({ name, size = '' }) {
   let hash = 0;
   for (const c of String(name)) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
-  const [a, b] = AVATAR_COLORS[hash % AVATAR_COLORS.length];
-  return <span className={'avatar ' + size} style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}>{initials(name)}</span>;
+  return <span className={'avatar ' + size} style={{ '--c': AVATAR_COLORS[hash % AVATAR_COLORS.length] }}>{initials(name)}</span>;
 }
 
 // The company's own lead stages: [{ id: name, name, type, color }].
@@ -94,7 +90,7 @@ export function useStages() {
 export function StatusPill({ status }) {
   const stages = useStages();
   const color = stages.find(x => x.name === status)?.color ?? '#475569';
-  return <span className="pill" style={{ color, background: color + '17' }}>{status}</span>;
+  return <span className="pill tone" style={{ '--c': color }}>{status}</span>;
 }
 
 export function Modal({ title, children, onClose, wide = false }) {

@@ -11,6 +11,7 @@ import { setupOf } from '@/lib/industries';
 import Assistant from './assistant';
 import { CHAT_BOT } from '@/lib/features';
 import BlueBall from './blue-ball';
+import { SignOutProvider, useSignOut } from './sign-out';
 import { TwoFactorGate } from '../(app)/settings/security';
 
 // The TAG logo (silver and gold letters, from the Taskaura Global logo).
@@ -32,6 +33,11 @@ export default function Shell({ user, lang = 'en', dict, children }) {
   const admin = isAdmin(user);
   const { terms } = setupOf(user);
   useEffect(() => { startPwa(); }, []);
+  // Straight from the sign-in animation: the CRM fades in once (auth-form.jsx sets this, app/soft.css draws it).
+  useEffect(() => {
+    const timer = setTimeout(() => { delete document.documentElement.dataset.arrive; }, 900);
+    return () => clearTimeout(timer);
+  }, []);
   // Browsers keep pages in memory: after signing out, Back would show the CRM as if still signed in.
   useEffect(() => {
     const back = e => { if (e.persisted) window.location.reload(); };
@@ -111,15 +117,11 @@ export default function Shell({ user, lang = 'en', dict, children }) {
 
   const trialPercent = access.plan === 'trial' ? Math.max(4, Math.min(100, (access.daysLeft / TRIAL_DAYS) * 100)) : 100;
 
-  async function signOut() {
-    await api('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
-    window.location.assign('/login');
-  }
-
   return (
     <I18nProvider lang={lang} dict={dict}>
     <SessionProvider value={user}>
       <ToastProvider>
+      <SignOutProvider name={user.name}>
         <div className="shell">
           <header className="mobile-bar">
             <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label={t('Open menu')} aria-expanded={menuOpen} aria-controls="app-menu">
@@ -159,7 +161,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
                   <Link href="/billing" className="btn btn-primary">{t(access.notStarted ? 'Start free trial' : access.autopay ? 'Manage plan' : access.plan === 'trial' || !access.active ? 'Choose a plan' : 'Manage plan')}</Link>
                 </div>
               )}
-              <button className="side-signout" onClick={signOut}><Icon name="logout" /><span className="txt">{t('Sign out')}</span></button>
+              <SideSignOut />
               <div className="me">
                 <Avatar name={user.name} size="sm" />
                 <Link href="/settings" className="who" title={t('Your profile and settings')}><strong>{user.name}</strong><small>{user.email}</small></Link>
@@ -194,10 +196,17 @@ export default function Shell({ user, lang = 'en', dict, children }) {
           </main>
         </div>
         {!user.mustSetup2fa && <Assistant />}
+      </SignOutProvider>
       </ToastProvider>
     </SessionProvider>
     </I18nProvider>
   );
+}
+
+function SideSignOut() {
+  const t = useT();
+  const signOut = useSignOut();
+  return <button className="side-signout" onClick={signOut}><Icon name="logout" /><span className="txt">{t('Sign out')}</span></button>;
 }
 
 // Reminds people to confirm their email (needed for password resets). Hidden for this visit once closed.

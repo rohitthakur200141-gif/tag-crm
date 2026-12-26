@@ -18,8 +18,8 @@ async function loadOnce(key, path, pick) {
 export const forgetPickers = () => { cache = {}; };
 
 export function DealStatus({ deal, stages }) {
-  if (deal.status === 'won') return <span className="pill" style={{ color: WON, background: WON + '17' }}><Icon name="check" size={12} />Won</span>;
-  if (deal.status === 'lost') return <span className="pill" style={{ color: LOST, background: LOST + '14' }}>Lost{deal.lostReason ? ' · ' + deal.lostReason : ''}</span>;
+  if (deal.status === 'won') return <span className="pill tone" style={{ '--c': WON }}><Icon name="check" size={12} />Won</span>;
+  if (deal.status === 'lost') return <span className="pill tone" style={{ '--c': LOST }}>Lost{deal.lostReason ? ' · ' + deal.lostReason : ''}</span>;
   const chance = stages?.find(s => s.name === deal.stage)?.chance;
   return <span className="pill deal-stage-pill">{deal.stage}{chance !== undefined ? ` · ${chance}%` : ''}</span>;
 }

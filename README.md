@@ -111,6 +111,7 @@ Without a key everything runs on built-in rules. To let Claude (model `claude-op
 
 ### Any industry: stages, fields and words
 
+- Sign-up asks for a mobile number (compulsory, no code is sent), also with Google. Accounts made before this are not asked.
 - At sign-up a company picks its industry: Real estate, Software/SaaS, Education, Insurance, Loans & finance, Agency & services, or Other. Templates live in `lib/industries.js`.
 - Each industry brings its own **lead stages** (each stage has a *type*: new, positive, meeting, later, noanswer, won, lost, invalid, so scoring and reminders work whatever the stage is called), **lead fields** (Budget, Course, Company size…) and **words** ("site visit" vs "demo", "Brochures" vs "Catalog").
 - Owners can change all of it in **Settings → Pipeline**: rename, reorder, add or remove stages (leads move with them), add custom fields (text, number, choice list, date), or switch industry.

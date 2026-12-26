@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '../../components/icons';
@@ -18,6 +18,7 @@ import FieldSettings from './field';
 import { SignInRules, TwoFactor } from './security';
 import PrivacySettings from './privacy';
 import GreetingClips from './greetings';
+import { useSignOut } from '../../components/sign-out';
 import { CHAT_BOT } from '@/lib/features';
 import { setupOf } from '@/lib/industries';
 
@@ -26,6 +27,7 @@ const MORNING_KEY = 'tag.crm.morning';
 export default function Settings() {
   const user = useSession();
   const t = useT();
+  const signOut = useSignOut();
   const admin = isAdmin(user);
   return (
     <>
@@ -36,7 +38,7 @@ export default function Settings() {
           <p>{t(admin ? 'Your profile, password, company details, your industry, stages and lead fields, and how Ask TAG alerts you.' : 'Your profile, password and how Ask TAG alerts you.')}</p>
         </div>
         <div className="head-actions">
-          <button className="btn" onClick={async () => { await api('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {}); window.location.assign('/login'); }}><Icon name="logout" />{t('Sign out')}</button>
+          <button className="btn" onClick={signOut}><Icon name="logout" />{t('Sign out')}</button>
         </div>
       </div>
       <div className="settings-grid">
@@ -74,15 +76,10 @@ export default function Settings() {
 // Signing out, for every screen size (on phones the left menu is a top bar with no room for it).
 function SignOut({ user }) {
   const t = useT();
-  const [busy, setBusy] = useState(false);
-  async function signOut() {
-    setBusy(true);
-    await api('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
-    window.location.assign('/login');
-  }
+  const signOut = useSignOut();
   return (
     <Section icon="logout" title={t('Sign out')} hint={t('You’re signed in as {email}.', { email: user.email })}>
-      <div><button className="btn btn-danger" disabled={busy} onClick={signOut}>{busy ? <span className="spinner" /> : <Icon name="logout" />}{t('Sign out of TAG CRM')}</button></div>
+      <div><button className="btn btn-danger" onClick={signOut}><Icon name="logout" />{t('Sign out of TAG CRM')}</button></div>
     </Section>
   );
 }
@@ -224,12 +221,10 @@ function Company({ user }) {
   const [busy, setBusy] = useState(false);
   const [logoBusy, setLogoBusy] = useState(false);
   const input = useRef();
-  const zones = useMemo(() => {
-    let all = [];
-    try { all = Intl.supportedValuesOf('timeZone'); } catch { all = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York', 'UTC']; }
-    const top = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York'];
-    return [...top, ...all.filter(z => !top.includes(z))];
-  }, []);
+  // The first list is the same on the server and in the browser. The browser then adds its own names: Safari spells some places
+  // differently from the server (Asmara, Asmera).
+  const [zones, setZones] = useState([...new Set(['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York', 'UTC', zone])]);
+  useEffect(() => { try { setZones(z => [...new Set([...z, ...Intl.supportedValuesOf('timeZone')])]); } catch { /* an old browser: the short list stays */ } }, []);
   const changed = name.trim() !== user.companyName || zone !== user.timeZone;
 
   async function save(e) {

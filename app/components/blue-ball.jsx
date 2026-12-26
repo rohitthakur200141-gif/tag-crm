@@ -78,6 +78,8 @@ export default function BlueBall({ className = '', points: wanted = 3400, follow
     };
     // Keep the ball on the page's header, which moves down when a notice shows above it. It never starts above the
     // header, so nothing cuts its top; cards it reaches below become see-through just there (.card[data-over-ball]).
+    // On the very first page it waits until the cards are React's own, or React would find an attribute it did not write.
+    const born = performance.now();
     let covered = [];
     const uncover = () => { covered.forEach(card => card.removeAttribute('data-over-ball')); covered = []; };
     const place = now => {
@@ -85,8 +87,11 @@ export default function BlueBall({ className = '', points: wanted = 3400, follow
       placedAt = now;
       const head = el.parentElement?.querySelector('.page-head');
       const side = el.clientHeight, radius = side * 0.43; // the dots reach a little past the ball's own edge (0.36)
-      const top = head ? max(head.offsetTop + min(head.offsetHeight, 300) / 2 - side / 2, head.offsetTop - (side / 2 - radius)) : 0;
+      let start = 0; // counted from the main area, also when a page keeps its header in a box of its own (.brochures-page)
+      for (let n = head; n && n !== el.parentElement; n = n.offsetParent) start += n.offsetTop;
+      const top = head ? max(start + min(head.offsetHeight, 300) / 2 - side / 2, start - (side / 2 - radius)) : 0;
       el.style.top = `${Math.round(top)}px`;
+      if (document.readyState !== 'complete' || now - born < 800) return;
       const b = el.getBoundingClientRect(), x = b.left + side / 2, y = b.top + side / 2;
       const reached = [...el.parentElement.querySelectorAll('.card')].filter(card => {
         const r = card.getBoundingClientRect();

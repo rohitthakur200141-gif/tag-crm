@@ -21,7 +21,7 @@ export function tagColor(tag) {
 export function TagChip({ tag, onRemove }) {
   const color = tagColor(tag);
   return (
-    <span className="tag-chip" style={{ color, borderColor: color + '55', background: color + '12' }}>
+    <span className="tag-chip" style={{ '--c': color }}>
       {tag}
       {onRemove && <button type="button" onClick={onRemove} aria-label={'Remove tag ' + tag}><Icon name="x" size={11} /></button>}
     </span>

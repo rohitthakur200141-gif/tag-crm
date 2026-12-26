@@ -483,7 +483,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
           <div className="outcomes compact" role="radiogroup" aria-label="Call outcome">
             {STATUSES.map(s => (
               <button key={s.id} role="radio" aria-checked={status === s.id} className={'outcome' + (status === s.id ? ' on' : '')}
-                style={status === s.id ? { color: s.color } : undefined} onClick={() => pickStatus(s.id)}>
+                style={{ '--c': s.color }} onClick={() => pickStatus(s.id)}>
                 <span className="dot" style={{ background: s.color }} />{s.id}
               </button>
             ))}
@@ -524,7 +524,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
         <div className="outcomes" role="radiogroup" aria-label="Call outcome">
           {STATUSES.map(s => (
             <button key={s.id} role="radio" aria-checked={status === s.id} className={'outcome' + (status === s.id ? ' on' : '')}
-              style={status === s.id ? { color: s.color } : undefined} onClick={() => pickStatus(s.id)}>
+              style={{ '--c': s.color }} onClick={() => pickStatus(s.id)}>
               <span className="dot" style={{ background: s.color }} />{s.id}
             </button>
           ))}

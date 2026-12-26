@@ -49,6 +49,8 @@
 ### Decisions already made (don't ask again)
 - Domain is **thetagcrm.com**. The owner sometimes says "tagcrm.com"; that belongs to someone else.
 - Free trial is **5 days**. A paid plan lasts **28 days** (yearly: 1 year). With `AUTOPAY=1` the trial needs Cashfree auto-pay first (`lib/autopay.js`; DEPLOY.md, "Auto-pay for the free trial"). No GST for now. Automation is a paid add-on at a one-time price.
+- The look is **glass on soft white, raised in 3D**, on every page of the CRM and the website (the owner's choice, Dec 2026). The accent colour stays the brand **blue**, not the orange of the owner's video.
+- A new company must give a **mobile number** at sign-up, **without an OTP** (the owner's choice, 26 Dec 2026).
 - **No invented reviews, client numbers or company logos.** The owner agreed to the honest early-customer offer instead.
 - **Every finished change goes to GitHub first** (test it, check for secrets, commit and push). **Then always ask the owner before putting it on the live server.** Never update the server without a yes for that change.
 - Never test on the owner's data in `.data`. Use a throwaway `PGLITE_DIR` with `RESEND_API_KEY=` empty.
@@ -66,7 +68,7 @@ The owner (not a developer) builds it feature by feature with Claude. Work is do
 - Plain, simple English. No jargon in messages to them. Short summaries of what changed and what they can now do.
 - **Test everything yourself** (API with curl, screens in a browser on laptop **and** phone width) before saying it's done. Never ask the owner to test for you.
 - If something must happen outside the app (an account at Meta, a DLT registration, etc.), say so clearly and honestly. Never pretend an integration works live when it can only be tested after hosting.
-- Don't change the design language: white and sapphire glass, like the marketing website (see **Design: Porcelain & Sapphire** in section 4), and the existing CSS classes. The robot stays as it is.
+- Don't change the design language: clear glass on soft white, raised in 3D, the same on the marketing website (see **Design: Glass** in section 4), and the existing CSS classes. The robot stays as it is.
 
 ---
 
@@ -136,7 +138,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 ## 4. What is already built
 
 **Core:**
-- Company sign-up and sign-in, with scrypt passwords, database sessions and an httpOnly cookie.
+- Company sign-up and sign-in, with scrypt passwords, database sessions and an httpOnly cookie. Sign-up asks for company, business type, name, mobile number, email and password; with Google, all but the last two. The number is compulsory and not checked with a code (`lib/phone.js`, saved in `users.phone`: customers see it on what that person shares, and it is used for payments).
 - Roles: owner, admin, agent. Team page and seat-based plans.
 - **Cashfree** checkout for plans (`lib/cashfree.js`, `/api/hooks/cashfree`, 25 Dec 2026), or Razorpay when there are no Cashfree keys; with a test mode. Setup: DEPLOY.md "Payments with Cashfree".
 
@@ -279,9 +281,20 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - Switching business type in Settings keeps existing lead fields and adds the new type's fields (by design, so no lead data is lost).
 - Tested: 622 checks across all 16 types (sign-up, stages, fields, pages, calendar + messages + host reminder wording, deal stages, checklist), screens at laptop and 360/430 px.
 
-**Design: Porcelain & Sapphire (current, matches the marketing website), done:** white/pale-blue surfaces, ink `#101d38`, brand `#2056c4`, system fonts (no Google fonts). The old token names stay, so `--gold-grad` is now the sapphire gradient and `--on-gold` is white. The theme layer is at the end of `app/globals.css`. Stage colours (`lib/industries.js`) and the robot were left alone.
+**Design: Glass on soft white, in 3D (current, the same on the marketing website), done:** the shapes come from a video the owner sent; the owner then asked for glass everywhere, premium and glossy. Cards, buttons, tiles and icons are clear glass over a soft sky: bright upper edge, a reflection, light coming out at the bottom. The main button of each part is blue glass. Pressed-in parts (fields, tracks, the chosen item) are hollows. No dark mode. All of it is in `app/soft.css`, loaded after `globals.css`: use its tokens in new parts (`--pane`, `--window`, `--pill`, `--tile`, `--orb`, `--blue-glass` for faces, `--up*` for raised, `--in*` for pressed in) and `--spark` / `--spark-ink` for the accent colour.
+- **Real blur (`--frost`) only where something sharp is behind:** top bar, windows, small menus, the sign-in card. The rest is painted glass, so pages stay quick (60 frames a second on a laptop, also with a processor four times slower at phone size). Solid panels for people who ask their device for less transparency, and for browsers without blur.
+- **Light under the mouse, tilt of the tiles, ring where a button is pressed:** `app/components/glass-light.jsx` sets the numbers, `soft.css` draws them (`--shine`). Off when the device asks for less motion.
+- Charts have the same gloss (`Gloss` in `app/components/charts.jsx`). Their colours did not change.
+- Checked in Chrome and in Safari's engine, laptop and phone size. Not yet on a real iPhone or Android phone.
+- **Sign-in:** one field at a time, a ring with an arc around a fingerprint (a picture only, nothing is scanned). When the password is right the ring closes, a tick draws itself and the CRM opens. Sign in and Sign up share one card (`app/auth-switch.jsx`, `app/auth-pages.jsx`, `app/auth-form.jsx`).
+- **The whole sign-in card must fit on the screen without scrolling** (the owner asked for this). The logo is in the middle above it (also the owner's wish), the language in the corner of the screen. Its sizes follow the screen's height: write them as `calc(17 * var(--fit))`, never as plain px. An error shows in the place of the subtitle, so the card keeps its height. After a change, check every step WITH the Google button (it shows only when both Google keys are set) at 1440×750, 1366×625, 390×664 and 360×560, also in Tamil and Malayalam: their words are the longest.
+- **Sign-out:** the same, backwards. Every sign-out button uses `useSignOut()` from `app/components/sign-out.jsx`. It says goodbye only after the server has really signed them out.
+- Both go straight through, without the show, when the device asks for less motion. A wrong address shows `app/not-found.jsx`.
+- The phone pictures on the website (`public/screens`) show this look: take new ones when the CRM's look changes.
+
+**(History) Design: Porcelain & Sapphire, done; its layout still applies under the glass:** white/pale-blue surfaces, ink `#101d38`, brand `#2056c4`, system fonts (no Google fonts). The old token names stay, so `--gold-grad` is now the sapphire gradient and `--on-gold` is white. The theme layer is at the end of `app/globals.css`. Stage colours (`lib/industries.js`) and the robot were left alone.
 - **Blue ball** (`app/components/blue-ball.jsx`, canvas, no library): behind the page header on every signed-in page, on sign-in and on `/pricing`. It turns into a growth chart for a few seconds on Analytics and Reports. Capped at 30 fps, stops when hidden, off-screen or with reduced motion. Switch: Settings → Alerts and motion on this device (saved per browser as `tag.ball.still`).
-- Emails, customer portal, property page and offline page use the same colours.
+- Emails, customer portal, property page and offline page used the same colours (all but the emails now have the glass look).
 
 **Business analytics, done:** `/analytics` (menu: Sales → Analytics), data from `GET /api/analytics?from&to&person` → `lib/business.js`. 8 headline numbers against the previous period, "What stands out" (plain rules, no AI), 11 charts each with a Table button, person picker, Excel. Same permissions as Reports: people without team access see only their own numbers. Reuses the Reports calculations, so totals agree. Chart colours are `SERIES` in `app/components/charts.jsx` (checked for colour blindness; keep the order). `/deals?view=forecast|collections|list` opens that tab.
 
@@ -353,7 +366,7 @@ Groups 5–11 are built (see section 4). What remains is the pending list in sec
 
 ```
 app/
-  layout.jsx, globals.css, login/ signup/ forgot/ reset/ verify/ pricing/   public pages
+  layout.jsx, globals.css, soft.css (the look: glass), login/ signup/ forgot/ reset/ verify/ pricing/   public pages
   p/[token]/        public property/brochure page
   picks/[bundle]/   public page for several properties sent together
   f/[token]/        public website enquiry form (group 4)

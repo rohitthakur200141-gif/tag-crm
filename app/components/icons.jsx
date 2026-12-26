@@ -1,5 +1,7 @@
 // Modern two-tone icon set (24px grid): a fine outline plus a soft tinted fill behind the main shape (FILLS).
 const PATHS = {
+  finger: 'M7.2 3.65A8.2 8.2 0 0 1 19.6 6.8M20.3 10.1v3.7a8.2 8.2 0 0 1-9.7 8.1M4.7 6.6a8.2 8.2 0 0 0-.8 3.6v3.6a8.2 8.2 0 0 0 3.5 6.7M12.1 6a4 4 0 0 1 4 4.1M8.4 8.4a4 4 0 0 0-.3 1.6v4.2a4 4 0 0 0 8 0v-.6M12.1 10v3.7',
+  user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   plug: 'M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5',
   down: 'M6 9l6 6 6-6',
   instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01',

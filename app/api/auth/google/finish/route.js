@@ -4,6 +4,7 @@ import { hashPassword, verifyPassword } from '@/lib/auth';
 import { finishSignIn } from '@/lib/devices';
 import { clearGoogle, connectGoogle, googlePerson } from '@/lib/google';
 import { createCompany } from '@/lib/new-company';
+import { mobileNumber } from '@/lib/phone';
 import { createToken, limited } from '@/lib/tokens';
 import { clientIp } from '@/lib/client-ip';
 import { audit } from '@/lib/audit';
@@ -12,7 +13,7 @@ import { route, json, fail, readBody, text } from '@/lib/api';
 const nobodyKnows = () => hashPassword(randomBytes(32).toString('base64url'));
 
 // The last step of "Continue with Google". Who it is comes only from the cookie set after Google vouched for them.
-// POST { company, industry, name }  a new company
+// POST { company, industry, name, phone }  a new company
 //      { password } (keeps it working) or { onlyGoogle: true }  first time with Google on an account whose email was never confirmed
 //      { confirm: true }  yes, move my login to this phone or computer
 //      {}  sign in
@@ -27,8 +28,10 @@ export const POST = route(async ({ request }) => {
   if (person.step === 'signup') {
     const company = text(body.company, 120), name = text(body.name, 120) || person.name;
     if (!company || !name) return fail('Enter your company name and your name.');
+    const phone = mobileNumber(body.phone);
+    if (!phone) return fail(body.phone ? 'That phone number is not valid.' : 'Enter your phone number.');
     if (limited('signup-ip:' + clientIp(request), 10, 60)) return fail('Too many new accounts from here. Try again in an hour.', 429);
-    user = await createCompany({ company, name, email: person.email, industry: body.industry, language: person.language, passwordHash: await nobodyKnows(), googleSub: person.sub });
+    user = await createCompany({ company, name, email: person.email, phone, industry: body.industry, language: person.language, passwordHash: await nobodyKnows(), googleSub: person.sub });
     if (!user) return fail('An account with this email already exists. Sign in instead.', 409);
   } else {
     if (!user.active) {

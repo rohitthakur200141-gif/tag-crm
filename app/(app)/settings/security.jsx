@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Icon from '../../components/icons';
+import { useSignOut } from '../../components/sign-out';
 import { api, useSession, useToast } from '../../components/ui';
 import { PASSWORD_MINS, TWO_FACTOR_RULES } from '@/lib/security-rules';
 
@@ -125,15 +126,13 @@ export function TwoFactor({ gate = false }) {
 // The screen shown instead of the app until two-step sign-in is set up, when the company requires it.
 export function TwoFactorGate() {
   const user = useSession();
+  const signOut = useSignOut();
   return (
     <div className="gate-wrap">
       <div className="page-head"><div><div className="eyebrow">One more step</div><h1>Protect your account</h1>
         <p>{user.companyName} asks {user.role === 'owner' || user.role === 'admin' ? 'owners and admins' : 'everyone'} to use two-step sign-in. Set it up once, then carry on.</p></div></div>
       <TwoFactor gate />
-      <p className="hint" style={{ marginTop: 14 }}>Not now? <button className="link-btn" onClick={async () => {
-        await api('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
-        window.location.assign('/login');
-      }}>Sign out</button></p>
+      <p className="hint" style={{ marginTop: 14 }}>Not now? <button className="link-btn" onClick={signOut}>Sign out</button></p>
     </div>
   );
 }

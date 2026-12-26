@@ -321,7 +321,7 @@ function UnitDialog({ unit: first, project, forLead, onClose, onChanged }) {
   return (
     <Modal title={`${project?.name ?? ''} · ${unitName(unit)}`} onClose={busy ? undefined : onClose}>
       <div className="unit-detail">
-        <span className="pill" style={{ color: s.color, background: s.color + '17' }}>{s.label}</span>
+        <span className="pill tone" style={{ '--c': s.color }}>{s.label}</span>
         <dl className="kv">
           <div><dt>Type</dt><dd>{unit.kind || '–'}</dd></div>
           <div><dt>Floor</dt><dd>{unit.floor === 0 ? 'Ground' : unit.floor}</dd></div>
