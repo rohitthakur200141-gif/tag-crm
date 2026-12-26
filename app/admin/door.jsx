@@ -15,12 +15,14 @@ export default function Door({ first, sent, helpers }) {
   const [phase, setPhase] = useState('idle'); // 'idle' · 'busy' · 'bad' (a short shake) · 'done'
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+  const [test, setTest] = useState(''); // the OTP itself, on a computer without email (npm run dev only)
   const busy = phase === 'busy' || phase === 'done';
   const view = {
     password: { icon: 'lock', title: 'Admin panel', text: 'Type your admin password.', label: 'Admin password', button: 'Next' },
     new: { icon: 'key', title: first ? 'Choose your admin password' : 'Choose a new password', label: 'Password (8+ characters)', button: 'Next',
       text: first ? 'One you don’t use anywhere else. You need it each time you open this panel.' : 'We’ll email you an OTP. The new password counts once you type it.' },
-    code: { icon: 'mail', title: 'Enter the OTP', text: `We emailed ${to ? `a 6-digit OTP to ${to}` : 'you a 6-digit OTP'}.`, label: 'OTP', button: 'Open the panel' },
+    code: { icon: 'mail', title: 'Enter the OTP', label: 'OTP', button: 'Open the panel',
+      text: test ? `Email is not set up on this computer, so here is the OTP: ${test}` : `We emailed ${to ? `a 6-digit OTP to ${to}` : 'you a 6-digit OTP'}.` },
   }[step];
 
   function go(next) { setStep(next); setPhase('idle'); setError(''); setNote(''); }
@@ -29,9 +31,9 @@ export default function Door({ first, sent, helpers }) {
     const response = await fetch('/api/admin/door', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     if (!response) throw new Error('No internet. Please try again.');
     const data = await response.json().catch(() => ({}));
-    if (response.status === 401) setStep(first ? 'new' : 'password'); // the OTP is no longer good
+    if (response.status === 401) { setStep(first ? 'new' : 'password'); setNote(''); } // the OTP is no longer good
     if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
-    setNote(data.test ? `Email is not set up on this computer, so here is the OTP: ${data.test}` : '');
+    if (data.test) setTest(data.test);
     if ('to' in data) setTo(data.to ?? undefined);
   }
 
@@ -55,7 +57,7 @@ export default function Door({ first, sent, helpers }) {
 
   async function resend() {
     setError(''); setNote('');
-    try { await ask({ resend: true }); setNote(n => n || 'A new OTP is on its way. The last one no longer works.'); } catch (e) { setError(e.message); }
+    try { await ask({ resend: true }); setNote('A new OTP is on its way. The last one no longer works.'); } catch (e) { setError(e.message); }
   }
 
   return (
@@ -84,7 +86,7 @@ export default function Door({ first, sent, helpers }) {
                   : <input name="password" type="password" autoComplete={step === 'new' ? 'new-password' : 'current-password'} minLength={step === 'new' ? 8 : undefined} maxLength={200} required enterKeyHint="next" />}
               </label>
             </div>
-            {step === 'code' && phase !== 'done' && <p className="hint">Didn’t get it? Check spam, or <button type="button" className="link-btn" onClick={resend}>send a new OTP</button></p>}
+            {step === 'code' && !test && phase !== 'done' && <p className="hint">Didn’t get it? Check spam, or <button type="button" className="link-btn" onClick={resend}>send a new OTP</button></p>}
             {note && phase !== 'done' && <p className="hint" role="status">{note}</p>}
             <div className="soft-move">
               <button className="soft-go" data-state={phase} aria-disabled={busy} aria-label={phase === 'busy' ? 'Please wait…' : view.button}>
