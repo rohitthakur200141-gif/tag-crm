@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Make the TAG CRM logo</title>
+<!-- Makes the two logo pictures from the supplied artwork in public/brand: tag-crm (TAG | CRM) and tag (the company logo alone).
+     The silver and gold letters are drawn unchanged. Behind them come a dark body and a shadow, so they stand out on the pale pages.
+     To use it: python3 -m http.server 8000 (in the project folder), open localhost:8000/scripts/logo.html, click a picture to save it,
+     then cwebp -near_lossless 40 -m 6 tag-crm.png -o tag-crm.webp. The website uses the same file as public/tag-crm-logo.webp. -->
+<style>body { margin: 40px; font: 15px system-ui; background: linear-gradient(100deg, #cfe3f6, #f3f6fd); } a { display: block; margin: 20px 0; } img { display: block; width: 560px; } a[download="tag.png"] img { width: 300px; }</style>
+<script>
+// Lengths are for a company logo 132 px wide, as on the website, and grow with M, its real width in the picture.
+const M = 360, k = M / 132, ROOM = { top: 10, side: 16, bottom: 24 }, SHADE = [16, 24, 60];
+const STEEL = [36, 42, 62], BRONZE = [104, 66, 6], GOLD = '#f0b533'; // the body behind silver and behind gold
+const NAME = [.738, .912]; // where the line “TASKAURA GLOBAL” starts and ends, as a share of the height
+// edge: how far the body looks out all round; deep: how far below; shadows: [down, blur, strength]
+const LETTERS = { edge: .75, deep: 1.6, shadows: [[6, 6, .2], [2.8, 2.4, .42]] };
+const SMALL = { edge: .38, deep: .6, shadows: [[1.2, 1.2, .25]] };
+const STAR = { edge: .35, deep: .6, shadows: [] };
+
+const load = src => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = src; });
+
+function make(full, crm) {
+  const h = M * full.height / full.width, gap = .108 * M, words = .8 * M, side = Math.round(ROOM.side * k), top = Math.round(ROOM.top * k);
+  const width = (crm ? Math.ceil(M + gap * 2 + k + words) : M) + side * 2, height = Math.ceil(h) + top + Math.round(ROOM.bottom * k);
+  const sheet = draw => { const c = document.createElement('canvas'); c.width = width; c.height = height; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.save(); g.translate(side, top); draw?.(g); g.restore(); return c; };
+  // One part of the company logo: from this height to that one.
+  const part = (from, to) => sheet(g => { g.beginPath(); g.rect(-side, from, M + side, to - from); g.clip(); g.drawImage(full, 0, 0, M, h); });
+  const tag = part(-top, h * NAME[0]), name = part(h * NAME[0], h * NAME[1]), slogan = part(h * NAME[1], h + side);
+  const x = M + gap, tall = .398 * M;
+  const word = crm && sheet(g => g.drawImage(crm, x + k + gap, (h - words * crm.height / crm.width) / 2, words, words * crm.height / crm.width));
+  const line = crm && sheet(g => {
+    const fade = g.createLinearGradient(0, (h - tall) / 2, 0, (h + tall) / 2);
+    for (const [at, colour] of [[0, GOLD + '00'], [.44, GOLD], [.45, GOLD + '00'], [.55, GOLD + '00'], [.56, GOLD], [1, GOLD + '00']]) fade.addColorStop(at, colour);
+    g.fillStyle = fade; g.fillRect(x, (h - tall) / 2, k, tall);
+  });
+  const star = crm && sheet(g => { g.translate(x + k / 2, h / 2); g.rotate(Math.PI / 4); g.fillStyle = GOLD; g.fillRect(-.0175 * M, -.0175 * M, .035 * M, .035 * M); });
+
+  // The same shapes in one dark tone, drawn all round and downwards.
+  const body = (shapes, { edge, deep }) => sheet(g => {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (const shape of shapes) {
+      const dark = sheet(d => { d.setTransform(1, 0, 0, 1, 0, 0); d.drawImage(shape, 0, 0); }), d = dark.getContext('2d'), data = d.getImageData(0, 0, width, height), p = data.data;
+      for (let i = 0; i < p.length; i += 4) [p[i], p[i + 1], p[i + 2]] = p[i] - p[i + 2] > 48 ? BRONZE : STEEL;
+      d.putImageData(data, 0, 0);
+      for (let down = deep * k; down >= 0; down -= k * .12) for (let a = 0; a < 24; a++) g.drawImage(dark, Math.cos(a * Math.PI / 12) * edge * k, Math.sin(a * Math.PI / 12) * edge * k + down);
+    }
+  });
+  const parts = [[[tag, word], LETTERS], [[name], SMALL], [[star], STAR]].map(([shapes, look]) => [shapes.filter(Boolean), look]).filter(([shapes]) => shapes.length).map(([shapes, look]) => [body(shapes, look), look]);
+
+  const out = sheet(), g = out.getContext('2d');
+  for (const [dark, { shadows }] of parts) for (const [down, blur, strength] of shadows) {
+    // Only the shadow: the shape itself is drawn far above the picture.
+    g.save(); g.shadowColor = `rgb(${SHADE.join(' ')} / ${strength})`; g.shadowBlur = blur * k * 2; g.shadowOffsetY = down * k + 9999; g.translate(0, -9999); g.drawImage(dark, 0, 0); g.restore();
+  }
+  // One colour for the whole shadow and half as many steps: the file gets much smaller and looks the same.
+  const data = g.getImageData(0, 0, width, height), p = data.data;
+  for (let i = 0; i < p.length; i += 4) { p[i + 3] = Math.round(p[i + 3] / 2) * 2; [p[i], p[i + 1], p[i + 2]] = p[i + 3] ? SHADE : [0, 0, 0]; }
+  g.putImageData(data, 0, 0);
+  for (const [dark] of parts) g.drawImage(dark, 0, 0);
+  for (const letters of [tag, name, line, star, word, slogan, slogan]) if (letters) g.drawImage(letters, 0, 0); // the tiny slogan twice, so it is not too faint
+  return { url: out.toDataURL('image/png'), width, height, side, top, letters: [width - side * 2, Math.ceil(h)] };
+}
+
+window.logos = Promise.all([load('../public/brand/logo-full.png'), load('../public/brand/crm-lettering.svg')]).then(([full, crm]) => {
+  const made = { 'tag-crm': make(full, crm), tag: make(full) };
+  for (const [file, { url, width, height }] of Object.entries(made)) document.body.insertAdjacentHTML('beforeend', `<a download="${file}.png" href="${url}">${file}.png, ${width} × ${height}<img src="${url}" alt=""></a>`);
+  return made;
+});
+</script>

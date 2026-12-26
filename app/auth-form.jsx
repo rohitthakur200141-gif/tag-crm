@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from './components/icons';
-import { BrandMark, CrmWord } from './components/shell';
+import Logo from './components/logo';
 import Robot from './components/robot';
 import BlueBall from './components/blue-ball';
 import { unlock } from './components/voice';
@@ -167,7 +167,7 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
     <div className="auth-page" lang={lang}>
       <section className="auth-art" aria-label="About TAG CRM">
         <BlueBall className="ball-auth" points={5000} />
-        <Link href="/pricing" className="brand"><BrandMark /><span><CrmWord /><small>{t('Calling workspace for sales teams')}</small></span></Link>
+        <Link href="/pricing" className="brand"><Logo /><small>{t('Calling workspace for sales teams')}</small></Link>
         {/* Ask TAG, the 3D robot: floats beside the headline and talks in a hologram bubble. */}
         {SIGN_IN_ROBOT && <div className="aa-robot" aria-hidden="true">
           <div className="aa-robot-glow" />
@@ -223,7 +223,7 @@ export default function AuthForm({ title, subtitle, endpoint, fields, submit, fo
         <div className="auth-wrap" onClick={follow}>
           <div className="auth-top">
             <BlueBall className="ball-phone" points={3400} />
-            <img className="auth-logo" src="/brand/logo-full.png" alt="TAG · Taskaura Global" width={720} height={427} />
+            <Logo className="auth-logo" />
           </div>
           <form method="post" ref={form} className="soft-card auth-form" data-view={view.id} onSubmit={onSubmit} noValidate aria-busy={phase === 'busy'}>
             {at && <nav className="soft-switch" data-at={at} aria-label={t('Sign in')}>

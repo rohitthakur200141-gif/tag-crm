@@ -287,6 +287,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - **Light under the mouse, tilt of the tiles, ring where a button is pressed:** `app/components/glass-light.jsx` sets the numbers, `soft.css` draws them (`--shine`). Off when the device asks for less motion.
 - Charts have the same gloss (`Gloss` in `app/components/charts.jsx`). Their colours did not change.
 - Checked in Chrome and in Safari's engine, laptop and phone size. Not yet on a real iPhone or Android phone.
+- **The logo is one picture, TAG | CRM, the same everywhere** (the owner asked for this): `app/components/logo.jsx` with `public/brand/tag-crm.webp`; the website has the same file as `public/tag-crm-logo.webp`. It must be easy to see without changing its colours, so the supplied letters are untouched and have a dark body and a shadow behind them. `scripts/logo.html` makes it. In CSS only `--mark` changes, the width of “TAG” with its line; the whole logo is about twice as wide. On phones a long page title takes two lines beside it.
 - **Sign-in:** one field at a time, a ring with an arc around a fingerprint (a picture only, nothing is scanned). When the password is right the ring closes, a tick draws itself and the CRM opens. Sign in and Sign up share one card (`app/auth-switch.jsx`, `app/auth-pages.jsx`, `app/auth-form.jsx`).
 - **The whole sign-in card must fit on the screen without scrolling** (the owner asked for this). The logo is in the middle above it (also the owner's wish), the language in the corner of the screen. Its sizes follow the screen's height: write them as `calc(17 * var(--fit))`, never as plain px. An error shows in the place of the subtitle, so the card keeps its height. After a change, check every step WITH the Google button (it shows only when both Google keys are set) at 1440×750, 1366×625, 390×664 and 360×560, also in Tamil and Malayalam: their words are the longest.
 - **Sign-out:** the same, backwards. Every sign-out button uses `useSignOut()` from `app/components/sign-out.jsx`. It says goodbye only after the server has really signed them out.
@@ -383,7 +384,7 @@ lib/
   industries.js (stages/fields/terms)  leads.js  properties.js  serve-file.js  ai.js  agent.js
   deals.js (shared)  sales.js (server)  capture.js  assign.js  webhooks.js  sources.js  source-view.js  form-source.js
 public/brand (logos)  public/vendor (PDF.js + Tesseract OCR, served locally)  public/samples (demo files: remove before launch)
-sample-data/ (files to try the importer)  scripts/backup.sh  Dockerfile  DEPLOY.md  README.md  AGENTS.md
+sample-data/ (files to try the importer)  scripts/backup.sh, logo.html (makes the logo)  Dockerfile  DEPLOY.md  README.md  AGENTS.md
 ```
 
 ---
