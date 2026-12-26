@@ -43,7 +43,7 @@ function Board({ d }) {
         <Tile href="/admin/active" icon="check" tone="green" value={n(now.today)} label="Active today"><span className="growth">{now.online ? <span className="adm-online">{n(now.online)} online now</span> : 'Nobody online right now'} · {n(now.yesterday)} yesterday</span></Tile>
         <Tile href="/admin/active?show=away" icon="clock" tone="amber" value={n(now.notToday)} label="Not active today"><span className="growth">{now.people ? Math.round((now.notToday / now.people) * 100) : 0}% of everyone who can sign in</span></Tile>
         <Tile href="/admin/companies" icon="building" tone="blue" value={n(now.companies)} label="Companies"><span className="growth">{n(running)} on a plan · {n(state('Free trial'))} on trial · {n(state('Ended'))} ended</span></Tile>
-        <Tile href="/admin/payments" icon="card" tone="green" value={rs(now.money)} label="Money received in total"><span className="growth">{rs(period.money)} {span}</span></Tile>
+        <Tile href="/admin/payments" icon="card" tone="green" value={rs(now.money)} label="Total received"><span className="growth">{rs(period.money)} {span}</span></Tile>
         <Tile href="/admin/enquiries" icon="chat" tone="violet" value={n(now.newEnquiries)} label="Enquiries to answer"><span className="growth">{n(period.enquiries)} came {span}</span></Tile>
         <Tile href="/admin/usage" icon="phone" tone="brand" value={n(now.callsToday)} label="Calls today"><span className="growth">{n(now.calls)} in total</span></Tile>
         <Tile href="/admin/usage" icon="table" tone="blue" value={n(now.leadsToday)} label="Leads added today"><span className="growth">{n(now.leads)} in total</span></Tile>
