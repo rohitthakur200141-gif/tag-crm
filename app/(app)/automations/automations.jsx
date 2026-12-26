@@ -101,7 +101,7 @@ export default function Automations() {
                 ))}
               </ul>
             )}
-            {data.rules.length > 0 && canWork && <div className="card-pad recipe-row"><span className="hint">Ideas:</span>{RECIPES.map(r => <button key={r.name} className="chip t-violet" onClick={() => setEditing(structuredClone(r))}>{r.name}</button>)}</div>}
+            {data.rules.length > 0 && canWork && <div className="card-pad recipe-row"><span className="hint">Ideas:</span>{RECIPES.map(r => <button key={r.name} className="chip" onClick={() => setEditing(structuredClone(r))}>{r.name}</button>)}</div>}
           </div>
 
           <div className="card">

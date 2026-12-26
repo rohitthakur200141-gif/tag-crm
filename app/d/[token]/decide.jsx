@@ -16,8 +16,8 @@ export default function Decide({ token }) {
   return (
     <div className="decide">
       <span>Happy with this quotation?</span>
-      <button className="btn t-red" disabled={busy} onClick={() => decide('rejected')}>Decline</button>
-      <button className="btn full t-green" disabled={busy} onClick={() => decide('accepted')}>Accept quotation</button>
+      <button className="btn" disabled={busy} onClick={() => decide('rejected')}>Decline</button>
+      <button className="btn btn-primary" disabled={busy} onClick={() => decide('accepted')}>Accept quotation</button>
     </div>
   );
 }

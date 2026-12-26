@@ -229,7 +229,7 @@ export default function Calling({ view }) {
               <div className="filters">
                 <button className={'chip' + (filter === 'all' ? ' on' : '')} onClick={() => setFilter('all')}>All {leads.length}</button>
                 {STATUSES.filter(s => counts[s.id]).map(s => (
-                  <button key={s.id} className={'chip' + (filter === s.id ? ' on' : '')} style={{ '--c': s.color }} onClick={() => setFilter(s.id)}>
+                  <button key={s.id} className={'chip' + (filter === s.id ? ' on' : '')} onClick={() => setFilter(s.id)}>
                     <span className="dot" style={{ color: s.color }} />{s.id} {counts[s.id]}
                   </button>
                 ))}
@@ -496,7 +496,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
             <span className="hint">Call back:</span>
             {PRESETS.map(p => {
               const v = toInput(p.make().toISOString());
-              return <button key={p.label} className={'chip t-orange' + (when === v ? ' on' : '')} onClick={() => pickWhen(v)}>{p.label}</button>;
+              return <button key={p.label} className={'chip' + (when === v ? ' on' : '')} onClick={() => pickWhen(v)}>{p.label}</button>;
             })}
           </div>
           {when && !planOn && <p className="hint" style={{ margin: '6px 0 0' }}>Callback set for {fullTime(fromInput(when))}. <button className="link-btn" onClick={() => pickWhen('')}>Clear</button></p>}
@@ -542,7 +542,7 @@ function LeadPanel({ lead, team, canWork, onSaved, onReassigned, knownTags, resu
       <div className="section">
         <div className="section-title"><Icon name="calendar" size={14} />Next callback</div>
         <div className="presets">
-          {PRESETS.map(p => <button key={p.label} className="chip t-orange" onClick={() => pickWhen(toInput(p.make().toISOString()))}>{p.label}</button>)}
+          {PRESETS.map(p => <button key={p.label} className="chip" onClick={() => pickWhen(toInput(p.make().toISOString()))}>{p.label}</button>)}
         </div>
         <div className="when-row">
           <input type="datetime-local" className="input" value={when} onChange={e => pickWhen(e.target.value)} aria-label="Next callback date and time" />

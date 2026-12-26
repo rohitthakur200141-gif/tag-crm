@@ -5,7 +5,7 @@ export default function PrintBar({ back, children }) {
     <div className="print-bar">
       {back && <a className="btn btn-sm" href={back}>← Back</a>}
       <span className="grow">{children}</span>
-      <button className="btn btn-sm full t-teal" onClick={() => window.print()}>Print / Save as PDF</button>
+      <button className="btn btn-primary btn-sm" onClick={() => window.print()}>Print / Save as PDF</button>
     </div>
   );
 }

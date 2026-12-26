@@ -1,11 +1,11 @@
 /* =====================================================================
    Clear glass on soft white (2026-12). Every part is a piece of glass with some thickness. Raised parts (cards, buttons)
    catch the light on their upper edge, carry a reflection and let light out at the bottom; pressed-in parts (fields,
-   tracks, the chosen item) are hollows. Every button has the colour of its job: see "Colour: every job has its own".
+   tracks, the chosen item) are hollows. The one main button of a screen is blue glass.
    Loaded after globals.css and wins over it: remove the import in layout.jsx to go back to the look before.
    Real blur (--frost) is only for what has something sharp behind it: windows, menus, bars that stay while the page
    scrolls, cards over the ball. The light behind everything else is soft already, so paint is enough and long lists stay quick.
-   Change --spark and --spark-ink (words) to recolour every accent, and --blue-1 … --gold-2 for the buttons.
+   Change --spark, --spark-ink (words) and --blue-glass (main button) to recolour every accent.
    ===================================================================== */
 /* The light under the mouse and the ring of light when a button is pressed (components/glass-light.jsx) */
 @property --gx { syntax: "<length>"; inherits: false; initial-value: -300px; }
@@ -26,10 +26,6 @@
   --spark-ink: #1a49b4;       /* accent for words and icons (dark enough to read on the glass) */
   --green: #0e6437; --rose: #a01c2a; --amber: #744500; --violet: #563884; --blue: var(--spark-ink);
 
-  /* Colours of the buttons: the deep one carries white words, the bright one lights the glass. Gold carries dark words. */
-  --blue-1: #205cd6; --blue-2: #5b97ff; --green-1: #08713b; --green-2: #35c97c; --teal-1: #066c81; --teal-2: #2cc3dc; --violet-1: #6f40dc; --violet-2: #a581ff;
-  --pink-1: #c0287c; --pink-2: #ff74b4; --orange-1: #b04304; --orange-2: #ff9a45; --red-1: #c72a3d; --red-2: #ff7480; --gold-1: #eeae2c; --gold-2: #ffe49a; --quiet-1: #3c5da0; --quiet-2: #93b2ee;
-
   /* The light behind the glass */
   --sky: radial-gradient(40vmax 34vmax at 96% -6%, rgb(56 134 255 / .52), transparent 68%), radial-gradient(30vmax 30vmax at 22% 10%, rgb(112 192 255 / .48), transparent 70%),
     radial-gradient(34vmax 30vmax at 46% 62%, rgb(120 172 255 / .28), transparent 70%), radial-gradient(46vmax 36vmax at 78% 106%, rgb(64 144 255 / .42), transparent 70%),
@@ -45,7 +41,7 @@
     linear-gradient(180deg, rgb(255 255 255 / .62), rgb(224 231 246 / .56) 52%, rgb(238 243 252 / .74));
   --tile: linear-gradient(180deg, rgb(255 255 255 / .88), rgb(255 255 255 / .46) 42%, rgb(240 244 253 / .64));
   --blue-glass: radial-gradient(ellipse 74% 78% at 50% -37%, rgb(255 255 255 / .86) 0 46%, rgb(255 255 255 / .28) 82%, transparent 84%), radial-gradient(ellipse 62% 52% at 50% 114%, rgb(150 210 255 / .95), transparent),
-    linear-gradient(180deg, #4484f6, #205cd6 44%, #1d53c6 72%, #2f6ff0);
+    linear-gradient(180deg, #4484f6, #2462dd 44%, #1d53c6 72%, #2f6ff0);
   --well: linear-gradient(180deg, rgb(196 205 226 / .44), rgb(232 237 247 / .50));
   /* A small ball of glass in the colour of its icon */
   --orb: radial-gradient(ellipse 62% 44% at 50% 10%, #fff, rgb(255 255 255 / .2) 80%, transparent 82%), radial-gradient(ellipse 70% 52% at 50% 104%, rgb(255 255 255 / .95), transparent),
@@ -88,7 +84,7 @@
 /* ---------- Light: under the mouse, and a ring from where a button is pressed (numbers from components/glass-light.jsx) ---------- */
 button, a, summary, label, .deal-card, .channel, .recipe, .perm-row { --shine: radial-gradient(circle at var(--tap-x, 50%) var(--tap-y, 50%), rgb(255 255 255 / calc(var(--wave-a) * .6)) calc(var(--wave) - 26px), rgb(130 180 255 / var(--wave-a)) var(--wave), transparent calc(var(--wave) + 18px)),
   radial-gradient(circle 78px at var(--gx) var(--gy), rgb(255 255 255 / .9), rgb(150 194 255 / .24) 55%, transparent); }
-.btn-primary, .btn-call, .btn-dark, .ef-form button, .pp-top-call { --shine: radial-gradient(circle at var(--tap-x, 50%) var(--tap-y, 50%), transparent calc(var(--wave) - 26px), rgb(190 220 255 / var(--wave-a)) var(--wave), transparent calc(var(--wave) + 18px)),
+.btn-primary, .btn-call, .btn-dark, .ef-form button, .pp-btn.gold, .pp-top-call { --shine: radial-gradient(circle at var(--tap-x, 50%) var(--tap-y, 50%), transparent calc(var(--wave) - 26px), rgb(190 220 255 / var(--wave-a)) var(--wave), transparent calc(var(--wave) + 18px)),
   radial-gradient(circle 78px at var(--gx) var(--gy), rgb(150 200 255 / .38), transparent); }
 .stat, .tile, .kpi, .source-card, .tpl-card, .prop-card, .plan { --shine: radial-gradient(circle 190px at var(--gx) var(--gy), rgb(255 255 255 / .5), transparent); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -123,16 +119,22 @@ h1 em, .hero-ai h1 em { color: var(--spark-ink); }
   border: 0; background: var(--shine), var(--pill); box-shadow: var(--up-over); transform: none; translate: 0 -1px;
 }
 :is(.pick, .pick-option, .merge-option, .industry, .kind-btn, .reason, .lang-opt, .project-tab, .deal-mini button, .msg-leads button, .emi-rate, .perm-row, .recipe):hover:not(:disabled, .on) { background: var(--shine), var(--tile); }
-.menu-btn:hover { color: var(--spark-ink) !important; }
+.btn:hover, .icon-btn:hover, .chip:hover, .outcome:hover, .side-signout:hover, .menu-btn:hover { color: var(--spark-ink) !important; }
 :is(.btn, .icon-btn, .chip, .outcome, .ai-btn, .pick, .industry, .kind-btn, .stage-picker button, .reason, .lang-opt, .project-tab, .star-btn, .tag-add, .deal-mini button, .msg-leads button, .emi-rate, .recipe, .side-signout, .menu-btn, .menu-close, .say-again, .day-row .tick):active:not(:disabled) {
   background: var(--shine), var(--well); box-shadow: var(--in-sm); transform: none; translate: 0 .5px;
 }
 .btn:disabled, .btn:disabled:hover, .btn.disabled { opacity: .5; background: var(--pill); box-shadow: var(--up-xs); translate: none; }
+.btn:is(.btn-primary, .btn-call, .btn-dark):disabled { color: var(--spark-ink) !important; text-shadow: none; opacity: .6; }
 .btn-primary, .btn-call, .btn-dark, .btn-primary:hover, .btn-call:hover, .btn-dark:hover { color: #fff !important; font-weight: 650; text-shadow: 0 1px 1px rgb(10 30 90 / .32); background: var(--shine), var(--blue-glass); border: 0; box-shadow: var(--up-blue); }
 /* !important: the long list of raised parts above counts for more, and would turn a blue button clear under the mouse */
 :is(.btn-primary, .btn-call, .btn-dark):hover:not(:disabled) { background: var(--shine), var(--blue-glass) !important; filter: brightness(1.05) saturate(1.05); box-shadow: var(--up-blue), 0 10px 22px -6px rgb(47 111 238 / .5) !important; }
 :is(.btn-primary, .btn-call, .btn-dark):active:not(:disabled) { background: var(--shine), linear-gradient(180deg, #163f9e, #2a61d6) !important; box-shadow: inset 0 3px 7px rgb(6 20 74 / .55), inset 0 -1px 1px rgb(150 196 255 / .6), 0 1px 0 #fff !important; filter: none; }
 .btn-primary::after, .btn-call::after { display: none; }
+.btn-danger, .btn-danger:hover, .btn-lost, .btn-lost:hover, .danger-text, .danger-text:hover, .icon-btn.danger:hover { color: var(--rose) !important; }
+.btn-won, .btn-won:hover, .btn-wa, .btn-wa:hover, .share-actions .btn-wa, .share-actions .btn-wa:hover, .bulk-bar .btn-wa { color: var(--green) !important; background: var(--shine), var(--pill); border: 0; }
+.btn-danger, .btn-danger:hover, .btn-won, .btn-won:hover { font-weight: 700; background: var(--pill); border: 0; box-shadow: var(--up-sm); }
+.btn .ic-fill, .icon-btn .ic-fill { opacity: .16 !important; }
+:is(.btn-primary, .btn-call, .btn-dark) .ic-fill { opacity: .3 !important; }
 /* quieter buttons: thinner glass */
 .btn-ghost { background: var(--shine), linear-gradient(180deg, rgb(255 255 255 / .74), rgb(255 255 255 / .3) 48%, rgb(255 255 255 / .56)); box-shadow: var(--up-xs); color: var(--ink-2); }
 .icon-btn, .icon-btn.dark, .sidebar .icon-btn, .mobile-bar .icon-btn, .menu-btn, .menu-close { color: var(--ink-2); }
@@ -155,54 +157,6 @@ h1 em, .hero-ai h1 em { color: var(--spark-ink); }
 .stage-picker button { border-radius: 99px; }
 .star-btn { border-radius: 14px; }
 .star-btn.on { color: #7a4d00; }
-
-/* ---------- Colour: every job has its own ----------
-   A button takes its colour from its icon (icons.jsx writes the icon's name in data-i), or from a class: t-blue, t-green, t-teal,
-   t-violet, t-pink, t-orange, t-red, t-gold. The main button, bigger buttons with an icon, and "full" are solid coloured glass;
-   small ones and plain ones (Cancel) are tinted glass. --c is the deep colour and --c2 the bright one.
-   !important, because the older rules above and in globals.css name buttons by the place they are in. */
-:where(.btn, .icon-btn, .chip, .outcome, .ai-btn, .side-signout, .pp-btn, .soft-back) { --c: var(--quiet-1); --c2: var(--quiet-2); }
-:where(.head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic, .pp-btn.gold) { --c: var(--blue-1); --c2: var(--blue-2); }
-:where(.soft-go) { --c: var(--blue-1); --c2: var(--blue-2); }
-:where(.btn, .icon-btn, .pp-btn, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic):where(:has(> .ic:is([data-i="plus"], [data-i="phone"], [data-i="users"], [data-i="user"], [data-i="pipeline"], [data-i="arrow"], [data-i="chart"], [data-i="briefcase"], [data-i="meta"], [data-i="play"], [data-i="speaker"], [data-i="mute"]))) { --c: var(--blue-1); --c2: var(--blue-2); }
-:where(.btn, .icon-btn, .pp-btn, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic):where(:has(> .ic:is([data-i="whatsapp"], [data-i="check"], [data-i="card"]))) { --c: var(--green-1); --c2: var(--green-2); }
-:where(.btn, .icon-btn, .pp-btn, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic):where(:has(> .ic:is([data-i="download"], [data-i="upload"], [data-i="file"], [data-i="clipboard"], [data-i="copy"], [data-i="table"], [data-i="image"], [data-i="list"]))) { --c: var(--teal-1); --c2: var(--teal-2); }
-:where(.btn, .icon-btn, .pp-btn, .ai-btn, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic):where(.ai-btn, :has(> .ic:is([data-i="spark"], [data-i="eye"], [data-i="qr"], [data-i="merge"], [data-i="bolt"], [data-i="search"], [data-i="target"], [data-i="settings"], [data-i="key"], [data-i="lock"], [data-i="shield"], [data-i="info"], [data-i="finger"], [data-i="mobile"], [data-i="code"], [data-i="plug"]))) { --c: var(--violet-1); --c2: var(--violet-2); }
-:where(.btn, .icon-btn, .pp-btn, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic):where(:has(> .ic:is([data-i="share"], [data-i="mail"], [data-i="globe"], [data-i="chat"], [data-i="tag"], [data-i="instagram"], [data-i="pin"]))) { --c: var(--pink-1); --c2: var(--pink-2); }
-:where(.btn, .icon-btn, .pp-btn, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic):where(:has(> .ic:is([data-i="calendar"], [data-i="clock"], [data-i="bell"], [data-i="edit"], [data-i="building"], [data-i="mic"], [data-i="flame"], [data-i="star"], [data-i="alert"]))) { --c: var(--orange-1); --c2: var(--orange-2); }
-:where(.btn, .icon-btn, .pp-btn, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic):where(:has(> .ic:is([data-i="trash"], [data-i="stop"], [data-i="logout"]))) { --c: var(--red-1); --c2: var(--red-2); }
-.btn-primary, .btn-call, .btn-dark, .t-blue { --c: var(--blue-1); --c2: var(--blue-2); }
-.btn-wa, .btn-won, .pp-btn.wa, .t-green { --c: var(--green-1); --c2: var(--green-2); }
-.btn-danger, .btn-lost, .danger-text, .side-signout, .t-red { --c: var(--red-1); --c2: var(--red-2); }
-.chip[style*="--c"], .outcome[style*="--c"] { --c2: color-mix(in srgb, var(--c) 78%, #fff); --words: color-mix(in srgb, var(--c) 48%, #0c0a08); filter: saturate(1.7) !important; }
-:is(.stat, .tile, .kpi) .ico-blue { --c: var(--teal-1); --c2: var(--teal-2); } :is(.stat, .tile, .kpi) .ico-amber { --c: var(--orange-1); --c2: var(--orange-2); } :is(.stat, .tile, .kpi) .ico-violet { --c: var(--violet-1); --c2: var(--violet-2); }
-:is(.stat, .tile, .kpi) .ico-green, .good .an-dot { --c: var(--green-1); --c2: var(--green-2); } :is(.stat, .tile, .kpi) .ico-rose, .bad .an-dot { --c: var(--red-1); --c2: var(--red-2); } :is(.stat, .tile, .kpi) .ico-brand { --c: var(--blue-1); --c2: var(--blue-2); }
-.t-teal { --c: var(--teal-1); --c2: var(--teal-2); } .t-violet { --c: var(--violet-1); --c2: var(--violet-2); } .t-pink { --c: var(--pink-1); --c2: var(--pink-2); } .t-orange { --c: var(--orange-1); --c2: var(--orange-2); }
-.btn.t-gold, .t-gold { --c: var(--gold-1); --c2: var(--gold-2); --deep: #e39a1c; --line-c: #a86c06; --words: #654100; --on: #3a2500; --on-shadow: 0 1px 0 rgb(255 244 210 / .8); }
-
-:where(.btn, .icon-btn, .chip, .outcome, .ai-btn, .side-signout, .pp-btn, .soft-back, .soft-go, .nav, .nav a, .nav-head, .nav-head > .ic, .feat-orb, .feat-group, .svc-ico, .head-ico, .ico, .ico-wrap, .an-dot, .pp-file-ic) {
-  --words: color-mix(in srgb, var(--c) 72%, #000);
-  --full: radial-gradient(ellipse 74% 78% at 50% -37%, rgb(255 255 255 / .84) 0 46%, rgb(255 255 255 / .26) 82%, transparent 84%), radial-gradient(ellipse 62% 52% at 50% 114%, color-mix(in srgb, var(--c2) 72%, #fff), transparent),
-    linear-gradient(180deg, color-mix(in srgb, var(--c2) 78%, var(--c)), var(--c) 44%, var(--deep, color-mix(in srgb, var(--c) 88%, #000)) 72%, color-mix(in srgb, var(--c2) 46%, var(--c)));
-  --up-full: inset 0 1px 1px rgb(255 255 255 / .85), inset 0 0 0 1px rgb(255 255 255 / .2), inset 0 -2px 3px color-mix(in srgb, var(--line-c, var(--c)) 50%, rgb(0 0 0 / .4)), 0 0 0 .75px var(--line-c, color-mix(in srgb, var(--c) 78%, rgb(0 0 0 / .8))), 0 1.5px 1px color-mix(in srgb, var(--c) 45%, transparent), 0 5px 9px -1px color-mix(in srgb, var(--c) 34%, transparent), 0 14px 24px -8px color-mix(in srgb, var(--c) 58%, transparent);
-  --tint: radial-gradient(ellipse 74% 78% at 50% -34%, #fff 0 56%, rgb(255 255 255 / .5) 82%, transparent 84%), radial-gradient(ellipse 60% 46% at 50% 112%, rgb(255 255 255 / .95), transparent),
-    linear-gradient(180deg, color-mix(in srgb, var(--c2) 24%, rgb(255 255 255 / .82)), color-mix(in srgb, var(--c2) 44%, rgb(255 255 255 / .74)) 54%, color-mix(in srgb, var(--c2) 26%, rgb(255 255 255 / .82)));
-  --up-tint: inset 0 1px 1px #fff, inset 0 0 0 1px rgb(255 255 255 / .6), inset 0 -2px 3px color-mix(in srgb, var(--c) 18%, transparent), 0 0 0 .75px color-mix(in srgb, var(--c) 38%, transparent), 0 1.5px 1px color-mix(in srgb, var(--c) 18%, transparent), 0 5px 10px -3px color-mix(in srgb, var(--c) 36%, transparent);
-}
-/* Tinted glass */
-:is(.btn, .icon-btn, .chip, .outcome, .ai-btn, .side-signout, .pp-btn, .soft-back):not(.google-btn) { color: var(--words) !important; background: var(--shine), var(--tint) !important; box-shadow: var(--up-tint) !important; border: 0; }
-:is(.btn, .icon-btn, .chip, .outcome, .ai-btn, .side-signout, .pp-btn, .soft-back):not(.google-btn, .on):hover:not(:disabled) { filter: saturate(1.25) brightness(1.02); box-shadow: var(--up-tint), 0 10px 18px -6px color-mix(in srgb, var(--c) 46%, transparent) !important; }
-:is(.btn, .icon-btn, .chip, .outcome, .ai-btn, .side-signout, .pp-btn, .soft-back):not(.google-btn):is(:active:not(:disabled), .on) { background: var(--shine), linear-gradient(180deg, color-mix(in srgb, var(--c2) 58%, rgb(255 255 255 / .6)), color-mix(in srgb, var(--c2) 30%, rgb(255 255 255 / .8))) !important; box-shadow: inset 0 2px 5px color-mix(in srgb, var(--c) 46%, transparent), inset 0 0 0 1px rgb(255 255 255 / .28), inset 0 -1.5px 1px rgb(255 255 255 / .95), 0 1px 0 rgb(255 255 255 / .85) !important; filter: none; }
-:is(.btn, .icon-btn) .ic, .ai-btn svg, .side-signout svg { color: inherit !important; }
-/* Solid coloured glass */
-:is(.btn-primary, .btn-call, .btn-dark, .btn-wa, .btn-won, .btn-lost, .btn-danger, .pp-btn.wa, .pp-btn.gold, .btn.full, .btn:not(.btn-sm, .btn-ghost, .google-btn):has(> .ic)):not(.disabled, :disabled) {
-  --shine: radial-gradient(circle at var(--tap-x, 50%) var(--tap-y, 50%), transparent calc(var(--wave) - 26px), rgb(255 255 255 / calc(var(--wave-a) * .8)) var(--wave), transparent calc(var(--wave) + 18px)), radial-gradient(circle 78px at var(--gx) var(--gy), rgb(255 255 255 / .26), transparent);
-  color: var(--on, #fff) !important; font-weight: 650; text-shadow: var(--on-shadow, 0 1px 1px color-mix(in srgb, var(--c) 60%, rgb(0 0 0 / .5))); background: var(--shine), var(--full) !important; box-shadow: var(--up-full) !important;
-}
-:is(.btn-primary, .btn-call, .btn-dark, .btn-wa, .btn-won, .btn-lost, .btn-danger, .pp-btn.wa, .pp-btn.gold, .btn.full, .btn:not(.btn-sm, .btn-ghost, .google-btn):has(> .ic)):not(.disabled, :disabled):hover { filter: brightness(1.02) saturate(1.16); box-shadow: var(--up-full), 0 10px 22px -6px color-mix(in srgb, var(--c2) 60%, transparent) !important; }
-:is(.btn-primary, .btn-call, .btn-dark, .btn-wa, .btn-won, .btn-lost, .btn-danger, .pp-btn.wa, .pp-btn.gold, .btn.full, .btn:not(.btn-sm, .btn-ghost, .google-btn):has(> .ic)):not(.disabled, :disabled):active { background: var(--shine), linear-gradient(180deg, color-mix(in srgb, var(--c) 74%, #000), color-mix(in srgb, var(--c2) 18%, var(--c))) !important; box-shadow: inset 0 3px 7px rgb(0 0 0 / .42), inset 0 -1px 1px color-mix(in srgb, var(--c2) 60%, transparent), 0 1px 0 #fff !important; filter: none; }
-:is(.btn, .icon-btn, .pp-btn):disabled, .btn.disabled { color: var(--words) !important; text-shadow: none !important; background: var(--tint) !important; box-shadow: var(--up-xs) !important; opacity: .7; filter: none !important; }
-.btn .ic-fill, .icon-btn .ic-fill { opacity: .22 !important; }
 
 /* A track with a raised thumb */
 .segmented { width: fit-content; max-width: 100%; background: var(--well); box-shadow: var(--in-sm); padding: 5px; gap: 3px; }
@@ -266,16 +220,15 @@ h1 em, .hero-ai h1 em { color: var(--spark-ink); }
 .eyebrow { color: var(--spark-ink); background: var(--well); box-shadow: var(--in-xs); padding: 5px 12px 5px 10px; }
 .eyebrow::before, .section-title::before { background: var(--spark); box-shadow: none; }
 .eyebrow .ai-dot { display: none; }
-.head-ico, .card-head .head-ico { border: 0 !important; border-radius: 50%; background: var(--tint) !important; color: var(--c) !important; box-shadow: var(--up-tint); }
+.head-ico, .card-head .head-ico { border: 0 !important; border-radius: 50%; background: var(--orb) !important; color: var(--spark-ink) !important; box-shadow: var(--up-orb); }
 .live-card { border-top: 0; }
 @media (max-width: 640px) { .card-head { flex-wrap: wrap; } .card-head > .grow { min-width: min(190px, 100%); } } /* buttons go under a heading that needs the room */
 .inv-bar { margin-bottom: 20px; }
 
-/* Icons: a small ball of glass in their own colour. Solid on a tile you can press */
-.ico.ico-brand[style] { flex: none; border-radius: 50% !important; background: var(--full) !important; color: #fff !important; box-shadow: var(--up-full); }
+/* Icons: a small ball of glass in their own colour */
+.ico.ico-brand[style] { flex: none; border-radius: 50% !important; background: var(--orb) !important; box-shadow: var(--up-orb); }
 .stat::after, .tile::after { display: none; }
-.stat .ico, .tile .ico, .kpi .ico, .channel-head .ico-wrap, .an-dot { border: 0; border-radius: 50%; background: var(--tint) !important; color: var(--c) !important; box-shadow: var(--up-tint); }
-.empty .icon { border: 0; border-radius: 50%; background: var(--orb) !important; box-shadow: var(--up-orb); }
+.stat .ico, .tile .ico, .kpi .ico, .channel-head .ico-wrap, .an-dot, .empty .icon { border: 0; border-radius: 50%; background: var(--orb) !important; box-shadow: var(--up-orb); }
 .stat .ico, .tile .ico { width: 50px; height: 50px; }
 .kpi .ico, .channel-head .ico-wrap, .an-dot { width: 38px; height: 38px; }
 .stat .ico svg, .tile .ico svg { width: 21px; height: 21px; }
@@ -284,6 +237,8 @@ h1 em, .hero-ai h1 em { color: var(--spark-ink); }
 .ico.ico-brand, .ico-brand { color: var(--spark-ink) !important; } .ico.ico-blue, .ico-blue { color: #0a6470 !important; } .ico.ico-amber, .ico-amber { color: var(--amber) !important; }
 .ico.ico-violet, .ico-violet { color: var(--violet) !important; } .ico.ico-green, .ico-green { color: var(--green) !important; } .ico.ico-rose, .ico-rose { color: var(--rose) !important; }
 [class*="ico-"]:is(.ico-brand, .ico-blue, .ico-amber, .ico-violet, .ico-green, .ico-rose):not(.ico) { border-radius: 50% !important; background: var(--orb) !important; box-shadow: var(--up-orb); }
+.an-dot, .channel-head .ico-wrap { color: var(--spark-ink); }
+.good .an-dot { color: var(--green); } .bad .an-dot { color: var(--rose); }
 .empty .icon { width: 88px; height: 88px; color: var(--spark-ink); }
 .empty .icon::after { display: none; }
 .avatar { border-radius: 50% !important; background: var(--orb); color: color-mix(in srgb, var(--c, var(--ink)) 82%, #000); box-shadow: var(--up-orb); }
@@ -306,24 +261,16 @@ h1 em, .hero-ai h1 em { color: var(--spark-ink); }
 .brand small, .me .who small, .plan-box .top span, .ai-card small { color: var(--muted); }
 .me .who strong, .plan-box .top strong, .ai-card strong { color: var(--ink); }
 .nav a, .nav-head { color: var(--ink-2); }
-/* every section has its own colour: a small ball of glass beside its name, and the same colour for its pages */
-.nav, .nav-head { --c: var(--blue-1); --c2: var(--blue-2); }
-.nav-head[aria-controls="nav-sales"], #nav-sales { --c: var(--green-1); --c2: var(--green-2); }
-.nav-head[aria-controls="nav-tools"], #nav-tools { --c: var(--orange-1); --c2: var(--orange-2); }
-.nav-head[aria-controls="nav-messaging"], #nav-messaging { --c: var(--pink-1); --c2: var(--pink-2); }
-.nav-head[aria-controls="nav-connect"], #nav-connect { --c: var(--violet-1); --c2: var(--violet-2); }
-.nav-head[aria-controls="nav-manage"], #nav-manage { --c: var(--teal-1); --c2: var(--teal-2); }
-.nav-head > .ic, .nav-head:hover > .ic, .nav-head.here > .ic { box-sizing: border-box; width: 30px; height: 30px; margin: -4px 0 -4px -3px; padding: 7px; border-radius: 50%; color: #fff; background: var(--full); box-shadow: var(--up-full); }
-.nav-head > .ic .ic-fill { opacity: .3; }
-.nav a svg, .nav a:hover svg, .nav a.on svg { color: var(--c); }
-.nav-head .chev { color: #5f5c5a; }
+.nav a svg, .nav-head svg { color: #5f5c5a; }
 .nav a:hover, .nav-head:hover { background: var(--shine), linear-gradient(180deg, rgb(255 255 255 / .8), rgb(255 255 255 / .34)); color: var(--spark-ink); box-shadow: var(--up-xs); }
+.nav a:hover svg, .nav-head:hover svg, .nav-head.here, .nav-head.here svg { color: var(--spark-ink); }
 .nav-head.open { background: none; color: var(--ink); }
-.nav-head.here, .nav-head.here .chev { color: var(--words); }
-.nav a.on { color: var(--words); font-weight: 650; background: linear-gradient(180deg, color-mix(in srgb, var(--c2) 40%, rgb(255 255 255 / .6)), color-mix(in srgb, var(--c2) 20%, rgb(255 255 255 / .8))); box-shadow: inset 0 2px 5px color-mix(in srgb, var(--c) 38%, transparent), inset 0 0 0 1px rgb(255 255 255 / .28), inset 0 -1.5px 1px rgb(255 255 255 / .95), 0 1px 0 rgb(255 255 255 / .85); }
+.nav-head.here.open { color: var(--spark-ink); }
+.nav a.on { background: var(--well); color: var(--spark-ink); box-shadow: var(--in-sm); font-weight: 650; }
 .nav a, .nav-head { border-radius: 99px; }
+.nav a.on svg { color: var(--spark-ink); }
 .nav a.on .ic-fill { opacity: .16; }
-.nav a.on::after { background: var(--c); box-shadow: none; }
+.nav a.on::after { background: var(--spark); box-shadow: none; }
 .sidebar .nav { border-left-color: var(--line); }
 .nav .count, .sidebar .count, .count, .segmented .on .count { background: var(--spark-ink); color: #fff; }
 .segmented .count { background: rgb(var(--sh) / .12); color: var(--ink); }
@@ -331,6 +278,8 @@ h1 em, .hero-ai h1 em { color: var(--spark-ink); }
 .me { border: 0; }
 .me .who, .mobile-bar a { text-decoration: none; }
 .side-signout { border-radius: 99px; }
+.side-signout, .side-signout svg { color: var(--ink-2) !important; }
+.side-signout:hover, .side-signout:hover svg { color: var(--rose) !important; }
 .plan-box { border-radius: 20px; color: var(--ink); }
 .co-logo, .pp-brand img { border: 0; background: rgb(255 255 255 / .8); }
 
@@ -441,6 +390,8 @@ table tbody tr:hover td, .click-row:hover td, .leads-table tbody tr:hover td, .r
 .chart .chart-hover { fill: rgb(255 255 255 / .6); }
 .bulk-bar { border-radius: 24px; background: var(--window); color: var(--ink); box-shadow: var(--float); }
 .bulk-bar .link-btn { color: var(--spark-ink); }
+.bulk-bar .btn, .bulk-bar .icon-btn { color: var(--ink); }
+.bulk-bar .btn-danger { color: var(--rose) !important; }
 
 /* ---------- Ask TAG ---------- */
 .tagi-fab { background: var(--pill); color: var(--ink); box-shadow: var(--up), 0 18px 34px -10px rgb(var(--sh) / .5); backdrop-filter: blur(8px) saturate(1.5); }
@@ -518,8 +469,9 @@ table tbody tr:hover td, .click-row:hover td, .leads-table tbody tr:hover td, .r
 .cal-day .cal-count, .cal-day.on .cal-count { background: var(--spark-ink); color: #fff !important; }
 .live-dot { background: #1c8a4c; }
 .guide-steps li::before, .guide-step > span { background: var(--pill); color: var(--spark-ink); box-shadow: var(--up-sm); }
-.svc-ico { border-radius: 50%; background: var(--full); color: #fff; box-shadow: var(--up-full); }
+.svc-ico { border-radius: 50%; background: var(--orb); color: var(--spark-ink); box-shadow: var(--up-orb); }
 .svc-ico .ic { color: inherit; }
+.svc-ico.whatsapp { background: var(--orb); color: #12813c; } .svc-ico.instagram { background: var(--orb); color: #c2286f; } .svc-ico.meta-ads { background: var(--orb); color: #0a5fe0; }
 .greet-ico, .greet-row.has .greet-ico, .greet-row.rec .greet-ico { background: var(--pill); color: var(--spark-ink); box-shadow: var(--up-sm); }
 .greet-row.rec { box-shadow: var(--in-sm), 0 0 0 1.5px color-mix(in srgb, var(--rose) 50%, transparent); }
 .greet-row.rec .greet-ico { color: var(--rose); }
@@ -546,16 +498,16 @@ table tbody tr:hover td, .click-row:hover td, .leads-table tbody tr:hover td, .r
 .pp-hero + .pp-wrap .pp-facts { background: var(--window); backdrop-filter: var(--frost); box-shadow: var(--float); }
 .pp-hero:has(.pp-hero-ph) + .pp-wrap .pp-facts { margin-top: 6px; background: var(--pane); backdrop-filter: none; box-shadow: var(--up-card); }
 .pp-for { background: linear-gradient(180deg, rgb(255 255 255 / .94), rgb(240 243 250 / .82)); color: var(--spark-ink); box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgb(20 28 54 / .26); }
-.pp-top-call, .pp-btn { border: 0; border-radius: 99px; transition: box-shadow .18s, filter .18s; }
-.pp-top-call { color: #fff; text-shadow: 0 1px 1px rgb(10 30 90 / .32); background: var(--shine), var(--blue-glass); box-shadow: var(--up-blue); }
+.pp-top-call, .pp-btn, .pp-btn.gold, .pp-btn.ghost, .pp-btn.wa { border: 0; border-radius: 99px; background: var(--pill); color: var(--ink); box-shadow: var(--up-sm); transition: box-shadow .18s; }
+.pp-top-call, .pp-btn.gold { color: #fff; text-shadow: 0 1px 1px rgb(10 30 90 / .32); background: var(--shine), var(--blue-glass); box-shadow: var(--up-blue); }
+.pp-btn.wa { color: var(--green); }
 :is(.pp-top-call, .pp-btn, .ef-form button, .picks-card):active { box-shadow: var(--in-sm); translate: 0 .5px; }
 .pp-facts, .pp-agent, .pp-card, .picks-card, .portal-form, .decide, .decide-done, .ef-card { border: 0; border-radius: 26px; background: var(--pane); box-shadow: var(--up-card); }
 .pp-facts { gap: 0; overflow: visible; }
 .pp-facts div { background: none; }
 .pp-file, .pp-map, .portal-list li { border: 0; border-radius: 20px; background: var(--tile); box-shadow: var(--up-sm); }
 .pp-feats li { border: 0; border-radius: 16px; background: var(--well); box-shadow: var(--in-sm); }
-.pp-file-ic { border-radius: 50%; background: var(--tint); color: var(--c); box-shadow: var(--up-tint); }
-.pp-avatar, .pp-agent .pp-avatar, .ef-mark, .verify-ico.ok, .verify-ico.bad, .ef-done span { border-radius: 50%; background: var(--orb); color: var(--spark-ink); box-shadow: var(--up-orb); }
+.pp-file-ic, .pp-avatar, .pp-agent .pp-avatar, .ef-mark, .verify-ico.ok, .verify-ico.bad, .ef-done span { border-radius: 50%; background: var(--orb); color: var(--spark-ink); box-shadow: var(--up-orb); }
 .verify-ico.ok, .ef-done span { color: var(--green); } .verify-ico.bad { color: var(--rose); }
 .pp-gallery a { border-radius: 18px; background: var(--pill); box-shadow: var(--up-sm); }
 .pp-bar { background: linear-gradient(180deg, rgb(255 255 255 / .72), rgb(240 243 250 / .84)); backdrop-filter: var(--frost); border-top-color: var(--line); }
@@ -603,12 +555,11 @@ html:has(.feat[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .feat-groups { flex: 1; min-height: 0; margin: 16px -26px 0; padding: 4px 26px 24px; columns: var(--cols, 3) 220px; column-gap: 30px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); animation: feat-back .25s; }
 .feat-group { display: flow-root; break-inside: avoid; padding-top: 14px; }
 .feat-group h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 9px; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
-.feat-orb { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: var(--on, #fff); background: var(--full); box-shadow: var(--up-full); }
+.feat-orb { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: var(--spark-ink); background: var(--orb); box-shadow: var(--up-orb); }
 .feat-orb .ic { width: 16px; height: 16px; }
 .feat-group ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .feat-group li { display: flex; gap: 8px; font-size: 13.5px; line-height: 1.42; }
-.feat-group li > .ic { flex: none; width: 15px; height: 15px; margin-top: 2px; stroke-width: 2.4; color: var(--c); }
-.feat-group.t-gold li > .ic { color: #8a5a00; }
+.feat-group li > .ic { flex: none; width: 15px; height: 15px; margin-top: 2px; stroke-width: 2.4; color: var(--spark-ink); }
 .feat-group .link-btn { padding: 0; font-size: inherit; line-height: inherit; text-align: left; }
 @media (max-width: 720px), (max-width: 799px) and (max-height: 850px), (max-width: 950px) and (max-height: 500px) { /* a phone shows one group at a time; the others keep their place, so the window keeps its height */
   .feat { border-radius: 26px; }
@@ -788,9 +739,9 @@ html:has(.feat[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .soft-back:hover { color: var(--spark-ink); }
 .soft-back:active { background: var(--shine), var(--well); box-shadow: var(--in-sm); }
 @keyframes back-in { from { opacity: 0; translate: 16px -50%; } }
-.soft-go { position: relative; display: grid; place-items: center; width: var(--go); height: var(--go); margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--shine), var(--full); color: #fff; box-shadow: var(--up-full); cursor: pointer; transition: box-shadow .22s, filter .2s; }
+.soft-go { position: relative; display: grid; place-items: center; width: var(--go); height: var(--go); margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--shine), var(--pill); color: var(--ink); box-shadow: var(--up); cursor: pointer; transition: box-shadow .22s, color .2s; }
 .soft-go .ic { width: 22px; height: 22px; transition: opacity .2s, transform .3s; }
-.soft-go:hover { filter: brightness(1.07); }
+.soft-go:hover { color: var(--spark-ink); }
 .soft-go:hover .ic { transform: translateX(2px); }
 .soft-go:active, .soft-go[data-state="busy"] { background: var(--shine), var(--well); box-shadow: var(--in); }
 .soft-go[data-state="busy"] .ic, .soft-go[data-state="done"] .ic { opacity: 0; }

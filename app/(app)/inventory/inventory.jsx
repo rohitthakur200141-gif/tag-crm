@@ -95,7 +95,7 @@ export default function Inventory() {
               <div className="card card-pad inv-bar">
                 <div className="chips-row">
                   <button className={'chip' + (filter === 'all' ? ' on' : '')} onClick={() => setFilter('all')}>All {data.units.length}</button>
-                  {STATUS_ORDER.filter(s => counts[s]).map(s => <button key={s} className={'chip' + (filter === s ? ' on' : '')} style={{ '--c': UNIT_STATUS[s].color }} onClick={() => setFilter(s)}><i className="dot" style={{ background: UNIT_STATUS[s].color }} />{UNIT_STATUS[s].label} {counts[s]}</button>)}
+                  {STATUS_ORDER.filter(s => counts[s]).map(s => <button key={s} className={'chip' + (filter === s ? ' on' : '')} onClick={() => setFilter(s)}><i className="dot" style={{ background: UNIT_STATUS[s].color }} />{UNIT_STATUS[s].label} {counts[s]}</button>)}
                 </div>
                 <div className="row-gap">
                   {kinds.length > 1 && <select className="select" value={kind} onChange={e => setKind(e.target.value)} aria-label="Unit type"><option value="">All types</option>{kinds.map(k => <option key={k}>{k}</option>)}</select>}
@@ -338,7 +338,7 @@ function UnitDialog({ unit: first, project, forLead, onClose, onChanged }) {
         <div className="hold-box">
           <span className="label">Hold for</span>
           <LeadPicker lead={lead} onPick={setLead} />
-          <div className="chips-row" style={{ marginTop: 10 }}>{HOLD_HOURS.map(([h, l]) => <button key={h} type="button" className={'chip t-orange' + (hours === h ? ' on' : '')} onClick={() => setHours(h)}>{l}</button>)}</div>
+          <div className="chips-row" style={{ marginTop: 10 }}>{HOLD_HOURS.map(([h, l]) => <button key={h} type="button" className={'chip' + (hours === h ? ' on' : '')} onClick={() => setHours(h)}>{l}</button>)}</div>
           <p className="hint">Nobody else can hold or book it until then. It frees itself when the time is up, and you’ll get a reminder.</p>
           <div className="row"><button className="btn" onClick={() => setMode(null)}>Back</button><button className="btn btn-primary" disabled={busy || !lead} onClick={hold}>{busy ? 'Holding…' : 'Hold unit'}</button></div>
         </div>

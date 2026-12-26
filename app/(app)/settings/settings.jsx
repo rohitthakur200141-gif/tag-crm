@@ -38,7 +38,7 @@ export default function Settings() {
           <p>{t(admin ? 'Your profile, password, company details, your industry, stages and lead fields, and how Ask TAG alerts you.' : 'Your profile, password and how Ask TAG alerts you.')}</p>
         </div>
         <div className="head-actions">
-          <button className="btn btn-ghost" onClick={signOut}><Icon name="logout" />{t('Sign out')}</button>
+          <button className="btn" onClick={signOut}><Icon name="logout" />{t('Sign out')}</button>
         </div>
       </div>
       <div className="settings-grid">

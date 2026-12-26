@@ -2655,6 +2655,9 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
 /* Each service in its own colours */
 .svc-ico { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: #2458cf; color: #fff; }
 .svc-ico .ic { width: 20px; height: 20px; color: #fff; }
+.svc-ico.whatsapp { background: #1fae55; }
+.svc-ico.instagram { background: radial-gradient(circle at 28% 108%, #fdd35c 0 12%, #f9643b 38%, #d62e7f 62%, #6a45d1 100%); }
+.svc-ico.meta-ads { background: #0866ff; }
 .addon-item p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .addon-item .btn { margin-top: auto; }
 .addon-price small { display: block; font-size: 12.5px; color: var(--muted); }

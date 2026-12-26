@@ -44,7 +44,7 @@ export function TaskForm({ task, team = [], onClose, onSaved }) {
           <div className="full field"><span className="label">Type</span>
             <div className="chips-row">{TASK_KINDS.map(([id, label]) => <button key={id} type="button" className={'chip' + (form.kind === id ? ' on' : '')} onClick={() => set('kind', id)}>{label}</button>)}</div></div>
           <div className="full field"><label className="label" htmlFor="tk-due">Due</label>
-            <div className="chips-row" style={{ marginBottom: 8 }}>{QUICK.map(([l, f]) => <button key={l} type="button" className="chip t-orange" onClick={() => set('due', toInput(f()))}>{l}</button>)}</div>
+            <div className="chips-row" style={{ marginBottom: 8 }}>{QUICK.map(([l, f]) => <button key={l} type="button" className="chip" onClick={() => set('due', toInput(f()))}>{l}</button>)}</div>
             <input id="tk-due" className="input" type="datetime-local" value={form.due} onChange={e => set('due', e.target.value)} required />
             <ClashNotice error={clash} onUse={iso => { const due = toInput(new Date(iso)); set('due', due); if (form.title.trim()) save(null, due); }} /></div>
           {admin && team.length > 1 && (
