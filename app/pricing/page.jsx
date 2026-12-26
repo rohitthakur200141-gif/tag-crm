@@ -20,13 +20,12 @@ export default function Pricing() {
         </nav>
       </header>
       <section className="hero hero-ai">
-        <BlueBall className="ball-hero" points={5000} />
         <div className="hero-copy">
           <div className="eyebrow"><span className="ai-dot" />AI calling CRM · Simple pricing</div>
           <h1>Turn any lead list into <em>calls</em> in seconds</h1>
           <p>Upload Excel, PDF or a photo, or paste a list. Ask TAG, your AI robot, ranks who to call first, briefs you before each call and writes the follow-up. Every plan starts with {TRIAL_DAYS} days free.</p>
         </div>
-        <Robot className="hero-robot" />
+        <div className="hero-robot"><BlueBall className="ball-hero" points={5000} /><Robot /></div>
       </section>
       <div className="pricing-wrap"><PlanCards autopay={autopayOn()} /></div>
     </>

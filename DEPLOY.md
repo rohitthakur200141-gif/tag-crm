@@ -95,7 +95,7 @@ should install it again from the new address.
   add AWS WAF rate rules, or each server counts separately.
 - **Two-step sign-in** codes depend on the server's clock. Keep NTP on (default on AWS).
 - **Privacy:** the nightly tick also removes old lost leads when a company turns that on (Settings → Privacy and DND).
-  It needs the cron (`/api/cron/tick`) running, like drips and reminders.
+  The server runs this every minute by itself, like drips and reminders (see `CRON_SECRET` in `.env.example` for more than one server).
 - Put a privacy policy page on your website and link it from the enquiry form's notice. The DPDP Act also expects
   a named contact for privacy requests: add one to the policy.
 

@@ -24,7 +24,9 @@ export const POST = route(async ({ request }) => {
     method: 'POST',
     headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY, 'content-type': 'application/json', accept: 'audio/mpeg' },
     body: JSON.stringify({ text: words, model_id: process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2' }),
-  });
+    signal: AbortSignal.timeout(30000),
+  }).catch(() => null);
+  if (!response) return fail('The custom voice is not available right now.', 502);
   if (!response.ok) {
     console.error('Voice request failed:', response.status, await response.text().catch(() => ''));
     return fail('The custom voice is not available right now.', 502);

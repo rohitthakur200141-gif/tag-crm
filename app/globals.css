@@ -453,7 +453,7 @@ table.grid td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .hero-ai { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 10px; max-width: 1140px; text-align: left; padding-top: 10px; }
 .hero-ai .eyebrow { display: inline-flex; align-items: center; gap: 8px; }
-.hero-robot { height: 400px; border-radius: 28px;
+.hero-robot { position: relative; height: 400px; border-radius: 28px;
   background: radial-gradient(60% 55% at 50% 45%, rgba(56, 134, 223, .22), transparent 70%), radial-gradient(40% 40% at 70% 70%, rgba(201, 206, 214, .16), transparent 70%); }
 
 /* sidebar AI card */
@@ -1170,9 +1170,8 @@ button.day-row:hover { background: var(--brand-50); }
 .guide-step > div > .hint { display: block; }
 .copy-line { display: flex; gap: 8px; width: 100%; }
 .copy-line .input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
-.copy-block { position: relative; }
-.copy-block pre { margin: 0; padding: 12px 14px; padding-right: 90px; background: #0f172a; color: #e2e8f0; border-radius: 10px; font-size: 12px; line-height: 1.5; overflow-x: auto; white-space: pre; max-height: 260px; }
-.copy-block .btn { position: absolute; top: 8px; right: 8px; }
+.copy-block { display: grid; gap: 8px; justify-items: start; }
+.copy-block pre { margin: 0; padding: 12px 14px; width: 100%; min-width: 0; background: #0f172a; color: #e2e8f0; border-radius: 10px; font-size: 12px; line-height: 1.5; overflow-x: auto; white-space: pre; max-height: 260px; }
 .source-body code, .hook-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
 .form-editor { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
 .form-editor .field { margin: 0; }
@@ -1550,6 +1549,7 @@ button.day-row:hover { background: var(--brand-50); }
 .print-bar .grow { flex: 1; min-width: 0; }
 .decide, .decide-done { max-width: 210mm; margin: 0 auto 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--brand-100); font-weight: 600; }
 .decide span { flex: 1; }
+@media (max-width: 560px) { .decide span { flex-basis: 100%; } .decide .btn { flex: 1; } }
 .decide-done { background: #ecfbf1; border-color: #b7e4c7; color: #14532d; }
 .sheet { position: relative; max-width: 210mm; margin: 0 auto; background: #fff; color: #101722; padding: 14mm 13mm; box-shadow: 0 8px 30px rgba(10, 21, 42, .12); font-size: 12.5px; line-height: 1.45; overflow: hidden; }
 .sheet p { margin: 0; }
@@ -1568,6 +1568,7 @@ button.day-row:hover { background: var(--brand-50); }
 .sheet-items th { background: #e4effb; text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; padding: 7px 6px; border-bottom: 1px solid #c4cede; }
 .sheet-items td { padding: 7px 6px; border-bottom: 1px solid #dee5f0; vertical-align: top; font-variant-numeric: tabular-nums; }
 .sheet .r { text-align: right; }
+.doc-more { display: none; color: #58657a; }
 .sheet-bottom { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
 .sheet-tax table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 10px; }
 .sheet-tax th, .sheet-tax td { padding: 4px 6px; border-bottom: 1px solid #dee5f0; text-align: left; }
@@ -1592,6 +1593,12 @@ button.day-row:hover { background: var(--brand-50); }
   .sheet-title { text-align: left; }
   .sheet-bottom, .sheet-notes { grid-template-columns: 1fr; }
   .sheet-items { display: block; overflow-x: auto; }
+}
+/* A quotation or invoice on a phone: item, quantity, rate, GST and amount fit side by side. HSN and discount go under the item. The printed page keeps every column. */
+@media screen and (max-width: 640px) {
+  .doc-items { display: table; }
+  .doc-items :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(6), :nth-child(7)) { display: none; }
+  .doc-more { display: block; }
 }
 @media print {
   @page { size: A4; margin: 10mm; }
@@ -2315,13 +2322,15 @@ body { background:
 .voice-style button { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ---------- the 3D robot back on the sign-in panel ---------- */
-.auth-art { position: relative; }
-.aa-robot { position: absolute; z-index: 2; right: clamp(8px, 2.5vw, 40px); top: 70px; width: clamp(190px, 17vw, 260px); height: clamp(230px, 20vw, 310px); pointer-events: none; }
+/* It stands in the middle of the ball: both are placed around one point, --mid-x from the right edge and --mid-y from the top. */
+.auth-art { position: relative; --ball: clamp(340px, 31vw, 480px); --mid-x: calc(var(--ball) / 2 - 110px); --mid-y: calc(var(--ball) / 2 - 50px); }
+.aa-robot { --w: clamp(190px, 17vw, 260px); --h: clamp(230px, 20vw, 310px); position: absolute; z-index: 2; width: var(--w); height: var(--h); pointer-events: none;
+  right: calc(var(--mid-x) - var(--w) / 2); top: calc(var(--mid-y) - var(--h) * .446); } /* .446 of its box is its middle, from the antenna to the feet */
 .aa-robot-3d { position: absolute; inset: 0; }
 .aa-robot-3d canvas { pointer-events: auto; }
 .aa-robot-glow { position: absolute; left: 10%; right: 10%; bottom: 2%; height: 34%; border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(93, 164, 246, .45), rgba(93, 164, 246, .08) 55%, transparent 72%); filter: blur(6px); }
-.aa-bubble { position: absolute; left: -6px; bottom: 9%; padding: 8px 12px; border-radius: 14px; font-size: 12px; line-height: 1.35; color: #c0d0f0;
+.aa-bubble { position: absolute; left: -50px; bottom: 9%; padding: 8px 12px; border-radius: 14px; font-size: 12px; line-height: 1.35; color: #c0d0f0;
   background: rgba(6, 17, 40, .6); border: 1px solid rgba(141, 191, 249, .35); backdrop-filter: blur(10px); white-space: nowrap;
   box-shadow: 0 16px 34px -18px rgba(0, 0, 0, .7), inset 0 0 20px rgba(141, 191, 249, .08); display: flex; gap: 8px; align-items: center;
   animation: float 6s ease-in-out infinite; animation-delay: -2s; }
@@ -2332,7 +2341,7 @@ body { background:
 .auth-art .aa-main h1, .auth-art .aa-main p.lead, .aa-eyebrow { max-width: calc(100% - clamp(170px, 16vw, 240px)); }
 .aa-main .aa-preview { position: relative; z-index: 3; }
 /* Smaller laptops: a smaller robot. */
-@media (max-width: 1120px) { .aa-robot { width: 150px; height: 180px; top: 64px; right: 6px; } .aa-bubble { display: none; }
+@media (max-width: 1120px) { .aa-robot { --w: 150px; --h: 180px; } .aa-bubble { display: none; }
   .auth-art .aa-main h1, .auth-art .aa-main p.lead, .aa-eyebrow { max-width: calc(100% - 140px); } }
 @media (prefers-reduced-motion: reduce) { .aa-bubble { animation: none; } }
 
@@ -2531,8 +2540,8 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
 /* A card the ball reaches: see-through where the ball is, white everywhere else. */
 .main .card[data-over-ball] { background: radial-gradient(circle at var(--ball-x) var(--ball-y), rgba(255, 255, 255, .38) var(--ball-r), #fff calc(var(--ball-r) + 34px)); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 8px #fff; }
 .main .card[data-over-ball] :is(.btn, .badge, .ico) { text-shadow: none; }
-.ball-auth { width: clamp(340px, 31vw, 480px); right: -110px; top: -50px; }
-.ball-hero { z-index: -1; width: min(44vw, 560px); right: 0; top: 50%; translate: 0 -50%; }
+.ball-auth { width: var(--ball); right: calc(var(--mid-x) - var(--ball) / 2); top: calc(var(--mid-y) - var(--ball) / 2); }
+.ball-hero { z-index: -1; width: clamp(470px, 44vw, 560px); left: 50%; top: 44.6%; translate: -50% -50%; } /* around the robot, which stands in the middle of it */
 .ball-phone { display: none; }
 @media (max-width: 980px) {
   .ball-main { width: 200px; right: 0; opacity: .5; }
@@ -2613,7 +2622,7 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
 .badge.ok { color: #17693c; }
 .nav .count, .sidebar .count { background: #a35f10; }
 .score-badge.cold { color: #5f6b80; }
-.hero-ai { overflow: clip; }
+.hero-ai { overflow-x: clip; }
 
 /* Customer pages (property page and customer portal): white and sapphire, like the rest. */
 .pp-top { background: rgba(255, 255, 255, .9); color: #101d38; border-bottom: 1px solid #dee6f2; }
@@ -2636,7 +2645,7 @@ h1 em { color: #2056c4; background: none; -webkit-text-fill-color: currentColor;
   .hero.hero-ai { display: flex; flex-direction: column; text-align: left; gap: 8px; padding: 12px 20px 28px; }
   .hero.hero-ai .hero-robot { order: -1; width: min(62vw, 240px); height: min(70vw, 270px); margin: 0 auto; }
   .hero.hero-ai .hero-copy { width: 100%; max-width: none; }
-  .ball-hero { width: min(86vw, 340px); top: 0; right: auto; left: 50%; translate: -50% -10px; }
+  .ball-hero { width: min(86vw, 340px); }
   .site-nav { padding-inline: 14px; gap: 8px; }
   .site-nav .brand small { display: none; }
   .site-nav nav { gap: 4px; }

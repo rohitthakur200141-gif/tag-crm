@@ -50,11 +50,11 @@ export function DocSheet({ doc, billing, logoUrl }) {
         </div>
       </header>
       <To customer={doc.customer} label={invoice ? 'Bill to' : 'Prepared for'} />
-      <table className="sheet-items">
+      <table className="sheet-items doc-items">
         <thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th className="r">Qty</th><th className="r">Rate</th><th className="r">Disc.</th><th className="r">Taxable</th><th className="r">GST</th><th className="r">Amount</th></tr></thead>
         <tbody>
           {t.lines.map((l, i) => (
-            <tr key={i}><td>{i + 1}</td><td>{l.name}</td><td>{l.hsn}</td><td className="r">{num(l.qty)}{l.unit ? ` ${l.unit}` : ''}</td><td className="r">{num(l.rate)}</td>
+            <tr key={i}><td>{i + 1}</td><td>{l.name}{(l.hsn || l.discount > 0) && <small className="doc-more">{[l.hsn && `HSN/SAC ${l.hsn}`, l.discount > 0 && `${l.discount}% off`].filter(Boolean).join(' · ')}</small>}</td><td>{l.hsn}</td><td className="r">{num(l.qty)}{l.unit ? ` ${l.unit}` : ''}</td><td className="r">{num(l.rate)}</td>
               <td className="r">{l.discount ? `${l.discount}%` : '–'}</td><td className="r">{num(l.taxable)}</td><td className="r">{l.gst}%</td><td className="r">{num(l.amount)}</td></tr>
           ))}
         </tbody>

@@ -47,7 +47,7 @@ export default function Active({ start }) {
                   series={[{ key: 'active', label: 'Active', color: SERIES.blue }, { key: 'away', label: 'Not active', color: '#8494b2' }]} />
               </Panel>
               <Panel icon="clock" title="Hours of the day" hint={`People using it in each hour, ${is ? 'today' : short(d.day)}.`} empty={!d.active.length && 'Nobody was active on this day.'} table={{ head: ['Hour', 'People'], rows: d.hours.filter(h => h.people).map(h => [`${hour(h.hour)} to ${hour((h.hour + 1) % 24)}`, n(h.people)]) }}>
-                <BarChart data={d.hours.slice(6)} least={4} format={n} label="People by hour" keyOf={x => x.hour} labelOf={x => hour(x.hour).replace(' ', '')} titleOf={x => `${hour(x.hour)} to ${hour((x.hour + 1) % 24)}`} series={[{ key: 'people', label: 'People', color: SERIES.blue }]} />
+                <BarChart data={d.hours.slice(d.hours.some(h => h.hour < 6 && h.people) ? 0 : 6)} least={4} format={n} label="People by hour" keyOf={x => x.hour} labelOf={x => hour(x.hour).replace(' ', '')} titleOf={x => `${hour(x.hour)} to ${hour((x.hour + 1) % 24)}`} series={[{ key: 'people', label: 'People', color: SERIES.blue }]} />
               </Panel>
             </div>
             <Card icon="users" title={show === 'active' ? `Active ${word}` : `Not active ${word}`} hint={show === 'active' ? 'Newest first. Tap a name for everything about them.' : 'Send them a message to bring them back.'}

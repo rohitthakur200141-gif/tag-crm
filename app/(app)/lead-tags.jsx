@@ -109,7 +109,7 @@ function WorksAt({ lead, canEdit, save }) {
       {lead.accountId ? <Link href={`/accounts?open=${lead.accountId}`}>{lead.accountName}</Link> : null}
       {lead.jobTitle && <span className="hint">{lead.accountId ? ' · ' : ''}{lead.jobTitle}</span>}
       {canEdit && (
-        <button type="button" className="source-btn" onClick={() => { setName(lead.accountName ?? ''); setTitle(lead.jobTitle ?? ''); setEditing(true); }}>
+        <button type="button" className="source-btn" aria-label={lead.accountId || lead.jobTitle ? 'Edit company and job title' : undefined} onClick={() => { setName(lead.accountName ?? ''); setTitle(lead.jobTitle ?? ''); setEditing(true); }}>
           {!lead.accountId && !lead.jobTitle && <span className="hint">Add company</span>}<Icon name="edit" size={12} />
         </button>
       )}

@@ -1,6 +1,7 @@
 import { query } from '@/lib/db';
 import { route, json, fail, readBody, text } from '@/lib/api';
 import { cleanAutomation } from '@/lib/automations';
+import { everyMinute } from '@/lib/scheduler';
 
 // GET: rules, drip sequences and what ran recently. Admins only.
 export const GET = route(async ({ user }) => {
@@ -15,7 +16,7 @@ export const GET = route(async ({ user }) => {
              FROM automation_runs r LEFT JOIN automations a ON a.id = r.automation_id LEFT JOIN leads l ON l.id = r.lead_id
             WHERE r.company_id = $1 ORDER BY r.created_at DESC LIMIT 60`, [user.companyId]),
   ]);
-  return json({ rules: rules.rows, sequences: sequences.rows, runs: runs.rows, scheduler: process.env.CRON_SECRET ? 'cron' : 'on-request' });
+  return json({ rules: rules.rows, sequences: sequences.rows, runs: runs.rows, scheduler: everyMinute() ? 'cron' : 'on-request' });
 }, { auth: 'admin', anyPlan: true });
 
 // POST { name, trigger, actions }

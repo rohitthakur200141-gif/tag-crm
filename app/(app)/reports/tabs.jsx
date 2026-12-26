@@ -22,6 +22,8 @@ const dayLabel = key => new Date(key + 'T00:00').toLocaleDateString(undefined, {
 const count = v => Number(v ?? 0).toLocaleString('en-IN');
 const pct = v => (v === null || v === undefined ? '–' : v + '%');
 const talk = s => (!s ? '0 min' : s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : s >= 60 ? `${Math.round(s / 60)} min` : `${s}s`);
+// 7 am to 10 pm, and more only when somebody called earlier or later.
+const workHours = all => { const on = all.filter(h => h.calls).map(h => h.hour); return all.filter(h => h.hour >= Math.min(7, ...on) && h.hour <= Math.max(22, ...on)); };
 const hourLabel = h => (h === 0 ? '12a' : h < 12 ? h + 'a' : h === 12 ? '12p' : h - 12 + 'p');
 
 export function RangeBar({ range, setRange, onExcel, busy }) {
@@ -145,7 +147,7 @@ export function CallsTab({ range, setRange, person, who }) {
               ))}</tbody></table></div>
           </Card>
           <Card icon="clock" title="Best time to call" hint="Calls and connected calls by hour of the day. Call when people pick up.">
-            <div className="card-pad"><BarChart label="Calls by hour of day" height={190} data={data.hours.filter(h => h.hour >= 7 && h.hour <= 22)} keyOf={d => String(d.hour)} labelOf={d => hourLabel(d.hour)}
+            <div className="card-pad"><BarChart label="Calls by hour of day" height={190} data={workHours(data.hours)} keyOf={d => String(d.hour)} labelOf={d => hourLabel(d.hour)}
               titleOf={d => `${hourLabel(d.hour)}m – ${hourLabel((d.hour + 1) % 24)}m`} format={v => count(v)}
               series={[{ key: 'calls', label: 'Calls', color: SERIES.blue }, { key: 'connected', label: 'Connected', color: SERIES.orange }]} /></div>
           </Card>

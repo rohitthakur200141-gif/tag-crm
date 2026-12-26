@@ -162,7 +162,9 @@ export default function BlueBall({ className = '', points: wanted = 3400, follow
     if (follow && el.parentElement) resized.observe(el.parentElement);
     movedAt = performance.now();
     draw(movedAt); // at once, so the ball is there before heavier things (the robot) load
-    return () => { events.abort(); seen.disconnect(); resized.disconnect(); cancelAnimationFrame(frame); visible = false; uncover(); };
+    // A ball that stands still isn't drawn again and again, so its place is checked once a second instead.
+    const check = setInterval(() => { if (!playing && visible && !document.hidden) place(performance.now()); }, 1000);
+    return () => { events.abort(); clearInterval(check); seen.disconnect(); resized.disconnect(); cancelAnimationFrame(frame); visible = false; uncover(); };
   }, [wanted, follow, still]);
 
   return <div ref={box} className={'ball ' + className} aria-hidden="true"><canvas ref={canvas} /></div>;
