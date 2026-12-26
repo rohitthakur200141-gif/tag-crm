@@ -285,7 +285,7 @@ function StatusDialog({ count, onClose, onPick }) {
   return (
     <Modal title={`Move ${count} lead${count === 1 ? '' : 's'} to a stage`} onClose={onClose}>
       <div className="outcomes compact">
-        {STATUSES.map(s => <button key={s.id} className="outcome" onClick={() => onPick(s.id)}><span className="dot" style={{ background: s.color }} />{s.id}</button>)}
+        {STATUSES.map(s => <button key={s.id} className="outcome" style={{ '--c': s.color }} onClick={() => onPick(s.id)}><span className="dot" style={{ background: s.color }} />{s.id}</button>)}
       </div>
       <div className="row"><button className="btn" onClick={onClose}>Cancel</button></div>
     </Modal>

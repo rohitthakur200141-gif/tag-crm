@@ -142,7 +142,7 @@ function Documents({ deal, canWork }) {
                       <button className="btn btn-sm btn-wa" onClick={() => share(d, 'whatsapp')}><Icon name="whatsapp" />WhatsApp</button>
                       <button className="btn btn-sm" onClick={() => share(d, 'email')}><Icon name="mail" />Email</button>
                     </>}
-                    {canWork && d.kind === 'quote' && d.status === 'sent' && <><button className="btn btn-sm" onClick={() => act(d, 'accepted')}>Accepted</button><button className="btn btn-sm" onClick={() => act(d, 'rejected')}>Rejected</button></>}
+                    {canWork && d.kind === 'quote' && d.status === 'sent' && <><button className="btn btn-sm t-green" onClick={() => act(d, 'accepted')}>Accepted</button><button className="btn btn-sm t-red" onClick={() => act(d, 'rejected')}>Rejected</button></>}
                     {canWork && d.kind === 'quote' && d.status === 'accepted' && <button className="btn btn-sm btn-primary" onClick={() => convert(d)}>Make invoice</button>}
                     {canWork && isAdmin(user) && d.kind === 'invoice' && d.status === 'issued' && <button className="btn btn-sm btn-ghost danger-text" onClick={() => act(d, 'cancel')}>Cancel</button>}
                     {canWork && (d.kind === 'quote' || d.status === 'draft') && <button className="icon-btn small" onClick={() => remove(d)} aria-label="Delete"><Icon name="trash" size={14} /></button>}

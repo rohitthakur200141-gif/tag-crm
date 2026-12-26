@@ -80,7 +80,7 @@ export function VisitForm({ visit, team = [], onClose, onSaved }) {
         <div className="form-grid">
           {!editing && !visit?.lead && <div className="full field"><span className="label">Lead</span><LeadPicker lead={lead} onPick={setLead} /></div>}
           <div className="full field"><label className="label" htmlFor="sv-when">When</label>
-            <div className="chips-row" style={{ marginBottom: 8 }}>{QUICK.map(([l, f]) => <button key={l} type="button" className="chip" onClick={() => set('when', toInput(f()))}>{l}</button>)}</div>
+            <div className="chips-row" style={{ marginBottom: 8 }}>{QUICK.map(([l, f]) => <button key={l} type="button" className="chip t-orange" onClick={() => set('when', toInput(f()))}>{l}</button>)}</div>
             <input id="sv-when" className="input" type="datetime-local" value={form.when} onChange={e => set('when', e.target.value)} required />
             <ClashNotice error={clash} onUse={iso => { const when = toInput(new Date(iso)); set('when', when); save(null, { when }); }}
               onAnyway={clash?.data.clash.kind === 'visit' ? () => save(null, { anyway: true }) : undefined} anywayLabel="Take both together" /></div>
@@ -120,7 +120,7 @@ export function OutcomeForm({ visit, onClose, onSaved }) {
   return (
     <Modal title={`How did ${visit.leadName}’s ${terms.meeting} go?`} onClose={busy ? undefined : onClose}>
       <form method="post" onSubmit={save}>
-        <div className="chips-row">{['done', 'no_show', 'cancelled', 'scheduled'].map(s => <button key={s} type="button" className={'chip' + (status === s ? ' on' : '')} onClick={() => setStatus(s)}>{s === 'scheduled' ? 'Still coming' : s === 'done' && !terms.places ? 'Done' : VISIT_STATUS[s]}</button>)}</div>
+        <div className="chips-row">{['done', 'no_show', 'cancelled', 'scheduled'].map(s => <button key={s} type="button" className={`chip t-${{ done: 'green', scheduled: 'orange' }[s] ?? 'red'}${status === s ? ' on' : ''}`} onClick={() => setStatus(s)}>{s === 'scheduled' ? 'Still coming' : s === 'done' && !terms.places ? 'Done' : VISIT_STATUS[s]}</button>)}</div>
         {status === 'done' && <div className="field" style={{ marginTop: 14 }}><span className="label">Outcome</span>
           <div className="chips-row">{outcomesFor(industry).map(o => <button key={o} type="button" className={'chip' + (outcome === o ? ' on' : '')} onClick={() => setOutcome(o)}>{o}</button>)}</div></div>}
         <div className="field" style={{ marginTop: 14 }}><label className="label" htmlFor="vo-notes">Notes</label><textarea id="vo-notes" className="textarea" rows={3} value={notes} maxLength={1000} onChange={e => setNotes(e.target.value)} placeholder={terms.places ? 'Which units they liked, questions, who decides…' : 'What was discussed, questions, next step…'} /></div>

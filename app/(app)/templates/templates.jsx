@@ -136,7 +136,7 @@ function TemplateForm({ template, onClose, onSaved }) {
           <div className="full field"><label className="label" htmlFor="tp-body">Message</label>
             <textarea id="tp-body" ref={area} className="textarea" rows={6} value={form.body} maxLength={4000} onChange={e => set('body', e.target.value)}
               placeholder="Hi {first_name}, this is {agent} from {company}. …" required />
-            <div className="chips-row ph-chips">{PLACEHOLDERS.map(([ph, label]) => <button key={ph} type="button" className="chip" title={label} onClick={() => insert(ph)}>{ph}</button>)}</div>
+            <div className="chips-row ph-chips">{PLACEHOLDERS.map(([ph, label]) => <button key={ph} type="button" className="chip t-violet" title={label} onClick={() => insert(ph)}>{ph}</button>)}</div>
             <small className="hint">Any lead field works too, like {'{project}'} or {'{budget}'}.</small></div>
           {form.channel === 'whatsapp' && <>
             <div className="field"><label className="label" htmlFor="tp-wa">Meta template name <span className="opt">optional</span></label>

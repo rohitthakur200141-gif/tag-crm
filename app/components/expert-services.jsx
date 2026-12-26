@@ -67,10 +67,10 @@ export default function ExpertServices({ company = '', person }) {
       <div className="addon-grid">
         {SERVICES.map(s => (
           <div key={s.id} className="addon-item">
-            <h3><span className={`svc-ico ${s.id}`}><Icon name={s.icon} size={20} /></span>{s.name}</h3>
+            <h3><span className={`svc-ico t-${s.tone}`}><Icon name={s.icon} size={20} /></span>{s.name}</h3>
             <div className="addon-price">{s.from ? <><small>Starts from</small><b>{rupees(s.from)}</b> <small className="once">{s.monthly ? 'per month' : 'one-time'}</small></> : <><small>Depends on what you want</small><b>Custom quote</b></>}</div>
             <p>{s.blurb}</p>
-            <button type="button" className="btn btn-block" onClick={() => setService(s.name)}><Icon name="calendar" />Talk to an expert</button>
+            <button type="button" className={`btn btn-block t-${s.tone}`} onClick={() => setService(s.name)}><Icon name="calendar" />Talk to an expert</button>
           </div>
         ))}
       </div>

@@ -120,13 +120,13 @@ const LOGOS = {
 
 export default function Icon({ name, size, className, strokeWidth = 1.75 }) {
   if (LOGOS[name]) return (
-    <svg className={'ic' + (className ? ' ' + className : '')} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <svg data-i={name} className={'ic' + (className ? ' ' + className : '')} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path d={LOGOS[name]} fill="currentColor" stroke="none" />
     </svg>
   );
   const fill = FILLS[name];
   return (
-    <svg className={'ic' + (className ? ' ' + className : '')} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg data-i={name} className={'ic' + (className ? ' ' + className : '')} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {fill && <path className="ic-fill" d={fill} fill="currentColor" stroke="none" />}
       <path d={PATHS[name]} />
