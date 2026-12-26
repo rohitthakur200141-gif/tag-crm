@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from '../../components/icons';
 import { Avatar, Empty, Modal, api, isAdmin, leadsOthers, relativeTime, startOfToday, useSession, useToast } from '../../components/ui';
 import { PERMISSIONS, ROLES, roleLabel } from '@/lib/permissions';
+import { PLAN_NAMES } from '@/lib/plans';
 import { DeviceList } from '../settings/sessions';
 
 export default function Team() {
@@ -25,8 +26,8 @@ export default function Team() {
   if (!user.access.features.team) {
     return (
       <div className="card">
-        <Empty icon="users" title="Bring your callers on board" action={admin && <Link href="/billing" className="btn btn-primary btn-lg"><Icon name="bolt" />Upgrade to Team</Link>}>
-          The Team plan lets you add callers and managers, assign leads to each of them and see everyone’s calls in one place.
+        <Empty icon="users" title="Bring your callers on board" action={admin && <Link href="/billing" className="btn btn-primary btn-lg"><Icon name="bolt" />Upgrade to {PLAN_NAMES.team}</Link>}>
+          The {PLAN_NAMES.team} plan lets you add callers and managers, assign leads to each of them and see everyone’s calls in one place.
         </Empty>
       </div>
     );

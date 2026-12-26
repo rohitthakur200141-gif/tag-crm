@@ -94,10 +94,10 @@ ABOUT THE PRODUCT (use only these facts; never invent features, numbers, custome
 - Indian languages: Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Malayalam, Punjabi and English (rolling out; say "now in Indian languages", not "fully translated").
 - Coming soon (label clearly as "Coming soon", never as available): dialer inside the CRM, call recording with AI call summaries in Hindi and English, company number shown to leads, live portal integrations for 99acres/MagicBricks/Housing.
 - Pricing (₹, per month; the full price, no GST is added):
-  - Calling (1 user): ₹999/month, or ₹799/month billed yearly.
-  - Team (2 to 200 users): ₹1,199 per user/month, or ₹999 per user/month billed yearly. 10% off the whole bill for 6 or more users.
+  - Solitaire (1 user): ₹999/month, or ₹799/month billed yearly.
+  - Imperial (2 to 200 users): ₹1,199 per user/month, or ₹999 per user/month billed yearly. 10% off the whole bill for 6 or more users.
   - Business: Coming soon. Button: "Talk to us".
-  - 7-day free trial with every Team feature. No card needed.
+  - 7-day free trial with every Imperial feature. No card needed.
 
 TONE: "NEGATIVE HOOK" (loss-aversion) COPY
 - Open every section with the pain the reader is losing money to, then the fix. Example pattern: "Your leads aren't cold. Your follow-up is." / "Every missed callback is a deal you paid for and gave away."
@@ -114,7 +114,7 @@ PAGE STRUCTURE (one long page)
 5. Feature blocks (alternating image/text), each with a negative hook title: Call queue and tap-to-call; Ask TAG robot; Leads arrive by themselves; WhatsApp and automations; Team control and one-login-one-phone; GPS check-in; After the sale and customer portal; Reports.
 6. "Built for your business" grid: 16 industry tiles linking to /industries/<slug> (list below).
 7. Comparison table: "Excel + WhatsApp + diary" vs "Generic foreign CRM" vs "TAG CRM" (rows: phone calling, Indian lead sources, WhatsApp, GST invoices, Hindi and Indian languages, price in ₹, setup time). Don't name competitors.
-8. Pricing: the 3 plans above with a monthly/yearly switch and a seat slider for Team that shows the total in ₹ (apply 10% off at 6+ seats).
+8. Pricing: the 3 plans above with a monthly/yearly switch and a seat slider for Imperial that shows the total in ₹ (apply 10% off at 6+ seats).
 9. Security and privacy strip: two-step sign-in, DPDP consent, DND, data stays yours (export any time), one phone + one computer per login.
 10. FAQ (8 to 10): Do I need a new phone number? Does it work on Android and iPhone? Is my data safe and can I export it? What happens after the trial? Can my team share one login? (No, and why.) Does it record calls? (Coming soon.) Do you support Hindi? Do you charge GST? How do leads from Facebook/IndiaMART come in?
 11. Final call to action with the strongest negative hook ("Tomorrow's leads will go cold the same way. Unless you start today.").

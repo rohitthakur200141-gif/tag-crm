@@ -4,6 +4,7 @@ import { audit } from '@/lib/audit';
 import { assignable, cleanSource, cleanTags, findLead, maskLead } from '@/lib/leads';
 import { route, json, fail, readBody, text } from '@/lib/api';
 import { setupOf } from '@/lib/industries';
+import { PLAN_NAMES } from '@/lib/plans';
 import { accountByName, cleanAccountName, findAccount } from '@/lib/sales';
 
 // Checks one field value against the company's field definition (if there is one).
@@ -51,7 +52,7 @@ export const PATCH = route(async ({ request, user, params }) => {
   const assigning = body?.assignTo !== undefined;
   if (assigning) {
     if (!leadsOthers(user)) return fail('Only admins and managers can assign leads.', 403);
-    if (!user.access.features.team) return fail('Assigning leads is part of the Team plan.', 402);
+    if (!user.access.features.team) return fail(`Assigning leads is part of the ${PLAN_NAMES.team} plan.`, 402);
     if (body.assignTo === null && !isAdmin(user)) return fail('Only admins can leave a lead unassigned.', 403);
     if (body.assignTo !== null && !(await assignable(user, body.assignTo))) return fail('You can assign only to active people in your team.');
   }

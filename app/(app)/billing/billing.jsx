@@ -181,7 +181,7 @@ export default function Billing() {
         <div>
           <div className="eyebrow">Plan & billing</div>
           <h1>Pick the plan that fits your calling</h1>
-          <p>Start with Calling for one person. Move to Team when you add callers. Change any time.</p>
+          <p>Start with {PLANS.calling.name} for one person. Move to {PLANS.team.name} when you add callers. Change any time.</p>
         </div>
       </div>
 

@@ -1,3 +1,5 @@
+import { query } from '@/lib/db';
+import { currentUser } from '@/lib/auth';
 import { route, json, fail, readBody, text, cleanPhone, phoneDigits } from '@/lib/api';
 import { EXPERT_TIMES, SUPPORT_EMAIL } from '@/lib/plans';
 import { buttonEmail, sendEmail } from '@/lib/email';
@@ -7,7 +9,8 @@ import { limited } from '@/lib/tokens';
 const line = (value, max) => text(value, max).replace(/\s+/g, ' ');
 
 // POST { service, name, phone, day?, time?, message?, email?, company?, industry?, size?, page? }
-// "Schedule an appointment" in the CRM and the request form on the website. Emails our team; nothing is sent to the visitor.
+// "Schedule an appointment" in the CRM and the request form on the website. Kept in the admin panel (Enquiries) and emailed to
+// our team; nothing is sent to the visitor.
 export const POST = route(async ({ request }) => {
   const b = await readBody(request) ?? {};
   if (b._hp) return json({ ok: true }); // people never see this box; bots fill it in
@@ -30,7 +33,15 @@ export const POST = route(async ({ request }) => {
     button: 'Message on WhatsApp', url: `https://wa.me/${digits.length === 10 ? '91' + digits : digits.replace(/^0(?=\d{10}$)/, '91')}`,
     outro: line(b.message, 1500) ? `What they need: ${line(b.message, 1500)}` : 'They did not write a message. Call them to confirm.',
   });
+  const crm = await currentUser().catch(() => null); // asked from inside the CRM
+  const { rows: [saved] } = await query(
+    `INSERT INTO enquiries (source, service, name, phone, email, company, industry, size, region, page, message, day, time)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
+    [crm ? 'crm' : 'website', service, name, phone, line(b.email, 120), line(b.company, 120), line(b.industry, 80), line(String(b.size ?? ''), 6), line(b.region, 80), line(b.page, 200), text(b.message, 1500), day || null, time])
+    .catch(e => { console.error('enquiry', e.message); return { rows: [] }; });
   const sent = await sendEmail({ to: SUPPORT_EMAIL, subject: `${day ? 'Appointment' : 'Request'}: ${service}, ${name}`, html, text: plain });
-  if (!sent.ok) return fail(`Your request could not be sent. Please write to ${SUPPORT_EMAIL}.`, 502);
+  if (saved && sent.ok) await query('UPDATE enquiries SET emailed = true WHERE id = $1', [saved.id]);
+  // Saved is enough: we see it in the admin panel even when the email could not go out.
+  if (!sent.ok && !saved) return fail(`Your request could not be sent. Please write to ${SUPPORT_EMAIL}.`, 502);
   return json({ ok: true }, 201);
 }, { auth: 'none' });

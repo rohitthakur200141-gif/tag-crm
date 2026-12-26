@@ -5,6 +5,7 @@ import { dictFor, pageLang, serverT } from '@/lib/i18n/server';
 import { googleReady } from '@/lib/google';
 import { autopayOn } from '@/lib/cashfree';
 import { INDUSTRIES } from '@/lib/industries';
+import { PLAN_NAMES } from '@/lib/plans';
 import AuthSwitch from './auth-switch';
 
 // Why "Continue with Google" sent them back here.
@@ -17,8 +18,10 @@ const GOOGLE = {
 
 // /login and /signup: both forms come along, so switching between them is instant. start: 'login' or 'signup'.
 // The marketing website links to /signup?industry=real_estate&lang=hi, so the business type and language are already chosen.
+// ?to=admin: go on to the admin panel after signing in.
 export async function authPages(start, asked) {
-  if (await currentUser()) redirect('/');
+  const after = asked?.to === 'admin' ? '/admin' : '/';
+  if (await currentUser()) redirect(after);
   const reset = asked?.reset === '1';
   const lang = await pageLang(null, asked?.lang);
   const industry = Object.hasOwn(INDUSTRIES, asked?.industry ?? '') ? asked.industry : undefined;
@@ -28,7 +31,7 @@ export async function authPages(start, asked) {
     login: {
       tab: 'Sign in · TAG CRM', title: t('Welcome back'),
       subtitle: t(reset ? 'Password changed. Sign in with your new password and your authenticator code.' : 'Sign in to your calling workspace.'),
-      endpoint: '/api/auth/login', submit: t('Sign in'), google: google(''),
+      after, endpoint: '/api/auth/login', submit: t('Sign in'), google: google(''),
       notice: Object.hasOwn(GOOGLE, asked?.google ?? '') ? t(GOOGLE[asked.google]) : '',
       fields: [{ name: 'email', label: t('Email'), type: 'email', autoComplete: 'email' }, { name: 'password', label: t('Password'), type: 'password', autoComplete: 'current-password' }],
       aside: <a href="/forgot">{t('Forgot password?')}</a>,
@@ -36,7 +39,7 @@ export async function authPages(start, asked) {
     },
     signup: {
       tab: 'Create account · TAG CRM', title: t('Start your free trial'),
-      subtitle: t(autopayOn() ? '5 days free. Set up auto-pay and pay nothing today. Cancel anytime, and we’ll remind you before the trial ends.' : '5 days free with all Team features. No card needed.'),
+      subtitle: t(autopayOn() ? '5 days free. Set up auto-pay and pay nothing today. Cancel anytime, and we’ll remind you before the trial ends.' : '5 days free, all {plan} features. No card needed.', { plan: PLAN_NAMES.team }),
       after: autopayOn() ? '/billing' : '/', endpoint: '/api/auth/signup', submit: t('Create my account'), success: t('Your account is ready'),
       hidden: { language: lang }, google: google(industry ? `&industry=${industry}` : ''),
       fields: [

@@ -1093,3 +1093,100 @@ ALTER TABLE payments ADD COLUMN IF NOT EXISTS due_on date;
 ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_status_check;
 ALTER TABLE payments ADD CONSTRAINT payments_status_check CHECK (status IN ('created', 'paid', 'failed'));
 CREATE UNIQUE INDEX IF NOT EXISTS payments_one_charge_idx ON payments (mandate_id) WHERE status = 'created' AND mandate_id IS NOT NULL;
+
+-- ===== v33: the admin panel for the people who run TAG CRM (/admin, lib/platform.js) =====
+-- One row per person for each day they used TAG CRM, by the clock in India (lib/activity.js). beats: five-minute spells in
+-- which they did something, so beats × 5 is about how many minutes. hours: one bit for each hour (bit 9 = 9 to 10 am).
+CREATE TABLE IF NOT EXISTS user_days (
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  company_id  uuid NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  day         date NOT NULL,
+  first_at    timestamptz NOT NULL DEFAULT now(),
+  last_at     timestamptz NOT NULL DEFAULT now(),
+  beats       integer NOT NULL DEFAULT 1,
+  hours       integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+CREATE INDEX IF NOT EXISTS user_days_day_idx ON user_days (day);
+CREATE INDEX IF NOT EXISTS user_days_company_idx ON user_days (company_id, day);
+-- Once: the days before this table existed, from what was recorded then (joining, signing in, calls and logged actions).
+WITH first_time AS (
+  INSERT INTO app_settings (key, value) VALUES ('user_days_filled', 'true') ON CONFLICT (key) DO NOTHING RETURNING key
+), done AS (
+  SELECT id AS user_id, created_at AS at FROM users WHERE role = 'owner'
+  UNION ALL SELECT user_id, created_at FROM sessions
+  UNION ALL SELECT user_id, last_seen_at FROM sessions
+  UNION ALL SELECT user_id, created_at FROM device_events WHERE event <> 'removed'
+  UNION ALL SELECT user_id, created_at FROM call_logs WHERE user_id IS NOT NULL
+  UNION ALL SELECT user_id, created_at FROM audit_log WHERE user_id IS NOT NULL
+     AND action NOT LIKE 'billing.%' AND action NOT IN ('auth.login_blocked', 'auth.device_blocked', 'privacy.retention')
+)
+INSERT INTO user_days (user_id, company_id, day, first_at, last_at, beats, hours)
+SELECT u.id, u.company_id, (d.at AT TIME ZONE 'Asia/Kolkata')::date, min(d.at), max(d.at),
+       count(DISTINCT floor(extract(epoch FROM d.at) / 300))::int, bit_or(1 << extract(hour FROM d.at AT TIME ZONE 'Asia/Kolkata')::int)
+  FROM done d JOIN users u ON u.id = d.user_id
+ WHERE EXISTS (SELECT 1 FROM first_time)
+ GROUP BY 1, 2, 3
+ON CONFLICT DO NOTHING;
+
+-- Everyone who asked for a demo or an appointment on the website or in the CRM (app/api/expert), and contacts we save by hand.
+-- day, time: when they want the appointment.
+CREATE TABLE IF NOT EXISTS enquiries (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  source      text NOT NULL DEFAULT 'website' CHECK (source IN ('website', 'crm', 'manual')),
+  service     text NOT NULL DEFAULT '',
+  name        text NOT NULL,
+  phone       text NOT NULL DEFAULT '',
+  email       text NOT NULL DEFAULT '',
+  company     text NOT NULL DEFAULT '',
+  industry    text NOT NULL DEFAULT '',
+  size        text NOT NULL DEFAULT '',
+  region      text NOT NULL DEFAULT '',
+  page        text NOT NULL DEFAULT '',
+  message     text NOT NULL DEFAULT '',
+  day         date,
+  time        text NOT NULL DEFAULT '',
+  status      text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'customer', 'closed')),
+  note        text NOT NULL DEFAULT '',
+  emailed     boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS enquiries_created_idx ON enquiries (created_at DESC);
+
+-- blocked_at: we paused this company. Nobody there can sign in, its public pages are closed and nothing is sent for it.
+-- admin_note: our own note about them; they never see it.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS blocked_at timestamptz;
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS blocked_reason text NOT NULL DEFAULT '';
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS admin_note text NOT NULL DEFAULT '';
+-- People let into the admin panel by the owner of TAG CRM (who is named in ADMIN_EMAILS).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS platform_admin boolean NOT NULL DEFAULT false;
+-- What was done in the admin panel, kept even when the company is deleted.
+CREATE TABLE IF NOT EXISTS admin_log (
+  id            bigserial PRIMARY KEY,
+  user_id       uuid REFERENCES users(id) ON DELETE SET NULL,
+  user_name     text NOT NULL,
+  action        text NOT NULL,
+  detail        text NOT NULL DEFAULT '',
+  company_id    uuid,
+  company_name  text NOT NULL DEFAULT '',
+  ip            text,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+-- Paid orders of companies we have deleted: the law asks us to keep records of money received.
+CREATE TABLE IF NOT EXISTS payments_kept (
+  id                   uuid PRIMARY KEY,
+  company_name         text NOT NULL,
+  provider             text NOT NULL,
+  provider_order_id    text NOT NULL,
+  provider_payment_id  text,
+  plan                 text NOT NULL,
+  seats                integer NOT NULL,
+  period               text NOT NULL,
+  amount_paise         integer NOT NULL,
+  paid_at              timestamptz NOT NULL,
+  via                  text
+);
+-- The panel looks across all companies by date.
+CREATE INDEX IF NOT EXISTS call_logs_created_idx ON call_logs (created_at);
+CREATE INDEX IF NOT EXISTS audit_log_created_idx ON audit_log (created_at DESC);

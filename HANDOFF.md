@@ -8,7 +8,7 @@
 
 ---
 
-## 0. Where we are now (24 December 2026)
+## 0. Where we are now (26 December 2026)
 
 **All 11 groups are built and pushed.** There are two projects, both on GitHub, branch `main`. **Both repos are PUBLIC.**
 
@@ -34,6 +34,7 @@
 **Using two computers:** work on one at a time. `git pull` before starting, push when finished.
 
 ### Latest work
+- **Admin panel (`/admin`)** for the owner of TAG CRM, across every company, and **new plan names** (section 4, last entry).
 - **CRM:** Google sign-in, Ask TAG's own voice (Kokoro, Indian woman), Start/Stop voice, and the daily plan spoken by itself once a day.
 - **Website:** 30 industry pages in English and Hindi, "Why a CRM" sections and guide page, real CRM screens with example customers, an early-customer offer, search-engine work, the TaskAura Global footer, and shorter pages (`public/compact.css`, loaded last).
 - **Phone layout the owner chose:** business name on top, then the ball, then the heading, text and buttons.
@@ -50,6 +51,8 @@
 - Domain is **thetagcrm.com**. The owner sometimes says "tagcrm.com"; that belongs to someone else.
 - Free trial is **5 days**. A paid plan lasts **28 days** (yearly: 1 year). With `AUTOPAY=1` the trial needs Cashfree auto-pay first (`lib/autopay.js`; DEPLOY.md, "Auto-pay for the free trial"). No GST for now. Automation is a paid add-on at a one-time price.
 - The look is **glass on soft white, raised in 3D**, on every page of the CRM and the website (the owner's choice, Dec 2026). The accent colour stays the brand **blue**, not the orange of the owner's video. **Keep to this one accent:** a colour for every kind of button was tried on 26 December 2026, and the owner took it back the same day: too colourful.
+- Plan names are **Solitaire** (one person), **Imperial** (teams) and **Premium** (built on request). The owner asked for luxury names instead of "Calling" and "Team" (26 Dec 2026). The ids in the code and the database stay `calling`, `team` and `business`. Names live in `PLAN_NAMES` (`lib/plans.js`) and `planNames` (website, `pricing.mjs`): change both.
+- The admin panel shows customers' own leads only as **numbers**, never names or phone numbers: that data belongs to the customers (DPDP).
 - A new company must give a **mobile number** at sign-up, **without an OTP** (the owner's choice, 26 Dec 2026).
 - **No invented reviews, client numbers or company logos.** The owner agreed to the honest early-customer offer instead.
 - **Every finished change goes to GitHub first** (test it, check for secrets, commit and push). **Then always ask the owner before putting it on the live server.** Never update the server without a yes for that change.
@@ -104,7 +107,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - **Industries** (`lib/industries.js`, shared by server and browser): `setupOf(user)` → `{ industry, label, stages, fields, terms }`. Each stage has a **type** (`new`, `positive`, `meeting`, `later`, `noanswer`, `won`, `lost`, `invalid`). Logic must use types, never stage names. `CLOSED_TYPES = won, lost, invalid`. **Closed leads stay in the call queue and drop to the bottom**; they do not leave it.
 - **Deals** (`lib/deals.js` shared, `lib/sales.js` server-only): `money(n, short)` and `parseMoney("2.5 lakh")`. Agents see deals they own, or whose lead is assigned to them.
 - **Leads in automatically** (`lib/capture.js`, `lib/assign.js`, `lib/webhooks.js`, `lib/sources.js`): `captureLeads(source, items)` saves leads from any source, and `pickAssignee(ctx, lead)` applies auto-assign rules. Call `fireWebhooks(companyId, event, data)` after something happens (it runs after the response through `after()` and never throws). **When you add new events, add them to `WEBHOOK_EVENTS`.**
-- **Plans** (`lib/plans.js`): Trial (5 days, Team features; schema v26 sets the default), Calling (1 user), Team (per user). Gate team features with `user.access.features.team`.
+- **Plans** (`lib/plans.js`): Trial (5 days, Imperial features; schema v26 sets the default), Solitaire (id `calling`, 1 user), Imperial (id `team`, per user). Names customers see: `PLAN_NAMES`, and `planNames` in the website's `pricing.mjs`. Gate team features with `user.access.features.team`.
 - **Icons:** `<Icon name="…" />` from `app/components/icons.jsx`. Add new ones there as small inline SVG paths.
 - **Navigation:** `app/components/shell.jsx` has these sections:
   - Calling: Call queue, Follow-ups, All leads, Tasks, Import, Brochures
@@ -215,7 +218,7 @@ Open http://localhost:3000 and create a company account. With no `DATABASE_URL`,
 - Not built (say so if asked): Knowlarity and MyOperator; receiving email replies (needs inbound email); live tests of WhatsApp, MSG91, Exotel and Twilio need real accounts and a hosted address.
 
 **Group 6 (reports and dashboards), done:**
-- `/reports` has tabs (`reports-page.jsx`): Sales & profit (month, `lib/reports.js`), Calls, Leads & sources, Pipeline (date range + person, `lib/analytics.js`, `/api/reports/calls|leads|pipeline`), Team now (`/api/reports/live`, admins on Team, refreshes every 30 s). Each tab downloads to Excel. `rangeAndScope` in `lib/reports.js` enforces: admins see anyone, others only themselves (403 for someone else).
+- `/reports` has tabs (`reports-page.jsx`): Sales & profit (month, `lib/reports.js`), Calls, Leads & sources, Pipeline (date range + person, `lib/analytics.js`, `/api/reports/calls|leads|pipeline`), Team now (`/api/reports/live`, admins on Imperial, refreshes every 30 s). Each tab downloads to Excel. `rangeAndScope` in `lib/reports.js` enforces: admins see anyone, others only themselves (403 for someone else).
 - Funnel = leads that got at least that far through the forward stages (new → positive → meeting → won); other outcomes listed apart. Stage-to-stage uses `stage_changes` (history only from v13 on).
 - Email summary (`lib/summary.js`, Settings → Email summary, `/api/company/summary`): daily (yesterday) or weekly (Mondays, last 7 days) at a chosen local hour, to owners and admins, once per day (claimed with `summary_sent_on`). Runs from the scheduler tick.
 - Ask TAG answers report questions: `get_report` tool for Claude, `lib/ask-reports.js` for the built-in rules.
@@ -346,11 +349,22 @@ Modern layer (latest, at the very end of `app/globals.css`): pill buttons with s
 **Marketing website, connected:** a separate static Next.js project at `~/Desktop/TAG-CRM-front` (30 industry pages, English + Hindi; its README explains it). Domain: **thetagcrm.com** (Hostinger; tagcrm.com belongs to someone else). Website on www.thetagcrm.com, this CRM on app.thetagcrm.com, hosting planned on AWS Mumbai.
 - Website → CRM: `NEXT_PUBLIC_APP_URL` links "Start free trial" to `/signup?industry=<key>&lang=<code>` and "Sign in" to `/login?lang=`. `app/signup/page.jsx` preselects the business type; `pageLang(user, asked)` takes the language; the language picker drops `?lang=`. Doctor and dermatology map to healthcare.
 - Demo requests: `NEXT_PUBLIC_LEAD_URL` = a "Website form" lead source (`/api/in/<token>`) in the owner's own CRM account; consent is recorded.
-- Prices live in both `lib/plans.js` and the website's `pricing.mjs`: change both. Round-robin sharing is listed under Team (it already works there), no longer Business (now called Premium, built on request).
+- Prices live in both `lib/plans.js` and the website's `pricing.mjs`: change both. Round-robin sharing is listed under Imperial (it already works there), no longer Business (now called Premium, built on request).
 - Policy pages need the owner's business details in the website's `business.mjs`. Tested with both running on a throwaway database: 150 link checks, 10 enquiry checks, a full sign-up, laptop and 375 px.
 
 **Plan payments can't get lost, done:** `applyPayment(orderId, paymentId, via)` in `lib/billing.js` is the only place a plan starts (locked payment row, so once only). Three ways in: the browser (`/api/billing/confirm`), Razorpay's webhook (`/api/hooks/razorpay`, `RAZORPAY_WEBHOOK_SECRET`), and our own check (`catchUpPayments`: scheduler tick, opening Plan & billing, and after the payment window closes), which asks Razorpay about unfinished orders for 7 days, less often each time (schema v25). Amount, currency, order and "captured" must match. Whoever paid gets an email unless their browser finished normally. Setup steps: DEPLOY.md "Razorpay webhook". `RAZORPAY_API_URL` points at a pretend Razorpay for tests. Tested: 24 checks with a pretend Razorpay plus the billing page; not yet with a real Razorpay account.
 - No GST for now (owner’s decision, Dec 2026: the company isn’t registered). Checkout charges the plan price and the website says it is the full price. Their accountant is to confirm the ₹20 lakh limit and reverse charge on foreign software.
+
+**Admin panel, done:** `/admin`, schema **v33**. For the owner of TAG CRM, across all companies; English only. What each page does: README, "Admin panel".
+- **Who gets in:** `lib/platform.js`. 'main' = a login in `ADMIN_EMAILS` with a confirmed email. 'helper' = `users.platform_admin` with a confirmed email and two-step sign-in, let in by a main admin. `user.platform` holds it. Everyone else gets a 404 from the pages (`app/admin/layout.jsx`, tab name in `title.js`) and from every `/api/admin/*` address (`auth: 'platform'` in `lib/api.js`; each address checks by itself, because layouts don't run again when moving between pages). It also opens when the admin's own plan has ended.
+- **Code:** screens in `app/admin/` (`parts.jsx` = shared pieces, `admin.css`), addresses in `app/api/admin/`, numbers in `lib/admin-stats.js`, lists and actions in `lib/admin.js`, names in `lib/admin-kinds.js`.
+- **Who was active:** `lib/activity.js` writes one row per person per day in `user_days` (about how many minutes, and which hours), at most once in 5 minutes, and not for background requests (`background` in `lib/api.js`). Days before v33 are filled in from sign-ins and calls. Everything is counted in India time.
+- **Blocking a company** (`companies.blocked_at`): everyone is signed out, sign-in says the account is closed, public forms and customer pages close, nothing is sent for them, and auto-pay is cancelled. Leads that still arrive are kept. Deleting needs a block first and the exact name; what they paid is kept in `payments_kept`, so totals stay right.
+- **Payments by hand** go through `applyPayment` like all others, once only, even when the form is sent twice.
+- **Enquiries** (`enquiries`): `/api/expert` now also saves every request from the website and the CRM, so none is lost when email doesn't work.
+- **Message to all customers** (`lib/notice.js`): a line at the top of every CRM, off by default, closed once per device.
+- **Log:** everything done in the panel is in `admin_log`; what touches a company is also in that company's own activity log as "TAG CRM support".
+- Tested on made-up data: 213 checks of rules and buttons, 509 numbers counted again from the raw rows, 96 checks by pressing the real buttons and at six screen sizes, and in Safari's engine.
 
 **Small open items (do them when they fit):**
 - Live tests of Facebook, Google, IndiaMART and portals can only happen after hosting, because they need a public URL.
@@ -375,6 +389,7 @@ app/
     page.jsx + calling.jsx    call queue + lead screen (LeadPanel)
     dialing.jsx, lead-fields.jsx, lead-tags.jsx, share.jsx, deal-editor.jsx
     leads/ import/ brochures/ deals/ accounts/ sources/ team/ billing/ settings/
+  admin/            the admin panel for the owner of TAG CRM (every company)
   api/              JSON API (see README for each area)
     in/[token]      public lead intake (no session, CORS open)
   components/       shell (nav), ui (helpers), icons, assistant + robot (Ask TAG), lead-parser, voice, plan-cards
@@ -382,6 +397,7 @@ lib/
   schema.sql  db.js  auth.js  api.js  plans.js  billing.js  email.js  tokens.js  site.js  client-ip.js
   industries.js (stages/fields/terms)  leads.js  properties.js  serve-file.js  ai.js  agent.js
   deals.js (shared)  sales.js (server)  capture.js  assign.js  webhooks.js  sources.js  source-view.js  form-source.js
+  platform.js (who may open /admin)  activity.js (who is active)  admin.js  admin-stats.js  admin-kinds.js  enquiries.js  notice.js
 public/brand (logos)  public/vendor (PDF.js + Tesseract OCR, served locally)  public/samples (demo files: remove before launch)
 sample-data/ (files to try the importer)  scripts/backup.sh  Dockerfile  DEPLOY.md  README.md  AGENTS.md
 ```

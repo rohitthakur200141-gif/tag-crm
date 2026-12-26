@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from './components/icons';
-import { BrandMark, CrmWord } from './components/shell';
+import { BrandMark, CrmWord } from './components/brand';
 import Robot from './components/robot';
 import BlueBall from './components/blue-ball';
 import { unlock } from './components/voice';

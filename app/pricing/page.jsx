@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import PlanCards from '../components/plan-cards';
-import { BrandMark, CrmWord } from '../components/shell';
+import { BrandMark, CrmWord } from '../components/brand';
 import { TRIAL_DAYS } from '@/lib/plans';
 import { autopayOn } from '@/lib/cashfree';
 import Robot from '../components/robot';

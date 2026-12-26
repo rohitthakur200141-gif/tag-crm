@@ -116,16 +116,25 @@ storage (Cloudflare R2 or AWS S3) to keep the database small and fast.
 - [ ] Owner account uses two-step sign-in (Settings → Two-step sign-in)
 - [ ] Privacy policy page live, with a contact for data requests
 
+## The admin panel (`/admin`)
+
+For the owner of TAG CRM, not for customers: every company, person, payment and enquiry in one place, with graphs.
+
+1. In the server's `.env` set `ADMIN_EMAILS` to the email of your own TAG CRM login, then restart the CRM.
+2. Sign in with that login and open `https://<your CRM address>/admin` (or press "Admin panel" in the menu). If the email
+   isn't confirmed yet, the page offers to send the confirmation link. Signing in with Google confirms it too.
+3. Switch on two-step sign-in for that login (Settings → Two-step sign-in): this panel shows every customer.
+
+Everyone else gets "page not found". To let someone help you, open them in Contacts → "Let them open this panel"; it works
+only while they use two-step sign-in. They can't make other helpers, delete a company or change a main admin.
+
+It never shows the names or numbers of your customers' own leads, only how many there are. Every download and change is
+written in its activity log.
+
 ## Switching on automation (paid add-on)
 
-Automation isn't part of any plan. A company sees prices and a "Get a quote" button (it opens an email to
-`NEXT_PUBLIC_SUPPORT_EMAIL`) until it's switched on. After they have paid, run this in a database console with the
-owner's email. Use `false` to switch it off again; their rules are kept.
-
-```sql
-UPDATE companies SET automations_on = true
- WHERE id = (SELECT company_id FROM users WHERE email = 'owner@example.com');
-```
+Automation isn't part of any plan. A company sees prices and a "Get a quote" button until it's switched on. After they have
+paid: admin panel → Companies → the company → **Automation (paid extra)**. Switched off again, their rules are kept.
 
 What the CRM runs by itself: WhatsApp (needs their WhatsApp Business connection and templates approved by Meta), email,
 SMS, tasks, tags and alerts. **Instagram replies are not built into the CRM**: set them up with an outside tool such as
@@ -135,14 +144,9 @@ Make, and send the leads in through Lead sources.
 
 Each login works on one phone and one computer. A new device needs a code emailed to the person, and each
 login can change phone (and computer) 3 times in 30 days. When a customer has really lost their devices and
-hit the limit, clear their count from a database console (replace the email):
+hit the limit: admin panel → Contacts → the person → **Allow a new device**.
 
-```sql
-DELETE FROM device_events WHERE event = 'switch'
-   AND user_id = (SELECT id FROM users WHERE email = 'person@example.com');
-```
-
-They can then sign in on the new device with an emailed code. Email sending (Resend) must work for this
+They can then sign in on the new device with an emailed code. Email sending must work for this
 feature: without it, nobody can move to a new phone.
 
 ## Payments with Cashfree

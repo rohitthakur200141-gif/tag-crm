@@ -1,0 +1,146 @@
+/* The admin panel (/admin). Everything else is the CRM's own look (globals.css, soft.css); here is only what it doesn't have. */
+.adm .adm-nav { display: grid; gap: 3px; margin: 8px 0 0; padding: 0; border: 0; }
+.adm .main > .card, .adm .main > div > .card, .adm .an-grid { margin-bottom: 18px; }
+.adm .an-grid > .card { margin-bottom: 0; }
+.adm-back svg, .adm .flip { transform: rotate(180deg); }
+.adm label.switch-mini { display: inline-block; vertical-align: middle; }
+.adm-back { justify-content: center; }
+.adm-note { margin-bottom: 18px; }
+.adm .page-head .eyebrow.adm-up { text-decoration: none; }
+.adm .page-head .eyebrow.adm-up::before { content: "‹"; width: auto; height: auto; margin-top: -2px; background: none; font-size: 17px; line-height: 1; }
+
+/* Tiles */
+.adm-tile { display: grid; min-width: 0; color: inherit; text-decoration: none; border-radius: 28px; }
+.adm-tile .growth, .adm .kpi .growth { color: var(--muted); font-weight: 500; line-height: 1.4; }
+.adm .kpi .growth.up { color: var(--green); font-weight: 700; } .adm .kpi .growth.down { color: var(--rose); font-weight: 700; }
+.adm-word { font-size: .8em; letter-spacing: -.03em; }
+.adm-online { color: var(--green); font-weight: 650; white-space: nowrap; }
+.adm-online::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 6px 0 3px; border-radius: 50%; background: #1c8a4c; box-shadow: 0 0 0 3px rgb(28 138 76 / .18); vertical-align: 1px; }
+.adm-vs { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
+.adm-vs .growth { display: inline; margin: 0; }
+.adm .hbars li { grid-template-columns: minmax(90px, 38%) 1fr 76px; } /* every bar equally long, so they can be compared */
+.adm .hb-label { white-space: normal; line-height: 1.25; }
+.adm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+
+/* Who and where */
+.adm-who { display: flex; align-items: center; gap: 11px; min-width: 0; color: inherit; text-decoration: none; }
+.adm-who > span:last-child, .adm-co { display: grid; gap: 1px; min-width: 0; text-align: left; }
+.adm-co { color: inherit; text-decoration: none; }
+.adm-who strong, .adm-co strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--ink); }
+.adm-who small, .adm-co small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+a.adm-who:hover strong, a.adm-co:hover strong, .adm-open:hover strong { color: var(--spark-ink); }
+.adm-open { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.adm small.adm-wrap { white-space: normal; overflow-wrap: anywhere; }
+.adm-num { color: inherit; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
+.adm-num:hover { color: var(--spark-ink); }
+.adm-plan { display: grid; justify-items: start; gap: 3px; }
+.adm-reach { display: inline-flex; gap: 5px; flex: none; }
+.adm-reach.big { flex-wrap: wrap; gap: 9px; }
+.adm-reach .icon-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--pill); color: var(--spark-ink); box-shadow: var(--up-xs); }
+.adm-reach .icon-btn:hover { box-shadow: var(--up-sm); }
+.adm-reach .icon-btn svg { width: 15px; height: 15px; }
+
+/* Lists of rows */
+.adm-rows { list-style: none; margin: 0; padding: 8px 10px 12px; }
+.adm-rows li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 12px; }
+.adm-rows li + li { border-top: 1px solid var(--line); }
+.adm-rows .adm-co { flex: 1; }
+.adm-rows time, .adm-rows > li > .hint { flex: none; font-size: 12.5px; text-align: right; }
+.adm-log { max-height: 440px; overflow-y: auto; }
+.adm-log .adm-co small { white-space: normal; overflow-wrap: anywhere; }
+.adm-short { max-height: 320px; overflow-y: auto; }
+.adm-none { margin: 0; padding: 26px 20px; text-align: center; }
+.adm-more { padding: 14px; text-align: center; }
+.adm-facts { margin: 0; padding: 8px 22px 14px; }
+.adm-facts > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; padding: 7px 0; }
+.adm-facts > div + div { border-top: 1px solid var(--line); }
+.adm-facts dt { flex: none; max-width: 46%; color: var(--muted); font-size: 13.5px; }
+.adm-facts dd { margin: 0; min-width: 0; font-size: 14px; font-weight: 550; text-align: right; overflow-wrap: anywhere; }
+.adm-facts dd a:not(.adm-co) { color: var(--spark-ink); text-decoration: none; }
+.adm-facts dd .adm-co { text-align: right; }
+.adm-facts dd .badge { margin-left: 6px; }
+.adm-said { font-weight: 450; white-space: pre-line; }
+
+/* How much a company keeps */
+.adm-holds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 18px 20px 20px; }
+.adm-holds div { padding: 12px 14px; border-radius: 18px; background: var(--well); box-shadow: var(--in-sm); }
+.adm-holds dd { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.adm-holds .none dd { color: var(--muted); font-weight: 500; }
+.adm-holds dt { margin-top: 1px; font-size: 12.5px; color: var(--muted); }
+
+/* Tables: rows turn into small cards where there is no room */
+table.adm-table td { vertical-align: middle; padding: 10px 12px; font-size: 13.5px; }
+.adm-table .badge, .adm-table .adm-online, .adm-table .adm-plan small { white-space: nowrap; }
+.adm-table th:first-child, .adm-table td:first-child { padding-left: 22px; }
+.adm-table th:last-child, .adm-table td:last-child { padding-right: 20px; }
+.adm-table th { white-space: nowrap; }
+.adm-table th.num, .adm-table td.num { text-align: right; }
+.adm-table .main-cell { max-width: 250px; }
+.adm-table .adm-co { max-width: 210px; }
+.adm-table .main-cell .adm-co { max-width: 340px; }
+.adm-table .last-cell { width: 1%; }
+.adm-table time { white-space: nowrap; color: var(--muted); }
+.adm-ref { display: inline-block; max-width: 230px; overflow-wrap: anywhere; font-size: 13px; color: var(--muted); }
+@container (max-width: 860px) {
+  .adm-table, .adm-table tbody { display: block; }
+  .adm-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .adm-table tr { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px 16px; padding: 14px 18px 16px; border-bottom: 1px solid var(--line); }
+  .adm-table tr:last-child { border-bottom: 0; }
+  table.adm-table td, table.adm-table td:first-child, table.adm-table td:last-child { display: block; width: auto; min-width: 0; max-width: none; padding: 0; border: 0; text-align: left; background: none !important; overflow-wrap: anywhere; }
+  .adm-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 1px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  table.adm-table td.num { text-align: left; }
+  table.adm-table .main-cell { grid-column: 1 / -1; }
+  .adm-table .main-cell .adm-co, .adm-table .adm-co { max-width: none; }
+  .adm-table .adm-co strong { white-space: normal; }
+  /* Call, WhatsApp and email sit beside the name */
+  table.adm-table .last-cell:last-child { position: absolute; top: 12px; right: 16px; }
+  .adm-table .last-cell[data-label]::before { content: none; }
+  .adm-table tr:has(> .last-cell) > .main-cell { min-height: 40px; padding-right: 142px; }
+  .adm-table .adm-reach .icon-btn { width: 40px; height: 40px; }
+}
+
+/* Filters and buttons */
+.adm .filter-bar .adm-chips { flex: 0 1 auto; }
+.adm-chips .count { margin-left: 2px; padding: 1px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700; }
+.adm-tools { flex-wrap: wrap; justify-content: flex-end; }
+.adm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.adm-day { display: flex; align-items: center; gap: 8px; }
+.adm-day .input { width: auto; }
+.adm-day .icon-btn:disabled { opacity: .4; cursor: default; }
+
+/* Windows. They open outside .adm, and this file stays loaded when someone goes back to the CRM: only adm- names here. */
+.adm-form { margin-top: 14px; }
+.adm-form .field-grid { margin-bottom: 16px; }
+.adm-field { display: block; }
+.adm-field .hint { display: block; margin-top: 6px; }
+.adm-sure { display: grid; gap: 10px; margin: 4px 0 18px; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.modal .adm-chips { margin-bottom: 16px; }
+.modal .adm-facts { margin: 14px 0 18px; padding: 0; }
+.modal .adm-lead { margin-bottom: 16px; }
+.modal .adm-rows { margin: 12px -10px 0; padding: 0; }
+.adm-choose { max-height: 46vh; }
+.adm-toggle { align-self: end; min-height: 42px; margin-bottom: 0; }
+
+/* Is everything working? */
+.adm-dot { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; color: var(--muted); background: var(--orb); box-shadow: var(--up-orb); }
+.adm-dot svg { width: 16px; height: 16px; }
+.adm-dot.good { color: var(--green); } .adm-dot.bad { color: var(--rose); }
+.adm-stack { display: grid; align-content: start; gap: 18px; min-width: 0; }
+
+@container (max-width: 560px) { .adm-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Confirm your email first */
+.empty.adm-lock { padding: 10px 0 26px; }
+.soft-card .adm-lock ~ p { margin: 10px 0 20px; }
+.soft-card .adm-lock ~ .btn ~ p { margin: 20px 0 0; font-size: 14px; }
+
+@media (max-width: 640px) {
+  .adm-rows .adm-co small { white-space: normal; }
+  .adm-lists .adm-rows .badge { display: none; }
+  .adm-holds { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; }
+  .adm-rows { padding: 6px 4px 10px; }
+  .adm-facts { padding-inline: 18px; }
+  .adm-day { width: 100%; } .adm-day .input { flex: 1; }
+  .adm-tools:has(> :nth-child(2)) { width: 100%; justify-content: flex-start; }
+  .adm-reach.big { width: 100%; } .adm-reach.big .btn { flex: 1; justify-content: center; }
+}

@@ -6,6 +6,7 @@ import Icon from '../../components/icons';
 import { Empty, Modal, api, isAdmin, relativeTime, useSession, useToast } from '../../components/ui';
 import { FORM_BASICS, PORTALS, SOURCE_KINDS } from '@/lib/sources';
 import { setupOf } from '@/lib/industries';
+import { PLAN_NAMES } from '@/lib/plans';
 
 // Lead sources: everywhere leads come in from by themselves, plus who gets them and who is told.
 export default function Sources() {
@@ -361,7 +362,7 @@ function Options({ s, team, teamOn, save }) {
             <option value="">Use the auto-assign rules</option>
             {team.map(m => <option key={m.id} value={m.id}>Always {m.name}</option>)}
           </select>
-          {!teamOn && <span className="hint">Sharing leads among a team is on the Team plan. Until then they go to the account owner.</span>}
+          {!teamOn && <span className="hint">Sharing leads among a team is on the {PLAN_NAMES.team} plan. Until then they go to the account owner.</span>}
         </label>
       </div>
       <div className="row-gap"><span className="grow" />
@@ -413,7 +414,7 @@ function AutoAssign({ team, teamOn, fields }) {
       <div className="card-head"><div className="head-ico"><Icon name="users" /></div><div className="grow"><h2>Who gets new leads</h2>
         <span className="hint">For leads from these sources, and for imports where you choose “Share out automatically”.</span></div></div>
       <div className="card-pad stack">
-        {!teamOn ? <p className="hint" style={{ margin: 0 }}>All new leads go to the account owner. With the Team plan you can share them out in turns, or by city, project or source. <Link href="/billing">See plans</Link></p> : (<>
+        {!teamOn ? <p className="hint" style={{ margin: 0 }}>All new leads go to the account owner. With the {PLAN_NAMES.team} plan you can share them out in turns, or by city, project or source. <Link href="/billing">See plans</Link></p> : (<>
           <div className="segmented small">
             <button className={cfg.mode === 'owner' ? 'on' : ''} onClick={() => set('mode', 'owner')}>All to the owner</button>
             <button className={cfg.mode === 'round_robin' ? 'on' : ''} onClick={() => set('mode', 'round_robin')}>Take turns</button>

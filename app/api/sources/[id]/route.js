@@ -4,6 +4,7 @@ import { cleanSource, cleanTags, teamMember } from '@/lib/leads';
 import { newToken } from '@/lib/capture';
 import { FORM_BASICS, SOURCE_KINDS } from '@/lib/sources';
 import { setupOf } from '@/lib/industries';
+import { PLAN_NAMES } from '@/lib/plans';
 import { siteUrl } from '@/lib/site';
 import { publicSource } from '@/lib/source-view';
 import { isId } from '@/lib/sales';
@@ -35,7 +36,7 @@ export const PATCH = route(async ({ request, user, params }) => {
   if (b.enabled !== undefined) up.enabled = Boolean(b.enabled);
   if (b.assignTo !== undefined) {
     if (b.assignTo !== null && !(await teamMember(user, b.assignTo))) return fail('That team member was not found.');
-    if (b.assignTo && !user.access.features.team) return fail('Giving leads to teammates is part of the Team plan.', 402);
+    if (b.assignTo && !user.access.features.team) return fail(`Giving leads to teammates is part of the ${PLAN_NAMES.team} plan.`, 402);
     up.assign_to = b.assignTo;
   }
   if (b.settings !== undefined && s.kind === 'website') {

@@ -5,6 +5,7 @@ import { assignable, cleanSource, cleanTags } from '@/lib/leads';
 import { accountByName, cleanAccountName } from '@/lib/sales';
 import { route, json, fail, readBody, text, cleanPhone, phoneKey, parseDate } from '@/lib/api';
 import { newStage, setupOf } from '@/lib/industries';
+import { PLAN_NAMES } from '@/lib/plans';
 import { companyContext, pickAssignee } from '@/lib/assign';
 import { fireWebhooks } from '@/lib/webhooks';
 
@@ -25,7 +26,7 @@ export const POST = route(async ({ request, user }) => {
     if (!isAdmin(user)) return fail('Only admins can share leads out.', 403);
   } else if (body.assignTo && body.assignTo !== user.id) {
     if (!leadsOthers(user)) return fail('Only admins and managers can assign leads to others.', 403);
-    if (!user.access.features.team) return fail('Assigning leads is part of the Team plan.', 402);
+    if (!user.access.features.team) return fail(`Assigning leads is part of the ${PLAN_NAMES.team} plan.`, 402);
     if (!(await assignable(user, body.assignTo))) return fail('You can assign only to active people in your team.');
     owner = body.assignTo;
   }

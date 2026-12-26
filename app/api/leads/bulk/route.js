@@ -5,6 +5,7 @@ import { assignable, cleanSource, cleanTags } from '@/lib/leads';
 import { route, json, fail, readBody } from '@/lib/api';
 import { setupOf, stageNames } from '@/lib/industries';
 import { fireAutomations } from '@/lib/automations';
+import { PLAN_NAMES } from '@/lib/plans';
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const MAX = 5000;
@@ -56,7 +57,7 @@ export const POST = route(async ({ request, user }) => {
       break;
     case 'assign':
       if (!leadsOthers(user)) return fail('Only admins and managers can assign leads.', 403);
-      if (!user.access.features.team) return fail('Assigning leads is part of the Team plan.', 402);
+      if (!user.access.features.team) return fail(`Assigning leads is part of the ${PLAN_NAMES.team} plan.`, 402);
       if (value === null && !admin) return fail('Only admins can leave leads unassigned.', 403);
       if (value !== null && !(await assignable(user, value))) return fail('You can assign only to active people in your team.');
       result = await query(`UPDATE leads SET assigned_to = $5::uuid, updated_at = now() WHERE ${where}`, [...base, value]);

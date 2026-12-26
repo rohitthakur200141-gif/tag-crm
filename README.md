@@ -21,9 +21,9 @@ Tables are created automatically on first start from `lib/schema.sql`. Serve ove
 See `.env.example` for every setting.
 
 ## Plans and payments
-Plans live in `lib/plans.js` (prices, seat limits, features). New companies get a 5-day trial with Team features. A plan lasts 28 days (`PLAN_DAYS`), or a year when paid yearly.
-- **Calling** ₹999 for 28 days (₹799/month paid yearly), 1 user: calling queue, all import types, notes, follow-ups.
-- **Team** ₹1,199 per user for 28 days (₹999 paid yearly): adds teammates, lead assignment and the manager view. 6 or more users get 10% off the whole bill.
+Plans live in `lib/plans.js` (prices, seat limits, features). New companies get a 5-day trial with all Imperial features. The names customers see are in `PLAN_NAMES`; in the code and the database the plans keep their old ids (`calling`, `team`, `business`). A plan lasts 28 days (`PLAN_DAYS`), or a year when paid yearly.
+- **Solitaire** (`calling`) ₹999 for 28 days (₹799/month paid yearly), 1 user: calling queue, all import types, notes, follow-ups.
+- **Imperial** (`team`) ₹1,199 per user for 28 days (₹999 paid yearly): adds teammates, lead assignment and the manager view. 6 or more users get 10% off the whole bill.
 - **Premium**: extra features built on request. Customers book an appointment with our expert (`/api/expert` emails `SUPPORT_EMAIL`).
 - **Expert services** (`SERVICES` in `lib/plans.js`, menu: Manage): automation, website (from ₹41,000), app, software, Meta ads (from ₹21,000 a month).
 When a plan ends, leads stay visible but calling and importing pause, and teammates are locked out until renewal.
@@ -47,6 +47,24 @@ Files are read in the browser (`app/components/lead-parser.js`): Excel/ODS/CSV, 
 ## Roles
 - **Owner / admin**: see every lead in the company, assign leads, add teammates.
 - **Agent**: sees and calls only leads assigned to them.
+- **You, the owner of TAG CRM**: the admin panel at `/admin`, across every company. See below.
+
+## Admin panel (`/admin`)
+For the people who run TAG CRM, not for customers. Only the logins in `ADMIN_EMAILS` (and helpers they let in) can open it; everyone else gets "page not found". Setup: DEPLOY.md, "The admin panel".
+
+| Page | What it shows and does |
+|---|---|
+| Overview | People, active and not active today, companies, money, enquiries, calls and leads, with graphs for today, 7, 30, 90 days or a year. Plans ending soon, new companies |
+| Who is active | Any day: who opened TAG CRM, for how long, their calls, and who did not. By hour and for 30 days |
+| Contacts | Everyone with a login. Search, filter, call, WhatsApp, email, copy all numbers, save to your phone (.vcf), Excel. One person: their days, devices and help buttons (password reset, new device, sign out…) |
+| Companies | Plan, people, use and payments. Save a payment by hand, add days, change or end a plan, automation, private note, block, delete |
+| Enquiries | Everyone who asked for something on the website or in the CRM, and contacts you add yourself |
+| Payments | Money by month, every payment, auto-pay |
+| What they use | Which parts of the CRM are used, busiest hours, devices, languages |
+| Activity log | What happened in every company, and everything done in this panel |
+| Settings and server | A message to all customers, who can open the panel, and whether email, payments and the database work |
+
+Customers' own leads are only counted, never shown by name or number. Whoever runs the panel can't read them there.
 
 Duplicate numbers are detected per company by the last 10 digits, so `+91 98765 43210` and `09876543210` count as one lead.
 Leads saved by the earlier browser-only pilot are offered for a one-click move into the account on first sign-in.
@@ -103,7 +121,7 @@ Without a key everything runs on built-in rules. To let Claude (model `claude-op
 ### All leads, tags, export and duplicates
 
 - **All leads** (`/leads`): search by name, number, email, tag or any detail; filter by status, source, tag, person and callback.
-- **Bulk actions**: select leads (or all that match), then change status, add or remove a tag, set the source, assign (Team plan), WhatsApp them one chat after another, export, merge, or delete (admins).
+- **Bulk actions**: select leads (or all that match), then change status, add or remove a tag, set the source, assign (Imperial plan), WhatsApp them one chat after another, export, merge, or delete (admins).
 - **Tags and source** on every lead (lead screen and import). A "Source" or "Tags" column in an imported file is read automatically.
 - **Export** to Excel or CSV from All leads or Settings, even after a plan ends.
 - **Find duplicates**: leads with the same email or full name; pick which to keep and merge. Calls, reminders and sent brochures move over, and the old numbers are remembered so re-importing them doesn't bring the duplicate back.
@@ -139,5 +157,5 @@ Every source gets a secret address `/api/in/<token>`; leads posted there land in
 - Fields are recognised by name (name / first+last, phone / mobile, email, company, job title); everything else is kept as lead details and fills custom fields with the same name.
 - A phone number that's already a lead is not added again: that lead is marked "Enquired again" and moved up for a callback.
 - Each source has a **Recent** log (new / already a lead / skipped / problem), can be switched off, labelled, tagged, given to one person, or given a new address.
-- **Who gets new leads**: all to the owner, or take turns between chosen people, with rules first ("if City has Baner → Amit"). Imports can also "Share out automatically". Sharing among a team needs the Team plan.
+- **Who gets new leads**: all to the owner, or take turns between chosen people, with rules first ("if City has Baner → Amit"). Imports can also "Share out automatically". Sharing among a team needs the Imperial plan.
 - **Outgoing webhooks**: TAG CRM POSTs JSON to your URL on `lead.created`, `leads.imported`, `lead.stage_changed`, `deal.won`, `deal.lost`, signed in `X-Tag-Signature` (`sha256=` HMAC of the body with the webhook's secret). HTTPS only; private-network addresses are refused (set `ALLOW_PRIVATE_WEBHOOKS=1` only for local testing).

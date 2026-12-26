@@ -4,9 +4,10 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { startPwa } from './pwa';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Icon from './icons';
+import { BrandMark, CrmWord } from './brand';
 import { Avatar, I18nProvider, SessionProvider, ToastProvider, api, isAdmin, leadsOthers, useT, useToast } from './ui';
 import { makeT, plural } from '@/lib/i18n/translate';
-import { TRIAL_DAYS } from '@/lib/plans';
+import { PLAN_NAMES, TRIAL_DAYS } from '@/lib/plans';
 import { setupOf } from '@/lib/industries';
 import Assistant from './assistant';
 import { CHAT_BOT } from '@/lib/features';
@@ -14,17 +15,7 @@ import BlueBall from './blue-ball';
 import { SignOutProvider, useSignOut } from './sign-out';
 import { TwoFactorGate } from '../(app)/settings/security';
 
-// The TAG logo (silver and gold letters, from the Taskaura Global logo).
-export function BrandMark() {
-  return <img className="brand-logo" src="/brand/logo-mark.png" alt="TAG" width={520} height={232} />;
-}
-
-// “CRM” in the same silver and gold lettering as on the marketing website.
-export function CrmWord() {
-  return <img className="brand-crm" src="/brand/crm-lettering.svg" alt="CRM" width={336} height={120} />;
-}
-
-export default function Shell({ user, lang = 'en', dict, children }) {
+export default function Shell({ user, lang = 'en', dict, notice, children }) {
   const t = useMemo(() => makeT(dict), [dict]);
   const path = usePathname();
   const search = useSearchParams();
@@ -135,6 +126,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
           <aside id="app-menu" className={'sidebar' + (menuOpen ? ' open' : '')} onClick={e => { if (e.target.closest('a')) setMenuOpen(false); }}>
             <button className="menu-close" onClick={() => setMenuOpen(false)} aria-label={t('Close menu')}><Icon name="x" /></button>
             <Link href="/" className="brand"><BrandMark /><span><CrmWord /><small>{user.hasLogo && <img className="co-logo" src={`/api/company/logo?v=${new Date(user.logoUpdatedAt).getTime()}`} alt="" />}{user.companyName}</small></span></Link>
+            {user.platform && <Link href="/admin" className="nav-head admin-link"><Icon name="shield" /><span className="txt">Admin panel</span></Link>}
             {sections.map(({ id, title, icon, items }) => {
               const open = section === id;
               return (
@@ -144,7 +136,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
                     <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                   </button>
                   <nav id={'nav-' + id} className={'nav' + (open ? '' : ' shut')} aria-label={title}>
-                    {items.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span>{l.locked && <span className="lock">{t('Team')}</span>}</Link>)}
+                    {items.map(l => <Link key={l.href} href={l.href} className={l.on ? 'on' : ''}><Icon name={l.icon} /><span className="txt">{l.label}</span>{l.locked && <span className="lock">{PLAN_NAMES.team}</span>}</Link>)}
                   </nav>
                 </Fragment>
               );
@@ -170,6 +162,7 @@ export default function Shell({ user, lang = 'en', dict, children }) {
           </aside>
           <main className="main">
             <BlueBall className="ball-main" follow chart={path === '/analytics' || path === '/reports'} />
+            {notice && <Announcement notice={notice} />}
             {access.notStarted && path !== '/billing' && (
               <div className="notice info" style={{ marginBottom: 18 }}>
                 <Icon name="clock" />
@@ -207,6 +200,22 @@ function SideSignOut() {
   const t = useT();
   const signOut = useSignOut();
   return <button className="side-signout" onClick={signOut}><Icon name="logout" /><span className="txt">{t('Sign out')}</span></button>;
+}
+
+// A message from us to every customer, written in the admin panel. Once someone closes it, it stays closed on that device.
+function Announcement({ notice }) {
+  const t = useT();
+  const [hidden, setHidden] = useState(true); // until we know (in the browser) whether it was closed before
+  useEffect(() => { try { setHidden(localStorage.getItem('tag:notice') === notice.id); } catch { setHidden(false); } }, [notice.id]);
+  if (hidden) return null;
+  const close = () => { try { localStorage.setItem('tag:notice', notice.id); } catch { /* private window: closed until reload */ } setHidden(true); };
+  return (
+    <div className={'notice verify-banner ' + (notice.important ? 'danger' : 'info')} style={{ marginBottom: 18 }} role="status">
+      <Icon name={notice.important ? 'alert' : 'info'} />
+      <div className="grow">{notice.text}</div>
+      <button className="icon-btn" onClick={close} aria-label={t('Hide for now')}><Icon name="x" /></button>
+    </div>
+  );
 }
 
 // Reminds people to confirm their email (needed for password resets). Hidden for this visit once closed.

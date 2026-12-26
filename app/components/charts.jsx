@@ -53,13 +53,14 @@ const monthLong = key => new Date(key + '-01T00:00').toLocaleDateString(undefine
 // data: [{ month: 'YYYY-MM', …values }]. series: [{ key, label, color, negColor? }].
 // format(value, short) turns a value into text. signed: values can be below zero (profit and loss).
 // keyOf / labelOf / titleOf: how to read each item's x value (months by default; pass others for days or hours).
-export function BarChart({ data, series, format, signed = false, height = 230, label, selected, keyOf = d => d.month, labelOf = d => monthShort(d.month), titleOf = d => monthLong(d.month) }) {
+// onPick(item): called when a bar is clicked. least: the axis goes at least this high (4 for counts, so it never shows halves).
+export function BarChart({ data, series, format, signed = false, height = 230, label, selected, onPick, least = 0, keyOf = d => d.month, labelOf = d => monthShort(d.month), titleOf = d => monthLong(d.month) }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState(null);
   const gloss = useId();
   const pad = { l: 58, r: 8, t: 10, b: 26 };
   const values = data.flatMap(d => series.map(s => d[s.key] || 0));
-  const ticks = ticksFor(signed ? Math.min(0, ...values) : 0, Math.max(0, ...values));
+  const ticks = ticksFor(signed ? Math.min(0, ...values) : 0, Math.max(least, ...values));
   const lo = ticks[0], hi = ticks.at(-1);
   const plotW = width - pad.l - pad.r, plotH = height - pad.t - pad.b;
   const y = v => pad.t + plotH - ((v - lo) / (hi - lo || 1)) * plotH;
@@ -67,7 +68,8 @@ export function BarChart({ data, series, format, signed = false, height = 230, l
   const k = series.length;
   const barW = Math.max(3, Math.min(26, (band * 0.68 - 2 * (k - 1)) / k));
   const groupW = barW * k + 2 * (k - 1);
-  const every = band < 30 ? 3 : band < 42 ? 2 : 1;
+  // Labels under the bars never run into each other: longer ones (“26 Dec”) skip more bars on a narrow screen.
+  const every = Math.max(band < 30 ? 3 : band < 42 ? 2 : 1, Math.ceil((Math.max(...data.map(d => String(labelOf(d)).length), 0) * 6.2 + 6) / band));
   const tip = hover === null ? null : data[hover];
 
   return (
@@ -100,7 +102,7 @@ export function BarChart({ data, series, format, signed = false, height = 230, l
                 {i % every === (data.length - 1) % every && (
                   <text x={x0 + band / 2} y={height - 8} textAnchor="middle" className={'chart-axis' + (selected === keyOf(d) ? ' on' : '')}>{labelOf(d)}</text>
                 )}
-                <rect x={x0} y={0} width={band} height={height} fill="transparent" onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} />
+                <rect x={x0} y={0} width={band} height={height} fill="transparent" onMouseEnter={() => setHover(i)} onClick={() => { setHover(i); onPick?.(d); }} style={onPick && { cursor: 'pointer' }} />
               </g>
             );
           })}
@@ -222,7 +224,7 @@ export function Donut({ rows, format, centre, label }) {
 const HEAT = ['#d3dbea', '#b7c9ec', '#8fb0ec', '#628fe6', '#3a6fdb', '#1f55c0', '#153c8c'];
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const hourShort = h => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`;
-export function Heatmap({ cells, value, text, label, low, high }) {
+export function Heatmap({ cells, value, text, label, low, high, none = 'no calls' }) {
   const [hover, setHover] = useState(null);
   const hours = cells.map(c => c.hour), first = Math.min(9, ...hours), last = Math.max(18, ...hours);
   const cols = Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -243,7 +245,7 @@ export function Heatmap({ cells, value, text, label, low, high }) {
         </div>
       </div>
       <div className="heat-foot">
-        <span className="hint" aria-live="polite">{hover ? <><b>{hover.name}, {hourShort(hover.h)}m–{hourShort((hover.h + 1) % 24)}m</b> · {hover.c ? text(hover.c) : 'no calls'}</> : 'Point at a square to read it.'}</span>
+        <span className="hint" aria-live="polite">{hover ? <><b>{hover.name}, {hourShort(hover.h)}m–{hourShort((hover.h + 1) % 24)}m</b> · {hover.c ? text(hover.c) : none}</> : 'Point at a square to read it.'}</span>
         <span className="heat-key">{low}{HEAT.map(c => <i key={c} style={{ background: c }} />)}{high}</span>
       </div>
     </div>

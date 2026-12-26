@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Icon from './icons';
 import { Modal, api } from './ui';
-import { EXPERT_TIMES, SERVICES, SUPPORT_EMAIL } from '@/lib/plans';
+import { EXPERT_TIMES, PLAN_NAMES, SERVICES, SUPPORT_EMAIL } from '@/lib/plans';
 
 const rupees = n => '₹' + n.toLocaleString('en-IN');
 const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -36,7 +36,7 @@ export function ExpertForm({ service, company = '', person, onClose }) {
         <div className="field-grid">
           <div className="field" style={{ gridColumn: '1 / -1' }}><label className="label" htmlFor="ex-service">What do you need?</label>
             <select id="ex-service" className="select" name="service" defaultValue={service}>
-              {['Premium plan', ...SERVICES.map(s => s.name)].map(s => <option key={s}>{s}</option>)}
+              {[`${PLAN_NAMES.business} plan`, ...SERVICES.map(s => s.name)].map(s => <option key={s}>{s}</option>)}
             </select></div>
           <div className="field"><label className="label" htmlFor="ex-name">Your name</label><input id="ex-name" className="input" name="name" autoComplete="name" maxLength={90} required defaultValue={person?.name} /></div>
           <div className="field"><label className="label" htmlFor="ex-phone">Mobile number</label><input id="ex-phone" className="input" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required defaultValue={person?.phone ?? ''} placeholder="98765 43210" /></div>
@@ -57,7 +57,7 @@ export function ExpertForm({ service, company = '', person, onClose }) {
 }
 
 // What our team builds for customers, each priced separately from the plans. Shown on Pricing, Plan & billing, Expert services,
-// and in place of the Automations page until automation is switched on for the company (companies.automations_on, see DEPLOY.md).
+// and in place of the Automations page until automation is switched on for the company (companies.automations_on, a switch in the admin panel).
 export default function ExpertServices({ company = '', person }) {
   const [service, setService] = useState(null);
   return (

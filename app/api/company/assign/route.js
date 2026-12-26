@@ -1,6 +1,7 @@
 import { query } from '@/lib/db';
 import { route, json, fail, readBody, text } from '@/lib/api';
 import { ASSIGN_MODES } from '@/lib/assign';
+import { PLAN_NAMES } from '@/lib/plans';
 
 // GET / PUT { mode: 'owner' | 'round_robin', pool: [userId], rules: [{ field, value, userId }] }
 export const GET = route(async ({ user }) => {
@@ -23,7 +24,7 @@ export const PUT = route(async ({ request, user }) => {
     if (!ids.has(r.userId)) return fail('Each rule needs a person.');
     rules.push({ field, value, userId: r.userId });
   }
-  if ((b.mode === 'round_robin' || rules.length) && !user.access.features.team) return fail('Sharing leads among a team is part of the Team plan.', 402);
+  if ((b.mode === 'round_robin' || rules.length) && !user.access.features.team) return fail(`Sharing leads among a team is part of the ${PLAN_NAMES.team} plan.`, 402);
   await query('UPDATE companies SET assign_mode = $2, assign_pool = $3::jsonb, assign_rules = $4::jsonb WHERE id = $1', [user.companyId, b.mode, JSON.stringify(pool), JSON.stringify(rules)]);
   return json({ mode: b.mode, pool, rules });
 }, { auth: 'admin', anyPlan: true });

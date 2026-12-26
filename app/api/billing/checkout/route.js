@@ -18,7 +18,7 @@ export const POST = route(async ({ request, user }) => {
   const { rows: [{ users }] } = await query('SELECT count(*)::int AS users FROM users WHERE company_id = $1', [user.companyId]);
   if (price.seats < users) {
     return fail(price.plan === 'calling'
-      ? `Calling is for one user, and your team has ${users}. Choose Team, or remove teammates first.`
+      ? `${PLANS.calling.name} is for one user, and your team has ${users}. Choose ${PLANS.team.name}, or remove teammates first.`
       : `Your team has ${users} users. Choose at least ${users} seats.`);
   }
 

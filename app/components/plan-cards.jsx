@@ -137,7 +137,7 @@ export default function PlanCards({ onChoose, current, minSeats = 2, busy, compa
       </div>
       <ExpertServices company={company} person={person} />
       {features && <FeaturesWindow start={features} onClose={() => setFeatures(null)} />}
-      {expert && <ExpertForm service="Premium plan" company={company} person={person} onClose={() => setExpert(false)} />}
+      {expert && <ExpertForm service={`${PLANS.business.name} plan`} company={company} person={person} onClose={() => setExpert(false)} />}
     </>
   );
 }

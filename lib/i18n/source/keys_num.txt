@@ -93,7 +93,7 @@
 93|Password changed. Sign in with your new password and your authenticator code.
 94|Sign in to your calling workspace.
 95|Start your free trial
-96|5 days free with all Team features. No card needed.
+96|5 days free, all {plan} features. No card needed.
 97|Create my account
 98|Company name
 99|e.g. Sharma Dental Clinic

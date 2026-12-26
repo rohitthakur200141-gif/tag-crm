@@ -9,6 +9,7 @@ import {
   parseWhen, searchLeads, setCallback, whenText,
 } from '@/lib/agent';
 import { setupOf, typeOf } from '@/lib/industries';
+import { PLAN_NAMES } from '@/lib/plans';
 import { PERIODS, TOPICS, isReportQuestion, readQuestion, reportFacts } from '@/lib/ask-reports';
 import { maskPhone } from '@/lib/permissions';
 import { replyLanguageRule } from '@/lib/i18n/languages';
@@ -233,7 +234,7 @@ async function withRules(question, ctx) {
     return { reply: `You missed ${a.missed.length} callback${a.missed.length === 1 ? '' : 's'}. Call ${a.missed.length === 1 ? 'this one' : 'these'} first:`, leads: listOf(a.missed) };
   }
   if (/\b(anyone|anybody|team|who is calling|who's calling|activity|idle|agents?|callers?|staff)\b/.test(q)) {
-    if (!a.team) return { reply: isAdmin(user) ? 'Team activity is part of the Team plan.' : 'Only managers can see team activity.', leads: [] };
+    if (!a.team) return { reply: isAdmin(user) ? `Team activity is part of the ${PLAN_NAMES.team} plan.` : 'Only managers can see team activity.', leads: [] };
     const lines = a.team.map(m => `${m.name}: ${m.calls} call${m.calls === 1 ? '' : 's'} today${m.active ? ', calling now' : m.idleMinutes === null ? ', no calls yet' : `, last call ${m.idleMinutes < 60 ? m.idleMinutes + ' min' : Math.round(m.idleMinutes / 60) + ' h'} ago`}${m.missed ? `, ${m.missed} missed` : ''}`);
     const active = a.team.filter(m => m.active).length;
     return { reply: `${active ? `${active} ${active === 1 ? 'person is' : 'people are'} calling right now.` : 'Nobody is on a call right now.'}\n${lines.join('\n')}`, leads: [] };

@@ -6,4 +6,4 @@ import { liveTeam } from '@/lib/analytics';
 export const GET = route(async ({ user }) => {
   if (!leadsOthers(user)) return fail('Only admins and managers see the team.', 403);
   return json(await liveTeam(user, seesAll(user) ? null : visibleIds(user)));
-}, { requires: 'team' });
+}, { requires: 'team', background: true });
